@@ -79,7 +79,7 @@ const BLANK = {
   sipExtension: '', sipPassword: '',
 }
 
-export default function UserManagement() {
+export default function UserManagement({ view = 'all' }) {
   const [users, setUsers]             = useState([])
   const [showModal, setShowModal]     = useState(false)
   const [editId,   setEditId]         = useState(null)
@@ -1336,13 +1336,13 @@ export default function UserManagement() {
     <div className="um-page">
 
       {/* Header */}
-      <div className="um-header">
+      {(view === 'all' || view === 'users') && <div className="um-header">
         <div>
           <h1 className="um-title">
-            User Management
+            {view === 'users' ? 'User Management' : 'User Management'}
             <span className="um-count">{users.filter(u => u.email.toLowerCase() !== 'admin@workspace.jedapps.com').length}</span>
           </h1>
-          <p className="um-sub">Manage workspace accounts, SIP trunks, and call handling</p>
+          <p className="um-sub">Manage workspace accounts, SIP extensions, and user settings</p>
         </div>
         <div style={{ display: 'flex', gap: 8 }}>
           <button className="um-btn-import" onClick={openFusionUsers}>
@@ -1352,10 +1352,10 @@ export default function UserManagement() {
             <i className="fa-solid fa-plus" /> Add User
           </button>
         </div>
-      </div>
+      </div>}
 
       {/* Table */}
-      <div className="um-card">
+      {(view === 'all' || view === 'users') && <div className="um-card">
         <table className="um-table">
           <thead>
             <tr>
@@ -1478,18 +1478,18 @@ export default function UserManagement() {
             })}
           </tbody>
         </table>
-      </div>
+      </div>}
 
       {/* ── SIP Trunks Section ─────────────────────────────────────────────── */}
-      <div className="um-trunk-section">
-        <div className="um-header" style={{ marginTop: 32 }}>
+      {(view === 'all' || view === 'carriers') && <div className="um-trunk-section">
+        <div className="um-header" style={{ marginTop: view === 'carriers' ? 0 : 32 }}>
           <div>
             <h2 className="um-title" style={{ fontSize: 18 }}>
               <i className="fa-solid fa-tower-cell" style={{ color: 'var(--accent)' }} />
-              SIP Trunks
+              {view === 'carriers' ? 'Carrier Connections' : 'SIP Trunks'}
               <span className="um-count">{trunks.length}</span>
             </h2>
-            <p className="um-sub">Manage SIP trunk gateways for external PSTN connectivity</p>
+            <p className="um-sub">{view === 'carriers' ? 'Manage carrier connections and SIP trunk gateways' : 'Manage SIP trunk gateways for external PSTN connectivity'}</p>
           </div>
           <button className="um-btn-add" onClick={openTrunkAdd}>
             <i className="fa-solid fa-plus" /> Add Trunk
@@ -1562,18 +1562,18 @@ export default function UserManagement() {
             </tbody>
           </table>
         </div>
-      </div>
+      </div>}
 
       {/* ── Call Handling Section ─────────────────────────────────────────── */}
-      <div className="um-trunk-section">
-        <div className="um-header" style={{ marginTop: 32 }}>
+      {(view === 'all' || view === 'routing') && <div className="um-trunk-section">
+        <div className="um-header" style={{ marginTop: view === 'routing' ? 0 : 32 }}>
           <div>
             <h2 className="um-title" style={{ fontSize: 18 }}>
               <i className="fa-solid fa-headset" style={{ color: 'var(--accent)' }} />
-              Call Handling
-              <span className="um-count">{ivrs.length + ringGroups.length + queues.length + dids.length}</span>
+              {view === 'routing' ? 'Call Routing' : 'Call Handling'}
+              <span className="um-count">{ivrs.length + ringGroups.length + queues.length}</span>
             </h2>
-            <p className="um-sub">Manage DIDs, Digital Receptionists (IVR), Ring Groups, and Call Queues</p>
+            <p className="um-sub">{view === 'routing' ? 'Manage Digital Receptionists (IVR), Ring Groups, and Call Queues' : 'Manage DIDs, Digital Receptionists (IVR), Ring Groups, and Call Queues'}</p>
           </div>
           <div style={{ display: 'flex', gap: 8 }}>
             {chTab === 'ivr' && <button className="um-btn-add" onClick={openIvrAdd}><i className="fa-solid fa-plus" /> Add IVR</button>}
@@ -1593,9 +1593,9 @@ export default function UserManagement() {
           <button className={`um-trunk-tab ${chTab === 'queue' ? 'um-trunk-tab-active' : ''}`} onClick={() => setChTab('queue')}>
             <i className="fa-solid fa-layer-group" style={{ marginRight: 6 }} /> Queues ({queues.length})
           </button>
-          <button className={`um-trunk-tab ${chTab === 'did' ? 'um-trunk-tab-active' : ''}`} onClick={() => setChTab('did')}>
+          {view !== 'routing' && <button className={`um-trunk-tab ${chTab === 'did' ? 'um-trunk-tab-active' : ''}`} onClick={() => setChTab('did')}>
             <i className="fa-solid fa-hashtag" style={{ marginRight: 6 }} /> Manage DID ({dids.length})
-          </button>
+          </button>}
         </div>
 
         <div className="um-card" style={{ borderTopLeftRadius: 0, borderTopRightRadius: 0 }}>
@@ -1735,7 +1735,81 @@ export default function UserManagement() {
             </table>
           )}
         </div>
-      </div>
+      </div>}
+
+      {/* ── Inbound Rules (DID-only view) ─────────────────────────────────── */}
+      {view === 'inbound' && (
+        <div className="um-trunk-section">
+          <div className="um-header">
+            <div>
+              <h2 className="um-title" style={{ fontSize: 18 }}>
+                <i className="fa-solid fa-arrow-right-to-bracket" style={{ color: 'var(--accent)' }} />
+                Inbound Rules
+                <span className="um-count">{dids.length}</span>
+              </h2>
+              <p className="um-sub">Manage DID numbers and inbound call routing destinations</p>
+            </div>
+          </div>
+          <div className="um-card">
+            <table className="um-table">
+              <thead><tr><th>DID Number</th><th>Provider</th><th>Assigned To</th><th style={{ width: 60 }}></th></tr></thead>
+              <tbody>
+                {didsLoading && <tr><td colSpan={4} style={{ textAlign: 'center', padding: '24px 0', color: 'var(--text-3)' }}><i className="fa-solid fa-circle-notch fa-spin" /> Loading...</td></tr>}
+                {!didsLoading && dids.length === 0 && (
+                  <tr><td colSpan={4} className="um-empty"><i className="fa-solid fa-hashtag" /><span>No DID numbers found. Add DIDs in the <b>Carrier Connections</b> DID Numbers tab.</span></td></tr>
+                )}
+                {dids.map(did => (
+                  <tr key={did.destination_uuid}>
+                    <td>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <i className="fa-solid fa-hashtag" style={{ color: 'var(--accent)', fontSize: 13 }} />
+                        <span style={{ fontWeight: 600 }}>{did.destination_number}</span>
+                        {did.destination_enabled ? (
+                          <span className="um-badge um-badge-on" style={{ fontSize: 10, padding: '1px 6px' }}>Active</span>
+                        ) : (
+                          <span className="um-badge um-badge-off" style={{ fontSize: 10, padding: '1px 6px' }}>Disabled</span>
+                        )}
+                      </div>
+                    </td>
+                    <td className="um-cell-muted">{did.provider || <span style={{ color: 'var(--text-3)' }}>---</span>}</td>
+                    <td>
+                      <select
+                        value={did.destination_app && did.destination_data ? `${did.destination_app} ${did.destination_data}` : ''}
+                        onChange={e => handleDidAssign(did, e.target.value)}
+                        disabled={didSaving === did.destination_uuid}
+                        style={{ width: '100%', padding: '6px 10px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--bg-input)', color: 'var(--text-1)', fontSize: 13 }}
+                      >
+                        <option value="">-- Unassigned --</option>
+                        <optgroup label="Digital Receptionist (IVR)">
+                          {ivrs.map(ivr => <option key={'ivr'+ivr.ivr_menu_uuid} value={`transfer ${ivr.ivr_menu_extension} XML fusion.jedapps.com`}>{ivr.ivr_menu_name} (ext {ivr.ivr_menu_extension})</option>)}
+                        </optgroup>
+                        <optgroup label="Ring Groups">
+                          {ringGroups.map(rg => <option key={'rg'+rg.ring_group_uuid} value={`transfer ${rg.ring_group_extension} XML fusion.jedapps.com`}>{rg.ring_group_name} (ext {rg.ring_group_extension})</option>)}
+                        </optgroup>
+                        <optgroup label="Queues">
+                          {queues.map(q => <option key={'q'+q.call_center_queue_uuid} value={`transfer ${q.queue_extension} XML fusion.jedapps.com`}>{(q.queue_name || '').replace(/@.*$/, '')} (ext {q.queue_extension})</option>)}
+                        </optgroup>
+                        <optgroup label="Extensions (Users)">
+                          {chExtensions.map(ext => <option key={'ext'+ext.extension} value={`transfer ${ext.extension} XML fusion.jedapps.com`}>{ext.extension} - {ext.effective_caller_id_name || ext.description}</option>)}
+                        </optgroup>
+                        <optgroup label="Voicemail">
+                          {chExtensions.map(ext => <option key={'vm'+ext.extension} value={`transfer *99${ext.extension} XML fusion.jedapps.com`}>VM {ext.extension} - {ext.effective_caller_id_name || ext.description}</option>)}
+                        </optgroup>
+                      </select>
+                      {didSaving === did.destination_uuid && <i className="fa-solid fa-circle-notch fa-spin" style={{ marginLeft: 6, color: 'var(--accent)', fontSize: 12 }} />}
+                    </td>
+                    <td>
+                      <div className="um-row-actions">
+                        <button className="um-act-btn um-act-del" onClick={() => setDidDel(did.destination_uuid)} title="Delete"><i className="fa-solid fa-trash" /></button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
 
       {/* ── IVR Delete Confirm ── */}
       {ivrDel && (

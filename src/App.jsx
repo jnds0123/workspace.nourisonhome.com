@@ -14,12 +14,15 @@ import './App.css'
 const KB_TOPIC_COUNT = [...new Set(KB_ARTICLES.flatMap(a => a.tags))].length
 
 const NAV_ITEMS = [
-  { name: 'Dashboard',          icon: 'fa-gauge' },
-  { name: 'Telephony',          icon: 'fa-users' },
-  { name: 'Call History',       icon: 'fa-clock-rotate-left' },
-  { name: 'Outbound Rules',    icon: 'fa-route' },
-  { name: 'Telephony Mockup', icon: 'fa-phone-volume' },
-  { name: 'Knowledge Base',     icon: 'fa-book-open' },
+  { name: 'Dashboard',             icon: 'fa-gauge' },
+  { name: 'Users',                  icon: 'fa-users' },
+  { name: 'Carrier Connections',   icon: 'fa-tower-cell' },
+  { name: 'Call Routing',          icon: 'fa-headset' },
+  { name: 'Inbound Rules',         icon: 'fa-arrow-right-to-bracket' },
+  { name: 'Outbound Rules',        icon: 'fa-route' },
+  { name: 'Call History',           icon: 'fa-clock-rotate-left' },
+  { name: 'Telephony Mockup',      icon: 'fa-phone-volume' },
+  { name: 'Knowledge Base',        icon: 'fa-book-open' },
 ]
 
 
@@ -202,7 +205,7 @@ function Dashboard() {
   const { user, logout } = useAuth()
   const [theme,     setTheme]     = useState('dark')
   const [collapsed, setCollapsed] = useState(false)
-  const [activeNav, setActiveNav] = useState('Telephony')
+  const [activeNav, setActiveNav] = useState('Users')
   const [showProfile, setShowProfile] = useState(false)
 
   const initials = user?.name
@@ -294,12 +297,15 @@ function Dashboard() {
         {/* Content */}
         <main className={`content${activeNav === 'Knowledge Base' || activeNav === 'Telephony Mockup' ? ' content-full' : ''}`}>
 
-          {activeNav === 'Dashboard'          && <DashboardHome user={user} />}
-          {activeNav === 'Telephony'          && <UserManagement />}
-          {activeNav === 'Call History'       && <CallHistory />}
-          {activeNav === 'Outbound Rules'    && <OutboundRules />}
-          {activeNav === 'Telephony Mockup' && <FusionAdmin theme={theme} />}
-          {activeNav === 'Knowledge Base'     && <KnowledgeBase theme={theme} />}
+          {activeNav === 'Dashboard'            && <DashboardHome user={user} />}
+          {activeNav === 'Users'                 && <UserManagement view="users" />}
+          {activeNav === 'Carrier Connections'   && <UserManagement view="carriers" />}
+          {activeNav === 'Call Routing'          && <UserManagement view="routing" />}
+          {activeNav === 'Inbound Rules'         && <UserManagement view="inbound" />}
+          {activeNav === 'Outbound Rules'        && <OutboundRules />}
+          {activeNav === 'Call History'           && <CallHistory />}
+          {activeNav === 'Telephony Mockup'      && <FusionAdmin theme={theme} />}
+          {activeNav === 'Knowledge Base'         && <KnowledgeBase theme={theme} />}
 
         </main>
       </div>

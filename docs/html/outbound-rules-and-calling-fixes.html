@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Outbound Rules & Calling Fixes — March 8, 2026</title>
+  <style>
+    body { font-family: 'Segoe UI', Arial, sans-serif; max-width: 960px; margin: 40px auto; padding: 0 28px 60px; color: #1a1a1a; line-height: 1.75; }
+    h1 { font-size: 2rem; color: #1d3557; border-bottom: 3px solid #1d3557; padding-bottom: 14px; margin-bottom: 6px; }
+    h2 { font-size: 1.45rem; color: #1d3557; margin-top: 2.5rem; padding-left: 14px; border-left: 5px solid #457b9d; }
+    h3 { font-size: 1.1rem; color: #2c3e50; margin-top: 1.8rem; }
+    h4 { font-size: 1rem; color: #555; margin-top: 1.4rem; font-style: italic; }
+    code { background: #f1f3f5; padding: 2px 7px; border-radius: 4px; font-family: 'Courier New', monospace; font-size: 0.88em; color: #c0392b; }
+    pre { background: #1e1e2e; color: #cdd6f4; padding: 18px 22px; border-radius: 8px; overflow-x: auto; font-size: 0.86em; line-height: 1.65; margin: 1rem 0; }
+    pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
+    pre .comment { color: #6c7086; }
+    pre .key { color: #89dceb; }
+    table { width: 100%; border-collapse: collapse; margin: 1.2rem 0; font-size: 0.94em; }
+    th { background: #1d3557; color: white; padding: 10px 15px; text-align: left; font-weight: 600; }
+    td { padding: 9px 15px; border-bottom: 1px solid #dee2e6; vertical-align: top; }
+    tr:nth-child(even) td { background: #f8f9fa; }
+    .meta { color: #666; font-size: 0.9rem; margin-bottom: 2rem; border-bottom: 1px solid #eee; padding-bottom: 12px; }
+    .callout { padding: 13px 18px; border-radius: 0 6px 6px 0; margin: 1.2rem 0; font-size: 0.95em; }
+    .callout.info { background: #e8f4f8; border-left: 5px solid #457b9d; }
+    .callout.warning { background: #fff8e1; border-left: 5px solid #f59e0b; }
+    .callout.success { background: #d4edda; border-left: 5px solid #28a745; }
+    .callout.error { background: #fdecea; border-left: 5px solid #dc3545; }
+    .step { display: flex; gap: 14px; margin: 1rem 0; align-items: flex-start; }
+    .step-num { background: #1d3557; color: white; border-radius: 50%; width: 30px; height: 30px; min-width: 30px; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 0.85rem; margin-top: 3px; }
+    .toc { background: #f8f9fa; border: 1px solid #dee2e6; border-radius: 6px; padding: 18px 22px; margin: 2rem 0; }
+    .toc h4 { margin: 0 0 10px; color: #1d3557; font-style: normal; }
+    .toc ol { margin: 0; padding-left: 22px; }
+    .toc li { margin: 4px 0; }
+    .toc a { color: #457b9d; text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+    .error-box { background: #1e1e2e; color: #f38ba8; padding: 14px 18px; border-radius: 6px; font-family: 'Courier New', monospace; font-size: 0.86em; margin: 1rem 0; white-space: pre-wrap; }
+    .log-box { background: #1e1e2e; color: #a6e3a1; padding: 14px 18px; border-radius: 6px; font-family: 'Courier New', monospace; font-size: 0.84em; margin: 1rem 0; white-space: pre-wrap; line-height: 1.5; }
+    .diff-add { color: #a6e3a1; }
+    .diff-del { color: #f38ba8; }
+    hr { border: none; border-top: 2px solid #e9ecef; margin: 2.5rem 0; }
+    ul.file-list { list-style: none; padding-left: 0; }
+    ul.file-list li { padding: 4px 0; }
+    ul.file-list li::before { content: '\f15b'; font-family: 'Font Awesome 6 Free'; font-weight: 900; margin-right: 8px; color: #457b9d; }
+  </style>
+</head>
+<body>
+
+<h1>Outbound Rules &amp; Calling Fixes</h1>
+<p class="meta">
+  <strong>Project:</strong> Workspace MS &nbsp;|&nbsp;
+  <strong>Server:</strong> 52.188.199.139 (Azure VM) &nbsp;|&nbsp;
+  <strong>Date:</strong> March 8, 2026 &nbsp;|&nbsp;
+  <strong>Author:</strong> Jim Mallari &nbsp;|&nbsp;
+  <strong>Status:</strong> All Issues Resolved
+</p>
+
+<div class="toc">
+  <h4>Table of Contents</h4>
+  <ol>
+    <li><a href="#s1">Outbound Calling Fix (Empty dialplan_xml)</a></li>
+    <li><a href="#s2">Inbound DID Routing Fix (18453637500)</a></li>
+    <li><a href="#s3">SIP Profile Dropdown Crash (White Screen)</a></li>
+    <li><a href="#s4">Stale Session Detection</a></li>
+    <li><a href="#s5">Outbound Rules &mdash; Extension Picker</a></li>
+    <li><a href="#s6">Outbound Rules &mdash; Length Tooltip</a></li>
+    <li><a href="#s7">Local Ringback Tone for Outbound Calls</a></li>
+    <li><a href="#s8">Outbound Rules &mdash; UI Tweaks</a></li>
+    <li><a href="#s9">Files Modified</a></li>
+    <li><a href="#s10">Database Changes</a></li>
+  </ol>
+</div>
+
+<hr>
+
+<!-- ═══════════════════════════════════════════════════════════════════════ -->
+<h2 id="s1">1. Outbound Calling Fix (Empty dialplan_xml)</h2>
+
+<h3>Problem</h3>
+<p>
+  Outbound calls through SIP trunks were failing silently. FreeSWITCH could not find
+  any outbound route and returned a 404. The outbound dialplan rule existed in the
+  <code>v_dialplan_details</code> table with correct conditions and actions, but calls
+  still failed.
+</p>
+
+<h3>Root Cause</h3>
+<p>
+  The <code>dialplan_xml</code> column in the <code>v_dialplans</code> table was <strong>empty</strong>.
+  FusionPBX's Lua XML handler reads the <code>dialplan_xml</code> column directly &mdash;
+  it does <em>not</em> dynamically assemble XML from <code>v_dialplan_details</code> rows
+  at runtime. When this column is empty, the outbound route is completely invisible to
+  FreeSWITCH, even though the detail rows exist in the database.
+</p>
+
+<div class="callout warning">
+  <strong>Key Insight:</strong> FusionPBX stores dialplan XML in two places &mdash;
+  the normalized detail rows (<code>v_dialplan_details</code>) and the pre-rendered XML
+  blob (<code>v_dialplans.dialplan_xml</code>). The Lua handler only reads the XML blob.
+  Both must be kept in sync.
+</div>
+
+<h3>Fix &mdash; Populate dialplan_xml</h3>
+<p>
+  Generated proper XML content for the <code>dialplan_xml</code> column. The XML includes
+  two critical channel variables:
+</p>
+<ul>
+  <li><code>call_direction=outbound</code> &mdash; marks the call as outbound for CDR and routing logic</li>
+  <li><code>hangup_after_bridge=true</code> &mdash; ensures the call leg terminates cleanly after the bridge ends</li>
+</ul>
+
+<h3>Fix &mdash; Number Format (10-digit to 11-digit)</h3>
+<p>
+  The outbound regex captured 10 digits (<code>^1?(\d{10})$</code>), but the SIP trunk provider
+  (Callcentric) requires 11-digit format: <code>1XXXXXXXXXX</code>. The bridge string was
+  updated to prepend <code>1</code> to the captured group:
+</p>
+<pre><code><span class="diff-del">-- Before:</span>
+bridge data="sofia/gateway/callcentric/$1"
+
+<span class="diff-add">-- After:</span>
+bridge data="sofia/gateway/callcentric/1$1"</code></pre>
+
+<h3>Fix &mdash; Auto-generate XML on Save (user_api.php)</h3>
+<p>
+  Updated the <code>outbound_save</code> action in <code>user_api.php</code> to automatically
+  generate the <code>dialplan_xml</code> column whenever an outbound rule is created or updated.
+  This prevents the empty-XML problem from recurring:
+</p>
+<pre><code><span class="comment">// Auto-generate dialplan_xml from the rule parameters</span>
+$xml  = '&lt;extension name="' . $name . '" continue="false"&gt;' . "\n";
+$xml .= '  &lt;condition field="destination_number" expression="' . $expression . '"&gt;' . "\n";
+$xml .= '    &lt;action application="set" data="call_direction=outbound"/&gt;' . "\n";
+$xml .= '    &lt;action application="set" data="hangup_after_bridge=true"/&gt;' . "\n";
+<span class="comment">// ... gateway bridge actions ...</span>
+$xml .= '  &lt;/condition&gt;' . "\n";
+$xml .= '&lt;/extension&gt;';
+
+<span class="comment">// Write to v_dialplans.dialplan_xml</span>
+$stmt = $pdo->prepare("UPDATE v_dialplans SET dialplan_xml = ? WHERE dialplan_uuid = ?");
+$stmt->execute([$xml, $dialplan_uuid]);</code></pre>
+
+<hr>
+
+<!-- ═══════════════════════════════════════════════════════════════════════ -->
+<h2 id="s2">2. Inbound DID Routing Fix (18453637500)</h2>
+
+<h3>Problem</h3>
+<p>
+  Inbound calls to DID <code>18453637500</code> returned <strong>404 Not Found</strong>.
+  The destination record existed in <code>v_destinations</code>, but calls were not being
+  routed to the configured target (extension 8000 / Main Number IVR).
+</p>
+
+<h3>Root Cause</h3>
+<p>
+  FusionPBX's <code>dialplan_mode</code> is set to <code>single</code>, which requires
+  each destination record in <code>v_destinations</code> to be linked to a corresponding
+  dialplan entry via the <code>dialplan_uuid</code> column. The destination record had
+  <strong>no <code>dialplan_uuid</code></strong> set, making it invisible to the dialplan
+  routing engine.
+</p>
+
+<h3>Additional Issues Found</h3>
+<ul>
+  <li>The <code>dialplan_xml</code> in the public dialplan was transferring to extension
+    <strong>1008</strong> instead of extension <strong>8000</strong> (the Main Number).
+    This was a data entry error in the original configuration.</li>
+  <li>Multiple duplicate public dialplan entries existed for the same DID, causing
+    potential routing conflicts.</li>
+</ul>
+
+<h3>Fixes Applied</h3>
+<div class="step"><div class="step-num">1</div><div>
+  Linked the <code>v_destinations</code> record to the correct public dialplan UUID
+  by setting <code>dialplan_uuid</code>.
+</div></div>
+
+<div class="step"><div class="step-num">2</div><div>
+  Corrected the <code>dialplan_xml</code> transfer target from extension 1008 to
+  extension 8000 (Main Number IVR).
+</div></div>
+
+<div class="step"><div class="step-num">3</div><div>
+  Removed duplicate public dialplan entries to eliminate routing ambiguity.
+</div></div>
+
+<div class="callout success">
+  <strong>Result:</strong> Inbound calls to 18453637500 now correctly route to extension 8000
+  (Main Number IVR), which then distributes to the configured ring group or individual extensions.
+</div>
+
+<hr>
+
+<!-- ═══════════════════════════════════════════════════════════════════════ -->
+<h2 id="s3">3. SIP Profile Dropdown Crash (White Screen)</h2>
+
+<h3>Problem</h3>
+<p>
+  Opening the User Management page caused a React white-screen crash with the error:
+</p>
+<div class="error-box">Objects are not valid as a React child (found: object with keys {name, status})</div>
+
+<h3>Root Cause</h3>
+<p>
+  The <code>sip_profiles</code> API action was updated to return richer data &mdash;
+  objects with <code>{name, status}</code> keys instead of plain strings. The SIP profile
+  dropdown in <code>UserManagement.jsx</code> was rendering these objects directly as
+  React children, which React cannot do.
+</p>
+
+<h3>Fix</h3>
+<p>
+  Updated <code>UserManagement.jsx</code> to normalize the profile data regardless of
+  format:
+</p>
+<pre><code><span class="comment">// Handle both old format (string[]) and new format ({name, status}[])</span>
+setProfiles(data.profiles.map(p => typeof p === 'object' ? p.name : p));</code></pre>
+
+<div class="callout info">
+  <strong>Defense:</strong> This fix is forward-compatible. If the API changes its
+  response shape again, the <code>typeof</code> check ensures the dropdown always
+  receives strings.
+</div>
+
+<hr>
+
+<!-- ═══════════════════════════════════════════════════════════════════════ -->
+<h2 id="s4">4. Stale Session Detection</h2>
+
+<h3>Problem</h3>
+<p>
+  Users who closed their browser without explicitly logging out remained shown as
+  "logged in" indefinitely in the Users table and Dashboard. There was no mechanism to
+  detect that the session had ended.
+</p>
+
+<h3>Solution</h3>
+<p>
+  The <code>ws_users_list</code> API action now cross-references the user's login state
+  with actual SIP registrations from FreeSWITCH:
+</p>
+
+<div class="step"><div class="step-num">1</div><div>
+  When listing users, the API queries FreeSWITCH for active SIP registrations
+  (<code>show registrations</code>).
+</div></div>
+
+<div class="step"><div class="step-num">2</div><div>
+  For each user with a <code>logged_in_at</code> timestamp older than <strong>5 minutes</strong>,
+  the API checks whether their SIP extension is currently registered.
+</div></div>
+
+<div class="step"><div class="step-num">3</div><div>
+  If the extension is <strong>not registered</strong> and the login is older than 5 minutes,
+  the session is considered stale. The <code>logged_in_at</code> column is cleared in the
+  database, and the user is shown as offline.
+</div></div>
+
+<div class="callout info">
+  <strong>Grace Period:</strong> The 5-minute threshold prevents false positives. After a
+  page refresh or login, SIP registration may take several seconds to complete. The grace
+  period ensures that users are not prematurely marked as offline during normal
+  registration startup.
+</div>
+
+<hr>
+
+<!-- ═══════════════════════════════════════════════════════════════════════ -->
+<h2 id="s5">5. Outbound Rules &mdash; Extension Picker</h2>
+
+<h3>Before</h3>
+<p>
+  The "Call From Extension" field in the Outbound Rules editor was a plain text input
+  where administrators had to manually type a FreeSWITCH regex pattern like
+  <code>^(1002|1007)$</code>. This was error-prone and required knowledge of regex syntax.
+</p>
+
+<h3>After</h3>
+<p>
+  Replaced with a tag-style extension picker component:
+</p>
+<ul>
+  <li><strong>Search:</strong> Type to filter extensions by number or display name</li>
+  <li><strong>Add:</strong> Click an extension from the dropdown to add it as a chip/tag</li>
+  <li><strong>Remove:</strong> Click the X on any chip to remove that extension</li>
+  <li><strong>Empty = All:</strong> If no extensions are selected, all extensions can use the route</li>
+</ul>
+
+<h3>Backend Conversion</h3>
+<p>
+  The frontend sends an array of extension numbers (e.g., <code>["1002", "1007"]</code>).
+  The backend (<code>user_api.php</code>) converts this array into a FreeSWITCH-compatible
+  regex for the <code>caller_id_number</code> condition:
+</p>
+<pre><code><span class="comment">// Frontend sends: ["1002", "1007"]</span>
+<span class="comment">// Backend generates: ^(1002|1007)$</span>
+$regex = '^(' . implode('|', $extensions) . ')$';</code></pre>
+
+<h3>Table Display</h3>
+<p>
+  The Outbound Rules table shows selected extensions as styled chips. If no extensions
+  are configured, the cell displays "All" to indicate the route is available to
+  every extension.
+</p>
+
+<hr>
+
+<!-- ═══════════════════════════════════════════════════════════════════════ -->
+<h2 id="s6">6. Outbound Rules &mdash; Length Tooltip</h2>
+
+<h3>Feature</h3>
+<p>
+  Hovering over the <strong>Length</strong> column in the Outbound Rules table now displays
+  a rich tooltip with complete route details:
+</p>
+<table>
+  <tr><th>Field</th><th>Description</th></tr>
+  <tr><td>Rule Name</td><td>The friendly name of the outbound route</td></tr>
+  <tr><td>Expression</td><td>The full regex pattern used for matching</td></tr>
+  <tr><td>Digit Length</td><td>Number of digits the pattern matches</td></tr>
+  <tr><td>Prefix</td><td>Any prefix digits stripped or added before dialing</td></tr>
+  <tr><td>Gateways</td><td>Number of gateway routes configured</td></tr>
+  <tr><td>Order</td><td>Dialplan execution order</td></tr>
+  <tr><td>Enabled</td><td>Whether the route is currently active</td></tr>
+</table>
+
+<h3>Positioning</h3>
+<p>
+  The tooltip is positioned <strong>below</strong> the cell to avoid clipping at the top
+  of the viewport. It uses absolute positioning relative to the table cell with a
+  CSS arrow indicator.
+</p>
+
+<hr>
+
+<!-- ═══════════════════════════════════════════════════════════════════════ -->
+<h2 id="s7">7. Local Ringback Tone for Outbound Calls</h2>
+
+<h3>Problem</h3>
+<p>
+  When making outbound calls through SIP trunks, there was <strong>complete silence</strong>
+  between dialing and the call connecting. The user had no audio feedback that the call
+  was progressing. This occurred because many carriers do not send early media
+  (183 Session Progress with SDP) &mdash; they only send a 180 Ringing response without
+  audio.
+</p>
+
+<h3>Solution &mdash; Web Audio API Ringback</h3>
+<p>
+  Implemented a local ringback tone generator using the Web Audio API. The tone follows
+  the US standard ringback cadence:
+</p>
+<table>
+  <tr><th>Parameter</th><th>Value</th></tr>
+  <tr><td>Frequencies</td><td>440 Hz + 480 Hz (dual-tone)</td></tr>
+  <tr><td>On Duration</td><td>2 seconds</td></tr>
+  <tr><td>Off Duration</td><td>4 seconds</td></tr>
+  <tr><td>Cycle</td><td>6 seconds total (2s on, 4s off, repeat)</td></tr>
+</table>
+
+<h3>Implementation Details</h3>
+<pre><code><span class="comment">// Create two oscillators at 440Hz and 480Hz</span>
+const ctx = new AudioContext();
+const osc1 = ctx.createOscillator();  <span class="comment">// 440 Hz</span>
+const osc2 = ctx.createOscillator();  <span class="comment">// 480 Hz</span>
+const gain = ctx.createGain();
+
+<span class="comment">// US ringback cadence: 2s on, 4s off</span>
+function cadenceLoop() {
+  gain.gain.value = 0.15;   <span class="comment">// Tone on</span>
+  setTimeout(() => {
+    gain.gain.value = 0;    <span class="comment">// Tone off</span>
+    setTimeout(cadenceLoop, 4000);
+  }, 2000);
+}</code></pre>
+
+<h3>Early Media Support</h3>
+<p>
+  For carriers that <em>do</em> support 183 Session Progress with early media, the dialer
+  also attaches an <code>ontrack</code> handler to receive and play the carrier's audio
+  stream. When early media is detected, the local ringback tone is automatically stopped
+  to avoid overlapping audio.
+</p>
+
+<h3>Automatic Cleanup</h3>
+<p>
+  The ringback tone stops automatically when:
+</p>
+<ul>
+  <li>The call is answered (connected state)</li>
+  <li>The call fails or is rejected</li>
+  <li>The caller hangs up before the call connects</li>
+  <li>Early media from the carrier begins playing</li>
+</ul>
+
+<hr>
+
+<!-- ═══════════════════════════════════════════════════════════════════════ -->
+<h2 id="s8">8. Outbound Rules &mdash; UI Tweaks</h2>
+
+<h3>Icon Cleanup</h3>
+<ul>
+  <li>Removed the tower-cell icon from the "Gateway Routes" section title in the
+    outbound rule editor</li>
+  <li>Removed the tower-cell icon from gateway badges in the outbound rules table &mdash;
+    only the ban icon remains for "Blocked" gateways</li>
+</ul>
+
+<h3>Default Order</h3>
+<p>
+  Changed the default order for new outbound rules from <code>100</code> to
+  <code>900</code>. This places new outbound rules <strong>after</strong> the
+  <code>Local_Extension</code> dialplan (order 330), ensuring that internal extension
+  dialing always takes priority over outbound trunk routing.
+</p>
+
+<div class="callout info">
+  <strong>Rationale:</strong> If an outbound rule has a lower order than Local_Extension,
+  dialing an internal extension number could inadvertently match the outbound pattern
+  and route through an external trunk instead of connecting internally.
+</div>
+
+<hr>
+
+<!-- ═══════════════════════════════════════════════════════════════════════ -->
+<h2 id="s9">9. Files Modified</h2>
+
+<table>
+  <tr><th>File</th><th>Changes</th></tr>
+  <tr>
+    <td><code>/var/www/fusionpbx/app/workspace/user_api.php</code></td>
+    <td>
+      <ul style="margin:0; padding-left:18px;">
+        <li><code>outbound_save</code>: auto-generates <code>dialplan_xml</code> on every save</li>
+        <li><code>outbound_save</code>: converts extension array to regex for <code>caller_id_number</code></li>
+        <li><code>ws_users_list</code>: stale session detection via SIP registration cross-reference</li>
+      </ul>
+    </td>
+  </tr>
+  <tr>
+    <td><code>/home/jmallari/workspace/src/pages/OutboundRules.jsx</code></td>
+    <td>
+      <ul style="margin:0; padding-left:18px;">
+        <li>Extension picker component (search, chips, add/remove)</li>
+        <li>Length column tooltip with full route details</li>
+        <li>Icon cleanup (removed tower-cell icons)</li>
+        <li>Default order changed to 900</li>
+      </ul>
+    </td>
+  </tr>
+  <tr>
+    <td><code>/home/jmallari/workspace/src/pages/OutboundRules.css</code></td>
+    <td>CSS for extension picker chips, dropdown, tooltip positioning and arrow</td>
+  </tr>
+  <tr>
+    <td><code>/home/jmallari/workspace/src/pages/UserManagement.jsx</code></td>
+    <td>SIP profile dropdown fix: normalize object responses to strings</td>
+  </tr>
+  <tr>
+    <td><code>/home/jmallari/workspace/src/components/Dialer.jsx</code></td>
+    <td>Local ringback tone (Web Audio API), early media <code>ontrack</code> attachment</td>
+  </tr>
+</table>
+
+<hr>
+
+<!-- ═══════════════════════════════════════════════════════════════════════ -->
+<h2 id="s10">10. Database Changes</h2>
+
+<table>
+  <tr><th>Table</th><th>Column</th><th>Change</th></tr>
+  <tr>
+    <td><code>v_dialplans</code></td>
+    <td><code>dialplan_xml</code></td>
+    <td>Populated with correct XML for outbound routes (was empty); bridge target updated to <code>1$1</code> for 11-digit dialing</td>
+  </tr>
+  <tr>
+    <td><code>v_destinations</code></td>
+    <td><code>dialplan_uuid</code></td>
+    <td>Linked DID 18453637500 to its public dialplan UUID (was NULL)</td>
+  </tr>
+  <tr>
+    <td><code>v_dialplans</code></td>
+    <td><code>dialplan_xml</code></td>
+    <td>Fixed transfer target from ext 1008 to ext 8000 (Main Number) in public dialplan for DID 18453637500</td>
+  </tr>
+  <tr>
+    <td><code>v_dialplans</code></td>
+    <td>(rows deleted)</td>
+    <td>Removed duplicate public dialplan entries for DID 18453637500</td>
+  </tr>
+  <tr>
+    <td><code>ws_users</code></td>
+    <td><code>logged_in_at</code></td>
+    <td>Automatically cleared for stale sessions (SIP unregistered &gt; 5 minutes)</td>
+  </tr>
+</table>
+
+<hr>
+
+<h2>Summary</h2>
+<p>
+  This session resolved two critical calling issues (outbound and inbound), one React crash,
+  and delivered four feature enhancements to the Outbound Rules UI and SIP dialer. All
+  changes maintain compatibility with FusionPBX's native database schema and do not
+  introduce any new tables.
+</p>
+
+<table>
+  <tr><th>Category</th><th>Count</th></tr>
+  <tr><td>Bug Fixes</td><td>4 (outbound calling, inbound DID, profile dropdown, stale sessions)</td></tr>
+  <tr><td>New Features</td><td>3 (extension picker, length tooltip, local ringback)</td></tr>
+  <tr><td>UI Tweaks</td><td>2 (icon cleanup, default order)</td></tr>
+  <tr><td>Files Modified</td><td>5</td></tr>
+  <tr><td>Database Changes</td><td>5</td></tr>
+</table>
+
+</body>
+</html>

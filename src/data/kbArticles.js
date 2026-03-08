@@ -348,6 +348,18 @@ export const KB_ARTICLES = [
     featured:    true,
   },
   {
+    id:          'outbound-rules-and-calling-fixes',
+    title:       'Outbound Rules & Calling Fixes — March 8, 2026',
+    excerpt:     'Eight fixes and features: outbound calling fix (empty dialplan_xml), inbound DID routing fix, SIP profile dropdown crash, stale session detection, extension picker for outbound rules, length tooltip, local ringback tone via Web Audio API, and UI tweaks.',
+    category:    'telecom',
+    file:        'outbound-rules-and-calling-fixes.html',
+    author:      'Jim Mallari',
+    date:        '2026-03-08',
+    readTime:    10,
+    tags:        ['Outbound', 'DID', 'Inbound', 'Ringback', 'FreeSWITCH', 'FusionPBX', 'Bugfix', 'Dialplan'],
+    featured:    false,
+  },
+  {
     id:          'system-requirements-50-users',
     title:       'System Requirements & Capacity Planning (50-600 Users)',
     excerpt:     'Complete hardware, software, and network specifications for scaling from 50 to 600 simultaneous users. Covers six capacity tiers, Azure/AWS VM mapping, CPU/RAM/storage estimates, PostgreSQL tuning, FreeSWITCH tuning, multi-server architecture, and polling interval configuration.',
