@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIP Dialer Registration Fix &mdash; March 7, 2026</title>
+  <style>
+    :root { --bg: #ffffff; --fg: #1e293b; --muted: #64748b; --accent: #4f46e5; --border: #e2e8f0; --code-bg: #f1f5f9; --card-bg: #f8fafc; }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--fg); line-height: 1.7; padding: 40px 24px; max-width: 880px; margin: 0 auto; }
+    h1 { font-size: 1.8rem; margin-bottom: 4px; }
+    .meta { color: var(--muted); font-size: 0.9rem; margin-bottom: 32px; }
+    h2 { font-size: 1.3rem; margin: 32px 0 12px; padding-bottom: 6px; border-bottom: 2px solid var(--accent); }
+    h3 { font-size: 1.05rem; margin: 16px 0 8px; }
+    p { margin: 8px 0; }
+    ul, ol { margin: 8px 0 8px 24px; }
+    li { margin: 4px 0; }
+    code { background: var(--code-bg); padding: 2px 6px; border-radius: 4px; font-size: 0.9em; }
+    pre { background: var(--code-bg); padding: 16px; border-radius: 8px; overflow-x: auto; margin: 12px 0; font-size: 0.85em; line-height: 1.5; }
+    pre code { background: none; padding: 0; }
+    .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 10px; padding: 20px 24px; margin: 16px 0; }
+    .label { display: inline-block; font-size: 0.75rem; font-weight: 600; padding: 2px 10px; border-radius: 12px; margin-right: 6px; }
+    .label-fix { background: #fef2f2; color: #dc2626; }
+    .label-root { background: #eff6ff; color: #2563eb; }
+    table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.92em; }
+    th, td { text-align: left; padding: 10px 14px; border: 1px solid var(--border); }
+    th { background: var(--code-bg); font-weight: 600; }
+    footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+
+<h1>SIP Dialer Registration Fix &mdash; March 7, 2026</h1>
+<p class="meta">Author: Jim Mallari &nbsp;|&nbsp; Date: 2026-03-07 &nbsp;|&nbsp; File: Dialer.jsx</p>
+
+<h2>Issue</h2>
+<p>After implementing WebSocket auto-reconnect logic, the SIP dialer stopped registering entirely. The dialer showed a red status dot with "Unregistered" in the event log. The WebSocket connection to <code>wss://workspace.jedapps.com/wss</code> appeared to start but SIP registration never completed.</p>
+
+<h2>Root Cause</h2>
+<div class="card">
+  <h3><span class="label label-root">Root Cause</span> Overriding internal sip.js transport property</h3>
+  <p>The reconnect implementation set <code>ua.transport.onDisconnect</code> as a property assignment <strong>before</strong> calling <code>ua.start()</code>. In sip.js 0.21, <code>onDisconnect</code> is an internal transport callback, not a public API. Overwriting it broke the transport's internal WebSocket connection handling, preventing the REGISTER request from ever being sent.</p>
+<pre><code>// BROKEN CODE (removed):
+const origTransportDisconnect = ua.transport.onDisconnect
+ua.transport.onDisconnect = function(error) {
+  if (origTransportDisconnect) origTransportDisconnect.call(this, error)
+  if (intentionalRef.current) return
+  addLog('error', 'WebSocket disconnected')
+  setRegState('error')
+  scheduleReconnect()
+}</code></pre>
+  <p>This was placed <em>before</em> <code>ua.start()</code>, meaning the transport's internal disconnect handler was overwritten before the WebSocket even opened.</p>
+</div>
+
+<h2>Fix Applied</h2>
+<div class="card">
+  <h3><span class="label label-fix">Fix</span> Use proper sip.js transport stateChange API</h3>
+  <p>Removed the <code>onDisconnect</code> override entirely. Replaced it with the correct sip.js 0.21 API: <code>ua.transport.stateChange.addListener()</code>, placed <strong>after</strong> <code>ua.start()</code> resolves successfully.</p>
+<pre><code>// FIXED CODE:
+ua.start().then(() =&gt; {
+  uaRef.current = ua
+  clearReconnect()
+  reconnectRef.current = { attempt: 0, pending: false }
+
+  // Monitor transport disconnect via stateChange (proper sip.js API)
+  if (ua.transport &amp;&amp; ua.transport.stateChange) {
+    ua.transport.stateChange.addListener(tState =&gt; {
+      if (tState === 'Disconnected' &amp;&amp; !intentionalRef.current) {
+        addLog('error', 'WebSocket disconnected')
+        setRegState('error')
+        scheduleReconnect()
+      }
+    })
+  }
+
+  const registerer = new Registerer(ua, { expires: 600 })
+  // ... registration continues normally
+})</code></pre>
+</div>
+
+<h2>Why This Works</h2>
+<ul>
+  <li><code>stateChange</code> is sip.js's public event emitter &mdash; adding a listener does not replace internal handlers</li>
+  <li>The listener is added <strong>after</strong> <code>ua.start()</code> succeeds, so it doesn't interfere with WebSocket initialization</li>
+  <li>Transport state <code>'Disconnected'</code> fires only on actual disconnects, not during normal startup</li>
+  <li>The <code>intentionalRef</code> guard prevents reconnect when the user intentionally closes the dialer</li>
+</ul>
+
+<h2>Reconnect Triggers (Post-Fix)</h2>
+<table>
+  <tr><th>Event</th><th>Source</th><th>Action</th></tr>
+  <tr><td>Transport disconnected</td><td><code>ua.transport.stateChange</code> &rarr; <code>'Disconnected'</code></td><td>scheduleReconnect()</td></tr>
+  <tr><td>Registration terminated</td><td><code>registerer.stateChange</code> &rarr; <code>'Terminated'</code></td><td>scheduleReconnect()</td></tr>
+  <tr><td>Registration failed</td><td><code>registerer.register().catch()</code></td><td>scheduleReconnect()</td></tr>
+  <tr><td>Connection failed</td><td><code>ua.start().catch()</code></td><td>scheduleReconnect()</td></tr>
+</table>
+
+<h2>Verification</h2>
+<div class="card">
+  <p><strong>Status: CONFIRMED WORKING</strong></p>
+  <p>After applying the fix, the dialer successfully registers on open. Debug logging confirmed the full sequence completes without error:</p>
+  <ol>
+    <li><code>Loading SIP config...</code> &mdash; fetches credentials from API</li>
+    <li><code>Connecting to wss://workspace.jedapps.com/wss</code> &mdash; WebSocket opens</li>
+    <li><code>UA started, transport connected</code> &mdash; <code>ua.start()</code> resolves</li>
+    <li><code>Registerer created, sending REGISTER...</code> &mdash; SIP REGISTER sent</li>
+    <li><code>register() promise resolved</code> &mdash; server accepted REGISTER</li>
+    <li><code>Registerer state: Registered</code> &mdash; state change fires</li>
+    <li><code>Registered as 1008@fusion.jedapps.com</code> &mdash; green dot, ready for calls</li>
+  </ol>
+  <p>Debug logging was removed after verification. The dialer now shows a green status dot and operates normally.</p>
+</div>
+
+<h2>Related Fixes (Same Session)</h2>
+<table>
+  <tr><th>Issue</th><th>Fix</th></tr>
+  <tr><td>Broken keypad icon (<code>fa-grid-2</code> is FA Pro only)</td><td>Changed to <code>fa-table-cells</code> (FA Free)</td></tr>
+  <tr><td>Reconnect error storm (infinite loop)</td><td>Added <code>pending</code> guard, removed reconnect from <code>Unregistered</code> handler</td></tr>
+  <tr><td>Registration failure (this fix)</td><td>Removed <code>onDisconnect</code> override, use <code>stateChange</code> API</td></tr>
+</table>
+
+<footer>
+  Workspace Management System &mdash; workspace.jedapps.com &mdash; Generated 2026-03-07
+</footer>
+
+</body>
+</html>

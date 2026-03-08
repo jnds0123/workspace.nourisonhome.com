@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIP Server Recommendation - Workspace Management System</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: #f4f6fb;
+      color: #1e2130;
+      line-height: 1.65;
+      padding: 40px 20px;
+    }
+    .container { max-width: 960px; margin: 0 auto; }
+
+    /* Cover */
+    .cover {
+      background: linear-gradient(135deg, #12122a 0%, #1a1040 60%, #0e1628 100%);
+      color: #fff;
+      border-radius: 16px;
+      padding: 56px 48px;
+      margin-bottom: 40px;
+    }
+    .cover-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #6366f1;
+      margin-bottom: 16px;
+    }
+    .cover h1 { font-size: 36px; font-weight: 800; line-height: 1.15; margin-bottom: 12px; }
+    .cover p  { font-size: 15px; color: #9090b8; max-width: 640px; }
+    .cover-meta {
+      margin-top: 40px;
+      display: flex;
+      gap: 32px;
+      font-size: 12.5px;
+      color: #6668a0;
+    }
+    .cover-meta span strong { color: #a8a8d8; }
+
+    /* Section */
+    .section { background: #fff; border-radius: 12px; padding: 36px 40px; margin-bottom: 24px; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+    .section h2 {
+      font-size: 19px; font-weight: 700; color: #12122a;
+      padding-bottom: 12px; border-bottom: 2px solid #e8eaf2;
+      margin-bottom: 20px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .section h2 .badge {
+      font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+      background: #6366f1; color: #fff; border-radius: 4px; padding: 2px 7px;
+    }
+    .section h3 { font-size: 15px; font-weight: 700; color: #2c2f50; margin: 20px 0 8px; }
+    .section p  { font-size: 13.5px; color: #3c4060; margin-bottom: 12px; }
+
+    /* Comparison table */
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 16px; }
+    th {
+      background: #12122a; color: #fff; font-weight: 600;
+      padding: 11px 14px; text-align: left;
+    }
+    td { padding: 10px 14px; border-bottom: 1px solid #e8eaf2; color: #3c4060; }
+    tr:last-child td { border-bottom: none; }
+    tr:nth-child(even) td { background: #f9fafc; }
+    .winner td { background: #eef0ff !important; font-weight: 600; color: #3730a3; }
+
+    /* Feature grid */
+    .feat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .feat-item {
+      display: flex; align-items: flex-start; gap: 10px;
+      background: #f4f6fb; border-radius: 8px; padding: 10px 12px;
+      font-size: 12.5px; color: #3c4060;
+    }
+    .feat-item::before {
+      content: '';
+      width: 8px; height: 8px; border-radius: 50%;
+      background: #6366f1; margin-top: 4px; flex-shrink: 0;
+    }
+
+    /* Architecture diagram */
+    .arch {
+      background: #0d0d1f; color: #e0e0ff; border-radius: 10px;
+      padding: 24px 28px; font-family: 'Courier New', monospace;
+      font-size: 13px; line-height: 1.8; margin: 16px 0;
+      overflow-x: auto;
+    }
+    .arch .comment { color: #5555a0; }
+    .arch .arrow   { color: #6366f1; }
+    .arch .node    { color: #86efac; }
+    .arch .label   { color: #fcd34d; }
+
+    /* Port table */
+    .port-row td:first-child { font-family: monospace; color: #6366f1; font-weight: 700; }
+
+    /* Spec cards */
+    .spec-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 12px;
+      margin-top: 8px;
+    }
+    .spec-card {
+      background: #f4f6fb; border-radius: 10px; padding: 16px;
+      text-align: center;
+    }
+    .spec-card .val { font-size: 22px; font-weight: 800; color: #6366f1; }
+    .spec-card .lbl { font-size: 11px; color: #6668a0; margin-top: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+    /* Phase timeline */
+    .phase { display: flex; gap: 16px; margin-bottom: 16px; }
+    .phase-num {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: #6366f1; color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 700; flex-shrink: 0;
+    }
+    .phase-body h4 { font-size: 14px; font-weight: 700; color: #12122a; margin-bottom: 4px; }
+    .phase-body p  { font-size: 13px; color: #5a5e80; margin: 0; }
+
+    /* Highlight box */
+    .highlight {
+      background: #eef0ff; border-left: 4px solid #6366f1;
+      border-radius: 0 8px 8px 0; padding: 14px 18px;
+      font-size: 13px; color: #3730a3; margin: 16px 0;
+    }
+
+    /* Footer */
+    footer {
+      text-align: center; font-size: 11.5px; color: #9090b8;
+      margin-top: 40px; padding-top: 20px; border-top: 1px solid #e0e2f0;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Cover -->
+  <div class="cover">
+    <p class="cover-label">Technical Recommendation</p>
+    <h1>SIP Telephony Server<br>Architecture &amp; Embedded Dialer</h1>
+    <p>Open-source VoIP platform recommendation for Workspace Management System supporting 500+ concurrent users, WebRTC browser dialer, and full PBX feature parity with 3CX, Brekeke, and Allworx.</p>
+    <div class="cover-meta">
+      <span><strong>Project:</strong> Workspace Management System</span>
+      <span><strong>Domain:</strong> workspace.jedapps.com</span>
+      <span><strong>Date:</strong> March 2026</span>
+      <span><strong>Author:</strong> Jim Mallari</span>
+    </div>
+  </div>
+
+  <!-- Executive Summary -->
+  <div class="section">
+    <h2>Executive Summary</h2>
+    <p>This document evaluates open-source SIP/PBX platforms suitable for enterprise deployment of 500+ users and recommends <strong>FreeSWITCH + FusionPBX</strong> as the primary platform, paired with a <strong>SIP.js WebRTC embedded dialer</strong> integrated directly into the Workspace Management System frontend.</p>
+    <div class="highlight">
+      Primary Recommendation: FreeSWITCH (core engine) + FusionPBX (web admin UI) with SIP.js for the embedded browser dialer via WebSocket Secure (WSS).
+    </div>
+  </div>
+
+  <!-- Comparison -->
+  <div class="section">
+    <h2>Platform Comparison</h2>
+    <p>Four leading open-source SIP platforms evaluated against the requirements:</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Platform</th>
+          <th>Core Engine</th>
+          <th>500+ Users</th>
+          <th>WebRTC / WSS</th>
+          <th>Admin UI</th>
+          <th>Complexity</th>
+          <th>Verdict</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="winner">
+          <td>FreeSWITCH + FusionPBX</td>
+          <td>FreeSWITCH</td>
+          <td>Yes (10,000+)</td>
+          <td>Native</td>
+          <td>FusionPBX (web)</td>
+          <td>Medium</td>
+          <td>RECOMMENDED</td>
+        </tr>
+        <tr>
+          <td>FreePBX + Asterisk</td>
+          <td>Asterisk</td>
+          <td>Yes (limited)</td>
+          <td>Via module</td>
+          <td>FreePBX (web)</td>
+          <td>Low</td>
+          <td>Solid alternative</td>
+        </tr>
+        <tr>
+          <td>Kamailio + FreeSWITCH</td>
+          <td>Both</td>
+          <td>Yes (carrier-grade)</td>
+          <td>Via config</td>
+          <td>None (manual)</td>
+          <td>High</td>
+          <td>Overkill for dev</td>
+        </tr>
+        <tr>
+          <td>Wazo (XiVO)</td>
+          <td>Asterisk</td>
+          <td>Yes</td>
+          <td>Via module</td>
+          <td>Wazo UI</td>
+          <td>Medium</td>
+          <td>Less ecosystem</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Why FreeSWITCH -->
+  <div class="section">
+    <h2>Why FreeSWITCH + FusionPBX <span class="badge">Top Pick</span></h2>
+
+    <h3>FreeSWITCH Core Strengths</h3>
+    <p>FreeSWITCH was designed from the ground up for scalability and WebRTC — unlike Asterisk which retrofitted these features. Key differentiators:</p>
+    <div class="feat-grid">
+      <div class="feat-item">Handles 1,000+ concurrent calls on modest hardware</div>
+      <div class="feat-item">Native WebSocket Secure (WSS) — no plugins needed</div>
+      <div class="feat-item">Built-in WebRTC support (VP8, Opus, DTLS-SRTP)</div>
+      <div class="feat-item">Multi-tenant out of the box</div>
+      <div class="feat-item">Conference bridge (up to 1,000 participants)</div>
+      <div class="feat-item">Advanced call routing (LCR, failover)</div>
+      <div class="feat-item">IVR with Lua/JavaScript scripting</div>
+      <div class="feat-item">Call recording (in-call, per-leg)</div>
+      <div class="feat-item">Voicemail with email delivery</div>
+      <div class="feat-item">ACD Queues with agent management</div>
+      <div class="feat-item">Ring groups and hunt groups</div>
+      <div class="feat-item">Paging and intercom</div>
+      <div class="feat-item">Call parking and pickup</div>
+      <div class="feat-item">Hot desking</div>
+      <div class="feat-item">SIP trunking (multiple providers)</div>
+      <div class="feat-item">CDR and reporting</div>
+      <div class="feat-item">SRTP / TLS encryption</div>
+      <div class="feat-item">Active community + SignalWire backing</div>
+    </div>
+
+    <h3>FusionPBX Admin Interface</h3>
+    <p>FusionPBX provides a full-featured PHP-based web administration UI over FreeSWITCH, offering:</p>
+    <div class="feat-grid">
+      <div class="feat-item">Extension management (bulk create/import)</div>
+      <div class="feat-item">Dial plan visual editor</div>
+      <div class="feat-item">Ring group &amp; queue management</div>
+      <div class="feat-item">Voicemail web portal</div>
+      <div class="feat-item">CDR reports and live call view</div>
+      <div class="feat-item">User &amp; group RBAC</div>
+      <div class="feat-item">SIP trunk / gateway config</div>
+      <div class="feat-item">IVR menu builder</div>
+      <div class="feat-item">Time conditions &amp; schedules</div>
+      <div class="feat-item">Conference room management</div>
+    </div>
+  </div>
+
+  <!-- Architecture -->
+  <div class="section">
+    <h2>Deployment Architecture</h2>
+    <p>Single-server deployment (development phase) with nginx as the unified reverse proxy for both Workspace app and FusionPBX admin UI:</p>
+    <div class="arch">
+      <span class="comment"># ── Client Layer ──────────────────────────────────────────</span><br>
+      Browser (SIP.js WebRTC dialer)<br>
+      &nbsp;&nbsp;&nbsp;<span class="arrow">|</span><br>
+      &nbsp;&nbsp;&nbsp;<span class="arrow">|── WSS :443 ──────────────────────────────┐</span><br>
+      &nbsp;&nbsp;&nbsp;<span class="arrow">|── HTTPS :443 (Workspace UI) ────────────┤</span><br>
+      &nbsp;&nbsp;&nbsp;<span class="arrow">|── HTTPS :443 (FusionPBX admin) ─────────┘</span><br>
+      <br>
+      <span class="comment"># ── nginx Reverse Proxy (Let's Encrypt SSL) ───────────────</span><br>
+      <span class="node">nginx :443</span><br>
+      &nbsp;&nbsp;<span class="label">workspace.jedapps.com /</span>&nbsp;&nbsp;<span class="arrow">──&gt;</span>&nbsp;<span class="node">Vite :5173</span><br>
+      &nbsp;&nbsp;<span class="label">pbx.jedapps.com /</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="arrow">──&gt;</span>&nbsp;<span class="node">FusionPBX PHP-FPM :80</span><br>
+      &nbsp;&nbsp;<span class="label">/wss (WebSocket)</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="arrow">──&gt;</span>&nbsp;<span class="node">FreeSWITCH WSS :7443</span><br>
+      <br>
+      <span class="comment"># ── Application Layer ─────────────────────────────────────</span><br>
+      <span class="node">FreeSWITCH</span>&nbsp;&nbsp;<span class="arrow">:5060 (SIP) | :5061 (SIP TLS) | :7443 (WSS)</span><br>
+      <span class="node">FusionPBX</span>&nbsp;&nbsp;&nbsp;<span class="arrow">──&gt;</span>&nbsp;PostgreSQL :5432<br>
+      <span class="node">RTP Media</span>&nbsp;&nbsp;&nbsp;<span class="arrow">UDP 16384-32768</span><br>
+    </div>
+
+    <h3>Network Ports Required (Azure NSG)</h3>
+    <table class="port-row">
+      <thead><tr><th>Port / Protocol</th><th>Service</th><th>Required For</th></tr></thead>
+      <tbody>
+        <tr><td>443 TCP</td><td>nginx HTTPS</td><td>Workspace UI, FusionPBX UI, WSS dialer</td></tr>
+        <tr><td>80 TCP</td><td>nginx HTTP</td><td>Let's Encrypt renewal redirect</td></tr>
+        <tr><td>5060 UDP/TCP</td><td>FreeSWITCH SIP</td><td>Hardware IP phones, SIP trunks</td></tr>
+        <tr><td>5061 TCP</td><td>FreeSWITCH SIP TLS</td><td>Encrypted SIP endpoints</td></tr>
+        <tr><td>7443 TCP</td><td>FreeSWITCH WSS</td><td>WebRTC browser dialer (SIP.js)</td></tr>
+        <tr><td>16384-32768 UDP</td><td>RTP Media</td><td>Audio streams for all calls</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Embedded Dialer -->
+  <div class="section">
+    <h2>Embedded Browser Dialer</h2>
+    <p>The Workspace Management System will include a floating WebRTC softphone dialer powered by <strong>SIP.js 0.21</strong>, connecting to FreeSWITCH via WSS (WebSocket Secure) tunneled through nginx.</p>
+
+    <h3>SIP.js Library Comparison</h3>
+    <table>
+      <thead><tr><th>Library</th><th>GitHub Stars</th><th>WebRTC</th><th>TypeScript</th><th>Maintenance</th><th>Verdict</th></tr></thead>
+      <tbody>
+        <tr class="winner"><td>SIP.js</td><td>3,600+</td><td>Native</td><td>Yes</td><td>Active</td><td>SELECTED</td></tr>
+        <tr><td>JsSIP</td><td>2,100+</td><td>Native</td><td>Partial</td><td>Active</td><td>Good alternative</td></tr>
+        <tr><td>sipML5</td><td>1,500+</td><td>Native</td><td>No</td><td>Stale</td><td>Not recommended</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Dialer Features (Phase 1)</h3>
+    <div class="feat-grid">
+      <div class="feat-item">SIP registration with FreeSWITCH</div>
+      <div class="feat-item">Dial pad (0-9, *, #)</div>
+      <div class="feat-item">Make and receive calls</div>
+      <div class="feat-item">Hold / Resume</div>
+      <div class="feat-item">Mute / Unmute</div>
+      <div class="feat-item">DTMF tones during call</div>
+      <div class="feat-item">Call duration timer</div>
+      <div class="feat-item">Minimizable floating panel</div>
+      <div class="feat-item">Registration status indicator</div>
+      <div class="feat-item">Call history log</div>
+    </div>
+
+    <h3>Future Phases</h3>
+    <div class="feat-grid">
+      <div class="feat-item">Transfer (blind &amp; attended)</div>
+      <div class="feat-item">Conference calling</div>
+      <div class="feat-item">Voicemail integration</div>
+      <div class="feat-item">Contact directory lookup</div>
+      <div class="feat-item">Click-to-dial from tickets</div>
+      <div class="feat-item">Call recording on-demand</div>
+    </div>
+  </div>
+
+  <!-- Hardware Specs -->
+  <div class="section">
+    <h2>Minimum Server Specifications (500 Users)</h2>
+    <div class="spec-grid">
+      <div class="spec-card"><div class="val">8</div><div class="lbl">vCPUs</div></div>
+      <div class="spec-card"><div class="val">16 GB</div><div class="lbl">RAM</div></div>
+      <div class="spec-card"><div class="val">100 GB</div><div class="lbl">SSD Storage</div></div>
+      <div class="spec-card"><div class="val">500</div><div class="lbl">Max Users</div></div>
+      <div class="spec-card"><div class="val">100+</div><div class="lbl">Concurrent Calls</div></div>
+      <div class="spec-card"><div class="val">Ubuntu</div><div class="lbl">24.04 LTS</div></div>
+    </div>
+    <p style="margin-top:16px; font-size:12.5px; color:#6668a0;">Current development server (2 vCPU / 7.7 GB RAM) is sufficient for testing and development with up to ~20 concurrent calls.</p>
+  </div>
+
+  <!-- Implementation Phases -->
+  <div class="section">
+    <h2>Implementation Plan</h2>
+
+    <div class="phase">
+      <div class="phase-num">1</div>
+      <div class="phase-body">
+        <h4>Install FreeSWITCH + FusionPBX (Development Server)</h4>
+        <p>Install on workspace.jedapps.com (52.188.199.139). Configure nginx to proxy FusionPBX on pbx.jedapps.com and FreeSWITCH WSS on /wss path. Obtain Let's Encrypt cert for pbx subdomain.</p>
+      </div>
+    </div>
+
+    <div class="phase">
+      <div class="phase-num">2</div>
+      <div class="phase-body">
+        <h4>Configure FreeSWITCH for WebRTC</h4>
+        <p>Enable WSS profile on port 7443. Configure SRTP. Set up default domain and test extensions. Enable codec negotiation for Opus/G.711.</p>
+      </div>
+    </div>
+
+    <div class="phase">
+      <div class="phase-num">3</div>
+      <div class="phase-body">
+        <h4>Build Embedded SIP.js Dialer in Workspace</h4>
+        <p>Create floating Dialer React component using SIP.js 0.21. Implement registration, dial pad, call handling, hold/mute. Add to dashboard as a persistent floating panel.</p>
+      </div>
+    </div>
+
+    <div class="phase">
+      <div class="phase-num">4</div>
+      <div class="phase-body">
+        <h4>Configure SIP Trunks &amp; Extensions</h4>
+        <p>Set up SIP trunks via FusionPBX. Create extensions for team members. Configure ring groups, queues, and IVR. Test end-to-end calls through the browser dialer.</p>
+      </div>
+    </div>
+
+    <div class="phase">
+      <div class="phase-num">5</div>
+      <div class="phase-body">
+        <h4>Production Migration</h4>
+        <p>Move FreeSWITCH to dedicated VM with 8 vCPU / 16 GB RAM. Update DNS records. Configure high-availability and backups. Scale RTP port range for production load.</p>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    Workspace Management System &mdash; SIP Server Recommendation &mdash; March 2026 &mdash; Confidential
+  </footer>
+
+</div>
+</body>
+</html>

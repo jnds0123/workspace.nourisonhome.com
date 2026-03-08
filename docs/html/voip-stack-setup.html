@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VoIP Stack Setup — Kamailio + FreeSWITCH + FusionPBX</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: #f4f6fb;
+      color: #1e2130;
+      line-height: 1.65;
+      padding: 40px 20px;
+    }
+    .container { max-width: 980px; margin: 0 auto; }
+
+    /* Cover */
+    .cover {
+      background: linear-gradient(135deg, #12122a 0%, #1a1040 60%, #0e1628 100%);
+      color: #fff;
+      border-radius: 16px;
+      padding: 56px 48px;
+      margin-bottom: 40px;
+      position: relative;
+      overflow: hidden;
+    }
+    .cover::before {
+      content: '';
+      position: absolute;
+      width: 500px; height: 500px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(99,102,241,.18) 0%, transparent 70%);
+      top: -150px; right: -150px;
+      pointer-events: none;
+    }
+    .cover-label {
+      font-size: 11px; font-weight: 700; letter-spacing: 2px;
+      text-transform: uppercase; color: #6366f1; margin-bottom: 16px;
+    }
+    .cover h1 { font-size: 36px; font-weight: 800; line-height: 1.15; margin-bottom: 12px; }
+    .cover p  { font-size: 15px; color: #9090b8; max-width: 680px; }
+    .cover-meta {
+      margin-top: 40px; display: flex; gap: 32px; flex-wrap: wrap;
+      font-size: 12.5px; color: #6668a0;
+    }
+    .cover-meta span strong { color: #a8a8d8; }
+
+    /* Section */
+    .section {
+      background: #fff; border-radius: 12px; padding: 36px 40px;
+      margin-bottom: 24px; box-shadow: 0 1px 4px rgba(0,0,0,.06);
+    }
+    .section h2 {
+      font-size: 19px; font-weight: 700; color: #12122a;
+      padding-bottom: 12px; border-bottom: 2px solid #e8eaf2;
+      margin-bottom: 20px; display: flex; align-items: center; gap: 10px;
+    }
+    .section h2 .ic { font-size: 18px; color: #6366f1; }
+    .section h3 { font-size: 15px; font-weight: 700; color: #2c2f50; margin: 20px 0 8px; }
+    .section p  { font-size: 13.5px; color: #3c4060; margin-bottom: 12px; }
+    .section ul { font-size: 13.5px; color: #3c4060; padding-left: 20px; margin-bottom: 12px; }
+    .section ul li { margin-bottom: 5px; }
+
+    /* Architecture diagram */
+    .arch {
+      background: #0f0f1e;
+      border-radius: 10px;
+      padding: 28px 32px;
+      font-family: 'Courier New', monospace;
+      font-size: 13px;
+      color: #c8c8e8;
+      margin: 16px 0;
+      line-height: 1.8;
+      overflow-x: auto;
+    }
+    .arch .grn  { color: #4ade80; }
+    .arch .blu  { color: #60a5fa; }
+    .arch .yel  { color: #fbbf24; }
+    .arch .pur  { color: #a78bfa; }
+    .arch .dim  { color: #555580; }
+
+    /* Credentials card */
+    .cred-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+      margin: 16px 0;
+    }
+    .cred-card {
+      border: 1px solid #e0e4f2;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .cred-header {
+      background: linear-gradient(135deg, #12122a, #1a1040);
+      color: #fff;
+      padding: 14px 18px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .cred-header .ic { font-size: 18px; color: #6366f1; }
+    .cred-header h3 { font-size: 14px; font-weight: 700; margin: 0; }
+    .cred-header .ver { font-size: 11px; color: #7070a0; margin-left: auto; }
+    .cred-body { padding: 14px 18px; }
+    .cred-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 5px 0; border-bottom: 1px solid #f0f2f8; font-size: 13px;
+    }
+    .cred-row:last-child { border-bottom: none; }
+    .cred-row .label { color: #7070a0; font-weight: 600; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .cred-row .value { color: #1e2130; font-family: monospace; font-weight: 600; font-size: 13px; }
+    .cred-row .value a { color: #6366f1; text-decoration: none; }
+    .cred-row .value a:hover { text-decoration: underline; }
+    .badge-warn {
+      display: inline-block; background: #fef3c7; color: #92400e;
+      font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 4px;
+      text-transform: uppercase; letter-spacing: 0.5px;
+    }
+
+    /* Port table */
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 12px 0; }
+    th {
+      background: #f4f6fb; color: #5558a0; font-size: 11px;
+      font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px;
+      padding: 10px 14px; text-align: left; border-bottom: 2px solid #e0e4f2;
+    }
+    td { padding: 10px 14px; border-bottom: 1px solid #f0f2f8; color: #3c4060; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #f9fafb; }
+    .tag {
+      display: inline-block; border-radius: 4px; font-size: 11px;
+      font-weight: 700; padding: 2px 8px; letter-spacing: 0.4px;
+    }
+    .tag-green { background: #dcfce7; color: #15803d; }
+    .tag-blue  { background: #dbeafe; color: #1d4ed8; }
+    .tag-orange{ background: #ffedd5; color: #c2410c; }
+    .tag-purple{ background: #ede9fe; color: #7c3aed; }
+
+    /* Steps */
+    .steps { counter-reset: step; }
+    .step  { display: flex; gap: 16px; margin-bottom: 20px; }
+    .step-num {
+      flex-shrink: 0; width: 32px; height: 32px;
+      background: #6366f1; color: #fff;
+      border-radius: 50%; font-weight: 800; font-size: 14px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .step-body h4 { font-size: 14px; font-weight: 700; color: #1e2130; margin-bottom: 4px; }
+    .step-body p  { font-size: 13px; color: #4c5070; margin: 0; }
+
+    /* Code block */
+    .code {
+      background: #0f0f1e; color: #c8c8e8;
+      border-radius: 8px; padding: 16px 20px;
+      font-family: 'Courier New', monospace; font-size: 13px;
+      overflow-x: auto; margin: 8px 0 16px;
+      border-left: 3px solid #6366f1;
+    }
+    .code .cm  { color: #555580; }
+    .code .kw  { color: #a78bfa; }
+    .code .str { color: #4ade80; }
+    .code .num { color: #fbbf24; }
+
+    /* Alert box */
+    .alert {
+      display: flex; gap: 12px; align-items: flex-start;
+      border-radius: 8px; padding: 14px 18px; margin: 16px 0; font-size: 13.5px;
+    }
+    .alert-warn { background: #fef3c7; border: 1px solid #fcd34d; color: #78350f; }
+    .alert-info { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; }
+    .alert-ok   { background: #f0fdf4; border: 1px solid #bbf7d0; color: #14532d; }
+    .alert .ic  { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+
+    footer {
+      text-align: center; font-size: 12px; color: #9090b8;
+      margin-top: 40px; padding-top: 20px; border-top: 1px solid #e0e4f2;
+    }
+
+    @media (max-width: 700px) {
+      .cover { padding: 36px 24px; }
+      .section { padding: 24px 20px; }
+      .cred-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Cover -->
+  <div class="cover">
+    <div class="cover-label">&#9679; Workspace Management System &mdash; VoIP Infrastructure</div>
+    <h1>VoIP Stack Setup Guide</h1>
+    <p>
+      End-to-end documentation for the Kamailio + FreeSWITCH + FusionPBX installation
+      on a single Ubuntu 24.04 server. Covers architecture, port layout, service credentials,
+      login procedures, and next-step configuration.
+    </p>
+    <div class="cover-meta">
+      <span><strong>Author:</strong> Jim Mallari</span>
+      <span><strong>Date:</strong> March 2026</span>
+      <span><strong>Server:</strong> workspace.jedapps.com</span>
+      <span><strong>OS:</strong> Ubuntu 24.04 LTS</span>
+    </div>
+  </div>
+
+  <!-- Architecture -->
+  <div class="section">
+    <h2><span class="ic">&#9776;</span> Architecture Overview</h2>
+    <p>
+      All three components run on the same Ubuntu 24.04 server (172.17.0.4 / workspace.jedapps.com).
+      Kamailio sits at the SIP edge, FreeSWITCH handles media and call logic, and FusionPBX provides
+      the web-based administration UI for FreeSWITCH.
+    </p>
+
+    <div class="arch">
+<span class="dim">┌────────────────────────────────────────────────────────────────────────┐</span>
+<span class="dim">│</span>                         <span class="yel">Internet / LAN</span>                                 <span class="dim">│</span>
+<span class="dim">└────────────────────┬───────────────────────────────────────────────────┘</span>
+                     <span class="dim">│</span>
+          <span class="grn">SIP phones (port 5060)</span>    <span class="blu">SIP.js WebRTC (WSS → nginx → :8088)</span>
+                     <span class="dim">│</span>                            <span class="dim">│</span>
+<span class="dim">          ┌──────────▼────────────────────▼──────────┐</span>
+          <span class="dim">│</span>       <span class="pur">Kamailio 5.8.8  (SIP Proxy)</span>          <span class="dim">│</span>
+          <span class="dim">│</span>  <span class="grn">UDP/TCP :5060</span>     <span class="blu">WebSocket TCP :8088</span>      <span class="dim">│</span>
+          <span class="dim">│</span>  Registration · Routing · NAT handling   <span class="dim">│</span>
+          <span class="dim">└──────────────────┬───────────────────────┘</span>
+                             <span class="dim">│  SIP via 127.0.0.1:5160</span>
+<span class="dim">          ┌──────────────────▼───────────────────────┐</span>
+          <span class="dim">│</span>     <span class="yel">FreeSWITCH 1.10.12  (Media Engine)</span>      <span class="dim">│</span>
+          <span class="dim">│</span>  <span class="grn">Internal :5160</span>   <span class="blu">External :5080</span>           <span class="dim">│</span>
+          <span class="dim">│</span>  <span class="pur">WSS :7443</span>   <span class="grn">RTP :16384–32768 UDP</span>         <span class="dim">│</span>
+          <span class="dim">│</span>  IVR · Voicemail · Conferencing · CDR    <span class="dim">│</span>
+          <span class="dim">└──────────────────┬───────────────────────┘</span>
+                             <span class="dim">│  Managed by</span>
+<span class="dim">          ┌──────────────────▼───────────────────────┐</span>
+          <span class="dim">│</span>        <span class="pur">FusionPBX 5.5.8  (Admin UI)</span>          <span class="dim">│</span>
+          <span class="dim">│</span>  <span class="grn">HTTPS → fusion.jedapps.com</span>               <span class="dim">│</span>
+          <span class="dim">│</span>  Extensions · Dial Plans · Gateways      <span class="dim">│</span>
+          <span class="dim">│</span>  Ring Groups · Queues · IVR · CDR        <span class="dim">│</span>
+          <span class="dim">└──────────────────┬───────────────────────┘</span>
+                             <span class="dim">│</span>
+<span class="dim">          ┌──────────────────▼───────────────────────┐</span>
+          <span class="dim">│</span>        <span class="grn">PostgreSQL 18.3  (Database)</span>           <span class="dim">│</span>
+          <span class="dim">│</span>  Registrations · CDR · Config Storage    <span class="dim">│</span>
+          <span class="dim">└──────────────────────────────────────────┘</span>
+    </div>
+
+    <div class="alert alert-info">
+      <span class="ic">&#9432;</span>
+      <span>
+        <strong>Same-server deployment:</strong> This is a development/staging configuration.
+        For production with 500+ users, move FreeSWITCH to a dedicated VM (8 vCPU / 16 GB RAM)
+        and Kamailio to a separate edge node.
+      </span>
+    </div>
+  </div>
+
+  <!-- Credentials -->
+  <div class="section">
+    <h2><span class="ic">&#128273;</span> Service Credentials &amp; Login URLs</h2>
+
+    <div class="alert alert-warn">
+      <span class="ic">&#9888;</span>
+      <span>
+        <strong>Change all default passwords</strong> before exposing this server to the internet.
+        These are initial installation credentials only.
+      </span>
+    </div>
+
+    <div class="cred-grid">
+
+      <!-- FusionPBX -->
+      <div class="cred-card">
+        <div class="cred-header">
+          <span class="ic">&#128222;</span>
+          <h3>FusionPBX Admin</h3>
+          <span class="ver">v5.5.8</span>
+        </div>
+        <div class="cred-body">
+          <div class="cred-row">
+            <span class="label">URL</span>
+            <span class="value"><a href="https://fusion.jedapps.com" target="_blank">fusion.jedapps.com</a></span>
+          </div>
+          <div class="cred-row">
+            <span class="label">Username</span>
+            <span class="value">admin</span>
+          </div>
+          <div class="cred-row">
+            <span class="label">Password</span>
+            <span class="value">FusionAdmin2026@@</span>
+          </div>
+          <div class="cred-row">
+            <span class="label">Domain</span>
+            <span class="value">fusion.jedapps.com</span>
+          </div>
+          <div class="cred-row">
+            <span class="label">Protocol</span>
+            <span class="value">HTTPS / Let&rsquo;s Encrypt SSL</span>
+          </div>
+          <div class="cred-row">
+            <span class="label">Status</span>
+            <span class="value"><span class="tag tag-green">&#10004; Active</span></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- PostgreSQL -->
+      <div class="cred-card">
+        <div class="cred-header">
+          <span class="ic">&#128451;</span>
+          <h3>PostgreSQL Database</h3>
+          <span class="ver">v18.3</span>
+        </div>
+        <div class="cred-body">
+          <div class="cred-row">
+            <span class="label">Host</span>
+            <span class="value">127.0.0.1:5432</span>
+          </div>
+          <div class="cred-row">
+            <span class="label">DB Name</span>
+            <span class="value">fusionpbx</span>
+          </div>
+          <div class="cred-row">
+            <span class="label">DB User</span>
+            <span class="value">fusionpbx</span>
+          </div>
+          <div class="cred-row">
+            <span class="label">DB Password</span>
+            <span class="value">2Q9n1p7IVEdycxSkOuN75YRoh4</span>
+          </div>
+          <div class="cred-row">
+            <span class="label">OS User</span>
+            <span class="value">postgres (local auth)</span>
+          </div>
+          <div class="cred-row">
+            <span class="label">Status</span>
+            <span class="value"><span class="tag tag-green">&#10004; Active</span></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Workspace App -->
+      <div class="cred-card">
+        <div class="cred-header">
+          <span class="ic">&#127968;</span>
+          <h3>Workspace App (Local Login)</h3>
+          <span class="ver">Superuser</span>
+        </div>
+        <div class="cred-body">
+          <div class="cred-row">
+            <span class="label">URL</span>
+            <span class="value"><a href="https://workspace.jedapps.com" target="_blank">workspace.jedapps.com</a></span>
+          </div>
+          <div class="cred-row">
+            <span class="label">Email</span>
+            <span class="value">admin@workspace.jedapps.com</span>
+          </div>
+          <div class="cred-row">
+            <span class="label">Password</span>
+            <span class="value">ML$2026@@</span>
+          </div>
+          <div class="cred-row">
+            <span class="label">Role</span>
+            <span class="value">superuser</span>
+          </div>
+          <div class="cred-row">
+            <span class="label">Provider</span>
+            <span class="value">local (bypass SSO)</span>
+          </div>
+          <div class="cred-row">
+            <span class="label">Status</span>
+            <span class="value"><span class="tag tag-green">&#10004; Active</span></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Kamailio -->
+      <div class="cred-card">
+        <div class="cred-header">
+          <span class="ic">&#128268;</span>
+          <h3>Kamailio SIP Proxy</h3>
+          <span class="ver">v5.8.8</span>
+        </div>
+        <div class="cred-body">
+          <div class="cred-row">
+            <span class="label">SIP URI</span>
+            <span class="value">sip:workspace.jedapps.com</span>
+          </div>
+          <div class="cred-row">
+            <span class="label">SIP Port</span>
+            <span class="value">5060 UDP/TCP</span>
+          </div>
+          <div class="cred-row">
+            <span class="label">WebSocket</span>
+            <span class="value">:8088 (internal)</span>
+          </div>
+          <div class="cred-row">
+            <span class="label">WSS (public)</span>
+            <span class="value">wss://workspace.jedapps.com/wss</span>
+          </div>
+          <div class="cred-row">
+            <span class="label">Config</span>
+            <span class="value">/etc/kamailio/kamailio.cfg</span>
+          </div>
+          <div class="cred-row">
+            <span class="label">Status</span>
+            <span class="value"><span class="tag tag-green">&#10004; Active</span></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- FreeSWITCH -->
+      <div class="cred-card">
+        <div class="cred-header">
+          <span class="ic">&#9889;</span>
+          <h3>FreeSWITCH</h3>
+          <span class="ver">v1.10.12</span>
+        </div>
+        <div class="cred-body">
+          <div class="cred-row">
+            <span class="label">Internal SIP</span>
+            <span class="value">127.0.0.1:5160 (from Kamailio)</span>
+          </div>
+          <div class="cred-row">
+            <span class="label">External SIP</span>
+            <span class="value">172.17.0.4:5080 (trunks)</span>
+          </div>
+          <div class="cred-row">
+            <span class="label">WSS</span>
+            <span class="value">:7443 (native FreeSWITCH)</span>
+          </div>
+          <div class="cred-row">
+            <span class="label">ESL</span>
+            <span class="value">127.0.0.1:8021</span>
+          </div>
+          <div class="cred-row">
+            <span class="label">ESL Password</span>
+            <span class="value">ClueCon</span>
+          </div>
+          <div class="cred-row">
+            <span class="label">fs_cli</span>
+            <span class="value">sudo fs_cli</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- nginx -->
+      <div class="cred-card">
+        <div class="cred-header">
+          <span class="ic">&#127760;</span>
+          <h3>nginx Reverse Proxy</h3>
+          <span class="ver">v1.24.0</span>
+        </div>
+        <div class="cred-body">
+          <div class="cred-row">
+            <span class="label">workspace.jedapps.com</span>
+            <span class="value">→ Vite :5173</span>
+          </div>
+          <div class="cred-row">
+            <span class="label">/wss (WebSocket)</span>
+            <span class="value">→ Kamailio :8088</span>
+          </div>
+          <div class="cred-row">
+            <span class="label">fusion.jedapps.com</span>
+            <span class="value">→ FusionPBX PHP</span>
+          </div>
+          <div class="cred-row">
+            <span class="label">SSL Provider</span>
+            <span class="value">Let&rsquo;s Encrypt (certbot)</span>
+          </div>
+          <div class="cred-row">
+            <span class="label">Config dir</span>
+            <span class="value">/etc/nginx/sites-available/</span>
+          </div>
+          <div class="cred-row">
+            <span class="label">Status</span>
+            <span class="value"><span class="tag tag-green">&#10004; Active</span></span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- How to Login -->
+  <div class="section">
+    <h2><span class="ic">&#128196;</span> How to Log In to Each System</h2>
+
+    <h3>1. FusionPBX Admin Panel</h3>
+    <p>FusionPBX authenticates using the HTTP Host header as the domain key. You <strong>must</strong> use the correct domain URL — IP access will fail.</p>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <h4>Open the correct URL</h4>
+          <p>Navigate to <strong>https://fusion.jedapps.com</strong> — not the server IP.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <h4>Enter credentials</h4>
+          <p>Username: <code>admin</code> &nbsp;|&nbsp; Password: <code>FusionAdmin2026@@</code></p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <h4>Multi-domain login (if needed)</h4>
+          <p>If logging in from a different host header, use the format <code>admin@fusion.jedapps.com</code> as the username.</p>
+        </div>
+      </div>
+    </div>
+
+    <h3>2. Workspace App (React)</h3>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <h4>Open the app</h4>
+          <p>Navigate to <strong>https://workspace.jedapps.com</strong></p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <h4>Use the local login form</h4>
+          <p>Email: <code>admin@workspace.jedapps.com</code> &nbsp;|&nbsp; Password: <code>ML$2026@@</code></p>
+          <p>This is the hardcoded superuser that bypasses SSO. The SSO providers (Microsoft 365, Google, etc.) require OAuth client IDs in <code>.env</code> to work.</p>
+        </div>
+      </div>
+    </div>
+
+    <h3>3. FreeSWITCH CLI</h3>
+    <div class="code">
+<span class="cm"># SSH into the server, then:</span>
+sudo fs_cli
+
+<span class="cm"># Useful commands:</span>
+<span class="kw">sofia status</span>                   <span class="cm"># show SIP profiles</span>
+<span class="kw">sofia status profile internal</span>  <span class="cm"># internal profile detail</span>
+<span class="kw">show registrations</span>             <span class="cm"># who is registered</span>
+<span class="kw">show calls</span>                     <span class="cm"># active calls</span>
+<span class="kw">reloadxml</span>                      <span class="cm"># reload config from FusionPBX/Lua</span>
+<span class="kw">reload mod_sofia</span>               <span class="cm"># reload SIP module</span>
+<span class="kw">version</span>                        <span class="cm"># show FreeSWITCH version</span>
+    </div>
+
+    <h3>4. Kamailio CLI</h3>
+    <div class="code">
+<span class="cm"># Check status:</span>
+sudo kamctl monitor
+
+<span class="cm"># Check dispatcher (FreeSWITCH health):</span>
+sudo kamcmd dispatcher.list
+
+<span class="cm"># Reload dispatcher list:</span>
+sudo kamcmd dispatcher.reload
+
+<span class="cm"># View running config:</span>
+sudo kamctl rpc cfg.diff
+    </div>
+
+    <h3>5. PostgreSQL</h3>
+    <div class="code">
+<span class="cm"># Connect as postgres OS user:</span>
+sudo -u postgres psql -d fusionpbx
+
+<span class="cm"># Useful queries:</span>
+<span class="kw">SELECT</span> domain_name, domain_enabled <span class="kw">FROM</span> v_domains;
+<span class="kw">SELECT</span> username, user_enabled <span class="kw">FROM</span> v_users;
+<span class="kw">SELECT</span> extension, number_alias <span class="kw">FROM</span> v_extensions;
+<span class="kw">SELECT</span> sip_profile_name, sip_port <span class="kw">FROM</span> v_sip_profiles;
+    </div>
+  </div>
+
+  <!-- Port Map -->
+  <div class="section">
+    <h2><span class="ic">&#127760;</span> Port Map</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Port</th>
+          <th>Protocol</th>
+          <th>Service</th>
+          <th>Purpose</th>
+          <th>Exposure</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>5060</strong></td>
+          <td>UDP / TCP</td>
+          <td><span class="tag tag-purple">Kamailio</span></td>
+          <td>SIP — primary edge, receives all phone registrations &amp; calls</td>
+          <td><span class="tag tag-orange">Public</span></td>
+        </tr>
+        <tr>
+          <td><strong>5160</strong></td>
+          <td>UDP / TCP</td>
+          <td><span class="tag tag-blue">FreeSWITCH internal</span></td>
+          <td>SIP — accepts calls from Kamailio only</td>
+          <td><span class="tag tag-green">Loopback</span></td>
+        </tr>
+        <tr>
+          <td><strong>5080</strong></td>
+          <td>UDP / TCP</td>
+          <td><span class="tag tag-blue">FreeSWITCH external</span></td>
+          <td>SIP trunks / provider interconnect</td>
+          <td><span class="tag tag-orange">Public</span></td>
+        </tr>
+        <tr>
+          <td><strong>7443</strong></td>
+          <td>TCP (TLS)</td>
+          <td><span class="tag tag-blue">FreeSWITCH WSS</span></td>
+          <td>WebRTC signaling from native FreeSWITCH</td>
+          <td><span class="tag tag-green">Internal</span></td>
+        </tr>
+        <tr>
+          <td><strong>8021</strong></td>
+          <td>TCP</td>
+          <td><span class="tag tag-blue">FreeSWITCH ESL</span></td>
+          <td>Event Socket Library — used by FusionPBX &amp; scripts</td>
+          <td><span class="tag tag-green">Loopback</span></td>
+        </tr>
+        <tr>
+          <td><strong>8088</strong></td>
+          <td>TCP (WS)</td>
+          <td><span class="tag tag-purple">Kamailio WebSocket</span></td>
+          <td>WebSocket endpoint for SIP.js — proxied from nginx /wss</td>
+          <td><span class="tag tag-green">Internal</span></td>
+        </tr>
+        <tr>
+          <td><strong>443</strong></td>
+          <td>TCP (HTTPS)</td>
+          <td><span class="tag tag-blue">nginx</span></td>
+          <td>workspace.jedapps.com (React app + WSS) &amp; fusion.jedapps.com (FusionPBX)</td>
+          <td><span class="tag tag-orange">Public</span></td>
+        </tr>
+        <tr>
+          <td><strong>5173</strong></td>
+          <td>TCP</td>
+          <td><span class="tag tag-green">Vite dev server</span></td>
+          <td>React app — proxied by nginx</td>
+          <td><span class="tag tag-green">Loopback</span></td>
+        </tr>
+        <tr>
+          <td><strong>5432</strong></td>
+          <td>TCP</td>
+          <td><span class="tag tag-green">PostgreSQL 18</span></td>
+          <td>Database for FusionPBX (registrations, CDR, config)</td>
+          <td><span class="tag tag-green">Loopback</span></td>
+        </tr>
+        <tr>
+          <td><strong>16384&ndash;32768</strong></td>
+          <td>UDP</td>
+          <td><span class="tag tag-blue">FreeSWITCH RTP</span></td>
+          <td>Audio/video media streams</td>
+          <td><span class="tag tag-orange">Public</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="alert alert-warn">
+      <span class="ic">&#9888;</span>
+      <span>
+        Azure NSG / Firewall rules must allow: <strong>5060 UDP+TCP</strong>, <strong>5080 UDP+TCP</strong>,
+        <strong>443 TCP</strong>, and <strong>16384&ndash;32768 UDP</strong> inbound.
+        Keep 8021, 8088, 5160, 5173, 5432 blocked from the internet.
+      </span>
+    </div>
+  </div>
+
+  <!-- Dependencies -->
+  <div class="section">
+    <h2><span class="ic">&#128230;</span> Installed Components &amp; Dependencies</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Component</th>
+          <th>Version</th>
+          <th>Install Method</th>
+          <th>Config Location</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Kamailio</strong></td>
+          <td>5.8.8</td>
+          <td>Official apt repo (deb.kamailio.org)</td>
+          <td>/etc/kamailio/kamailio.cfg</td>
+        </tr>
+        <tr>
+          <td>kamailio-tls-modules</td>
+          <td>5.8.8</td>
+          <td>apt</td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td>kamailio-websocket-modules</td>
+          <td>5.8.8</td>
+          <td>apt</td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td>kamailio-postgres-modules</td>
+          <td>5.8.8</td>
+          <td>apt</td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td>kamailio-extra-modules</td>
+          <td>5.8.8</td>
+          <td>apt (dispatcher, nathelper, etc.)</td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td><strong>FreeSWITCH</strong></td>
+          <td>1.10.12</td>
+          <td>Compiled from source (FusionPBX installer)</td>
+          <td>/etc/freeswitch/</td>
+        </tr>
+        <tr>
+          <td><strong>FusionPBX</strong></td>
+          <td>5.5.8</td>
+          <td>GitHub installer script</td>
+          <td>/var/www/fusionpbx/</td>
+        </tr>
+        <tr>
+          <td>PHP-FPM</td>
+          <td>8.3.30</td>
+          <td>FusionPBX installer (apt)</td>
+          <td>/etc/php/8.3/fpm/</td>
+        </tr>
+        <tr>
+          <td><strong>PostgreSQL</strong></td>
+          <td>18.3</td>
+          <td>FusionPBX installer (apt)</td>
+          <td>/etc/postgresql/18/main/</td>
+        </tr>
+        <tr>
+          <td><strong>nginx</strong></td>
+          <td>1.24.0</td>
+          <td>apt (Ubuntu)</td>
+          <td>/etc/nginx/sites-available/</td>
+        </tr>
+        <tr>
+          <td>Let's Encrypt (certbot)</td>
+          <td>—</td>
+          <td>snap</td>
+          <td>/etc/letsencrypt/live/</td>
+        </tr>
+        <tr>
+          <td>Node.js / Vite 7</td>
+          <td>—</td>
+          <td>nvm / npm</td>
+          <td>/home/jmallari/workspace/</td>
+        </tr>
+        <tr>
+          <td>SIP.js</td>
+          <td>0.21.2</td>
+          <td>npm</td>
+          <td>Workspace React app (Dialer component)</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Key Config Files -->
+  <div class="section">
+    <h2><span class="ic">&#128196;</span> Key Configuration Files</h2>
+    <table>
+      <thead>
+        <tr><th>File</th><th>Purpose</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>/etc/kamailio/kamailio.cfg</code></td>
+          <td>Kamailio main config — SIP routing, WebSocket, dispatcher to FreeSWITCH</td>
+        </tr>
+        <tr>
+          <td><code>/etc/kamailio/dispatcher.list</code></td>
+          <td>FreeSWITCH endpoint list for Kamailio dispatcher (set 1 = 127.0.0.1:5160)</td>
+        </tr>
+        <tr>
+          <td><code>/etc/nginx/sites-available/workspace</code></td>
+          <td>workspace.jedapps.com — React app proxy + /wss WebSocket proxy to Kamailio</td>
+        </tr>
+        <tr>
+          <td><code>/etc/nginx/sites-available/fusion</code></td>
+          <td>fusion.jedapps.com — FusionPBX PHP admin UI, SSL</td>
+        </tr>
+        <tr>
+          <td><code>/etc/freeswitch/</code></td>
+          <td>FreeSWITCH base config — SIP profiles generated dynamically via FusionPBX Lua handler</td>
+        </tr>
+        <tr>
+          <td><code>/var/cache/fusionpbx/</code></td>
+          <td>FusionPBX file cache — delete contents + reload mod_sofia after DB changes</td>
+        </tr>
+        <tr>
+          <td><code>/home/jmallari/workspace/.env</code></td>
+          <td>Workspace app env — SIP WSS URL, domain, extension credentials for Dialer</td>
+        </tr>
+        <tr>
+          <td><code>/home/jmallari/workspace/src/auth/AuthContext.jsx</code></td>
+          <td>LOCAL_ACCOUNTS array — hardcoded superuser credentials (dev bypass)</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- SIP Profile Change Note -->
+  <div class="section">
+    <h2><span class="ic">&#9881;</span> FreeSWITCH SIP Profile Changes</h2>
+    <p>
+      The default FreeSWITCH installation (via FusionPBX) binds the <strong>internal</strong> SIP profile
+      to port <strong>5060</strong>. This was moved to port <strong>5160</strong> to allow Kamailio to
+      own port 5060 as the public SIP edge.
+    </p>
+    <p>
+      FusionPBX stores SIP profile settings in PostgreSQL and generates XML config dynamically via Lua.
+      To change port settings, update the database and clear the file cache:
+    </p>
+    <div class="code">
+<span class="cm"># Change internal profile port (example):</span>
+sudo -u postgres psql -d fusionpbx -c \
+  "UPDATE v_sip_profile_settings
+   SET sip_profile_setting_value = '<span class="num">5160</span>'
+   WHERE sip_profile_setting_name = '<span class="str">sip-port</span>'
+   AND sip_profile_uuid = (
+     SELECT sip_profile_uuid FROM v_sip_profiles
+     WHERE sip_profile_name = '<span class="str">internal</span>'
+   );"
+
+<span class="cm"># Clear FusionPBX file cache:</span>
+sudo rm -f /var/cache/fusionpbx/*
+
+<span class="cm"># Reload FreeSWITCH SIP module:</span>
+sudo fs_cli -x "reload mod_sofia"
+    </div>
+
+    <div class="alert alert-info">
+      <span class="ic">&#9432;</span>
+      <span>
+        <strong>FusionPBX caching:</strong> Config is cached at <code>/var/cache/fusionpbx/</code>
+        (file-based cache, not memcached). Always clear the cache and reload mod_sofia after
+        any FusionPBX database changes to SIP profiles, dialplans, or extensions.
+      </span>
+    </div>
+  </div>
+
+  <!-- Next Steps -->
+  <div class="section">
+    <h2><span class="ic">&#128640;</span> Next Steps</h2>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <h4>Create SIP Extensions in FusionPBX</h4>
+          <p>Login to fusion.jedapps.com → Apps → Extensions → Add Extension. Create extensions for each user (e.g., 1001, 1002…). Note the extension number and password.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <h4>Configure the Workspace Embedded Dialer</h4>
+          <p>Edit <code>/home/jmallari/workspace/.env</code> — set <code>VITE_SIP_USER</code> and <code>VITE_SIP_PASSWORD</code> to an extension created in step 1. The WSS URL is already configured: <code>wss://workspace.jedapps.com/wss</code>.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <h4>Open Azure NSG Ports</h4>
+          <p>In Azure portal → NSG → Inbound rules: allow 5060 UDP+TCP, 5080 UDP+TCP, and 16384–32768 UDP. Port 443 should already be open.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-body">
+          <h4>Configure SIP Trunks</h4>
+          <p>In FusionPBX → Accounts → Gateways: add your SIP provider (Twilio, Vonage, etc.) on the external profile (port 5080). Set up outbound caller ID and inbound DID routing.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">5</div>
+        <div class="step-body">
+          <h4>Create Workspace PostgreSQL Database</h4>
+          <p>For the Workspace app's own data (tickets, users, CDR), create a separate DB: <code>sudo -u postgres createdb workspace_db</code>. This keeps app data separate from FusionPBX.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">6</div>
+        <div class="step-body">
+          <h4>Build the Backend API</h4>
+          <p>Node.js/Express backend to serve the Workspace React app with REST endpoints for tickets, user management, and CDR reporting via PostgreSQL.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    Workspace Management System &mdash; VoIP Stack Setup Guide &mdash; March 2026 &mdash; Confidential
+  </footer>
+
+</div>
+</body>
+</html>

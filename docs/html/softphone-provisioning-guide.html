@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Softphone &amp; Hardphone Provisioning Guide — fusion.jedapps.com</title>
+  <style>
+    :root {
+      --primary: #1a56db; --accent: #f59e0b; --success: #10b981; --danger: #ef4444;
+      --bg: #f8fafc; --card: #ffffff; --border: #e2e8f0; --text: #1e293b; --muted: #64748b;
+      --code-bg: #0f172a; --code-fg: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.7; }
+    header { background: linear-gradient(135deg, #1e3a8a 0%, #1a56db 60%, #0ea5e9 100%); color: #fff; padding: 48px 40px 36px; border-bottom: 4px solid var(--accent); }
+    header h1 { font-size: 2rem; font-weight: 800; }
+    header p  { margin-top: 8px; opacity: .85; font-size: 1.05rem; }
+    .badges { margin-top: 16px; display: flex; gap: 10px; flex-wrap: wrap; }
+    .badge { display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: .78rem; font-weight: 700; background: rgba(255,255,255,.18); color: #fff; border: 1px solid rgba(255,255,255,.3); }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 40px 24px 80px; }
+    .toc { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 24px 28px; margin-bottom: 40px; }
+    .toc h2 { font-size: .9rem; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); margin-bottom: 14px; }
+    .toc ol { padding-left: 20px; }
+    .toc li { margin: 4px 0; font-size: .95rem; }
+    section { margin-bottom: 52px; }
+    .sh-row { display: flex; align-items: center; gap: 14px; border-bottom: 2px solid var(--border); padding-bottom: 12px; margin-bottom: 24px; }
+    .sh-num { width: 36px; height: 36px; border-radius: 50%; background: var(--primary); color: #fff; font-weight: 800; font-size: .95rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    h2.sh { font-size: 1.35rem; font-weight: 700; }
+    h3 { font-size: 1.05rem; font-weight: 700; margin: 22px 0 10px; color: var(--primary); }
+    h4 { font-size: .97rem; font-weight: 700; margin: 16px 0 8px; color: var(--text); }
+    p { margin: 10px 0; }
+    ul, ol { padding-left: 22px; margin: 10px 0; }
+    li { margin: 5px 0; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 20px 24px; margin: 14px 0; }
+    .card-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 14px 0; }
+    @media (max-width: 640px) { .card-grid { grid-template-columns: 1fr; } }
+    .callout { border-left: 4px solid; border-radius: 8px; padding: 14px 18px; margin: 16px 0; font-size: .93rem; }
+    .callout.info   { border-color: var(--primary); background: #eff6ff; }
+    .callout.tip    { border-color: var(--success);  background: #f0fdf4; }
+    .callout.warn   { border-color: #f97316;         background: #fff7ed; }
+    .callout strong { display: block; margin-bottom: 4px; }
+    .steps { counter-reset: step; list-style: none; padding: 0; margin: 14px 0; }
+    .steps li { counter-increment: step; position: relative; padding: 12px 16px 12px 52px; margin: 8px 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; }
+    .steps li::before { content: counter(step); position: absolute; left: 14px; top: 12px; width: 24px; height: 24px; border-radius: 50%; background: var(--primary); color: #fff; font-size: .78rem; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+    code { font-family: 'Fira Code','Courier New',monospace; font-size: .88em; background: #f1f5f9; padding: 2px 6px; border-radius: 4px; }
+    pre { background: var(--code-bg); color: var(--code-fg); border-radius: 10px; padding: 18px 20px; overflow-x: auto; font-family: 'Fira Code','Courier New',monospace; font-size: .87rem; line-height: 1.65; margin: 14px 0; }
+    table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: .92rem; }
+    th { background: #f1f5f9; padding: 10px 14px; text-align: left; font-weight: 700; border: 1px solid var(--border); }
+    td { padding: 9px 14px; border: 1px solid var(--border); vertical-align: top; }
+    tr:nth-child(even) td { background: #f8fafc; }
+    .cred-box { background: #0f172a; color: #e2e8f0; border-radius: 12px; padding: 20px 24px; margin: 14px 0; font-family: 'Fira Code','Courier New',monospace; font-size: .9rem; line-height: 2; }
+    .cred-box .lbl { color: #94a3b8; font-size: .8rem; }
+    .cred-box .val { color: #38bdf8; font-weight: 700; }
+    .cred-box .val-green { color: #4ade80; font-weight: 700; }
+    .pill { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: .75rem; font-weight: 700; }
+    .pill-blue  { background: #dbeafe; color: #1e40af; }
+    .pill-green { background: #dcfce7; color: #166534; }
+    .app-header { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+    .app-icon { width: 36px; height: 36px; border-radius: 8px; background: var(--primary); display: flex; align-items: center; justify-content: center; color: white; font-size: 18px; flex-shrink: 0; }
+    footer { text-align: center; padding: 24px; font-size: .82rem; color: var(--muted); border-top: 1px solid var(--border); }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Softphone &amp; Hardphone Provisioning Guide</h1>
+  <p>Step-by-step setup for the embedded WebRTC dialer, Zoiper, MicroSIP, Linphone, Grandstream, and Yealink on the jedapps.com VoIP platform.</p>
+  <div class="badges">
+    <span class="badge">fusion.jedapps.com</span>
+    <span class="badge">Kamailio 5.8</span>
+    <span class="badge">FreeSWITCH 1.10</span>
+    <span class="badge">SIP.js WebRTC</span>
+    <span class="badge">March 2026</span>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- Credentials Reference -->
+  <div class="cred-box">
+    <div><span class="lbl">SIP Server (Kamailio edge)  </span><span class="val">workspace.jedapps.com</span>  <span class="lbl">Port </span><span class="val">5060</span></div>
+    <div><span class="lbl">SIP Domain                  </span><span class="val">fusion.jedapps.com</span></div>
+    <div><span class="lbl">WebSocket (WSS)             </span><span class="val">wss://workspace.jedapps.com/wss</span></div>
+    <div><span class="lbl">Extension 1001 (Jim Mallari)</span><span class="val-green">JM@sip!2026#Xk9</span></div>
+    <div><span class="lbl">Extension 1002 (Don Legion) </span><span class="val-green">DL@sip!2026#Rw7</span></div>
+    <div><span class="lbl">Echo Test                   </span><span class="val">9196</span>  <span class="lbl">Music on Hold Test </span><span class="val">9664</span></div>
+  </div>
+
+  <!-- TOC -->
+  <div class="toc">
+    <h2>Table of Contents</h2>
+    <ol>
+      <li><a href="#architecture">Architecture — How Calls Flow</a></li>
+      <li><a href="#embedded">Embedded Dialer (workspace.jedapps.com) — Automatic</a></li>
+      <li><a href="#zoiper">Zoiper 5 — iOS / Android / Desktop</a></li>
+      <li><a href="#microsip">MicroSIP — Windows</a></li>
+      <li><a href="#linphone">Linphone — iOS / Android / Desktop</a></li>
+      <li><a href="#grandstream">Grandstream Hardphone (GXP / HT series)</a></li>
+      <li><a href="#yealink">Yealink Hardphone (T series)</a></li>
+      <li><a href="#verify">Verify Registration &amp; Test Calls</a></li>
+      <li><a href="#troubleshoot">Troubleshooting</a></li>
+    </ol>
+  </div>
+
+  <!-- ══ 1 Architecture ══ -->
+  <section id="architecture">
+    <div class="sh-row"><div class="sh-num">1</div><h2 class="sh">Architecture — How Calls Flow</h2></div>
+    <table>
+      <tr><th>Path</th><th>Used By</th><th>Protocol</th></tr>
+      <tr><td><strong>Browser Dialer</strong> → nginx <code>/wss</code> → Kamailio:8088 → FreeSWITCH:5160</td><td>Embedded WebRTC dialer in workspace.jedapps.com</td><td>WSS (WebSocket Secure)</td></tr>
+      <tr><td><strong>Softphone/Hardphone</strong> → workspace.jedapps.com:5060 → Kamailio → FreeSWITCH:5160</td><td>Zoiper, MicroSIP, Linphone, hardphones</td><td>SIP UDP/TCP</td></tr>
+      <tr><td><strong>External calls</strong> → FreeSWITCH:5080 → SIP Trunk → PSTN</td><td>Any registered extension dialing an outside number</td><td>SIP + RTP</td></tr>
+    </table>
+    <div class="callout info">
+      <strong>Kamailio is the SIP edge</strong>
+      All phones register to <code>workspace.jedapps.com:5060</code> (Kamailio). Kamailio forwards everything to FreeSWITCH at <code>127.0.0.1:5160</code>. FreeSWITCH authenticates extensions using credentials stored in FusionPBX's PostgreSQL database.
+    </div>
+  </section>
+
+  <!-- ══ 2 Embedded Dialer ══ -->
+  <section id="embedded">
+    <div class="sh-row"><div class="sh-num">2</div><h2 class="sh">Embedded Dialer (workspace.jedapps.com) — Automatic</h2></div>
+    <p>The workspace portal has a built-in WebRTC softphone (SIP.js) that appears as a floating phone button at the bottom-right of every page. <strong>No installation required.</strong></p>
+
+    <h3>How It Works</h3>
+    <ol class="steps">
+      <li>Log in to <strong>workspace.jedapps.com</strong> with your adhoc account (e.g. <code>jaime.mallari@gmail.com</code>).</li>
+      <li>Click the <strong>phone icon</strong> (bottom-right of any page) to open the dialer.</li>
+      <li>The dialer automatically calls the backend API (<code>/pbx/app/workspace/user_api.php</code> — action <code>sip_init</code>) to fetch your SIP extension and password from PostgreSQL. No manual entry needed.</li>
+      <li>The dialer connects via <strong>WSS</strong> to <code>wss://workspace.jedapps.com/wss</code> → Kamailio → FreeSWITCH.</li>
+      <li>The dot in the dialer header turns <strong>green</strong> when registered. The header shows <em>Ext 1001</em> (or your assigned extension).</li>
+    </ol>
+
+    <h3>Prerequisites</h3>
+    <ul>
+      <li>Your email address must be linked to a FusionPBX extension in the database. Jim Mallari → Ext <code>1001</code>, Don Legion → Ext <code>1002</code>.</li>
+      <li>Browser must allow microphone access. Chrome/Edge: click the padlock in the address bar → Allow microphone.</li>
+      <li>Use a modern browser: Chrome 90+, Edge 90+, Firefox 90+, Safari 15+.</li>
+    </ul>
+
+    <div class="callout tip">
+      <strong>Grant microphone permission when prompted</strong>
+      The first time you click the phone icon and make a call, the browser will ask for microphone access. Click <em>Allow</em>. If you accidentally denied it, go to browser Settings → Site permissions → Microphone → Allow for workspace.jedapps.com.
+    </div>
+
+    <h3>Dialer Controls</h3>
+    <table>
+      <tr><th>Control</th><th>Action</th></tr>
+      <tr><td>Green dot</td><td>Registered and ready to call</td></tr>
+      <tr><td>Yellow dot</td><td>Connecting / registering</td></tr>
+      <tr><td>Red dot</td><td>Not registered — check log (clock icon)</td></tr>
+      <tr><td>Clock icon (top-right)</td><td>Toggle call log — shows connection events and errors</td></tr>
+      <tr><td>Chevron icon</td><td>Minimize / expand dialer</td></tr>
+      <tr><td>Dial a number, press green button</td><td>Place outbound call</td></tr>
+      <tr><td>Mic icon (in-call)</td><td>Mute / unmute</td></tr>
+      <tr><td>Pause icon (in-call)</td><td>Hold / resume</td></tr>
+    </table>
+  </section>
+
+  <!-- ══ 3 Zoiper ══ -->
+  <section id="zoiper">
+    <div class="sh-row"><div class="sh-num">3</div><h2 class="sh">Zoiper 5 — iOS / Android / Desktop</h2></div>
+    <p>Zoiper is the recommended softphone for mobile devices. Download free from App Store, Google Play, or <strong>zoiper.com</strong>.</p>
+
+    <h3>iOS / Android Setup</h3>
+    <ol class="steps">
+      <li>Open Zoiper → tap <strong>Settings</strong> (gear icon) → <strong>Accounts</strong> → tap <strong>+</strong> (Add).</li>
+      <li>Choose <strong>SIP account</strong>.</li>
+      <li>In the <em>Account name</em> field enter: <code>1001@workspace.jedapps.com</code> (replace <code>1001</code> with your extension).</li>
+      <li>Enter your <strong>SIP password</strong> for the extension.</li>
+      <li>Tap <strong>Register</strong> — Zoiper will auto-discover the server settings.</li>
+      <li>If prompted for server details manually, use the values in the table below.</li>
+      <li>The account status turns <strong>green</strong> when registered.</li>
+    </ol>
+
+    <h3>Desktop (Windows / macOS / Linux) Setup</h3>
+    <ol class="steps">
+      <li>Open Zoiper → <strong>Settings</strong> → <strong>Accounts</strong> → <strong>Add account</strong>.</li>
+      <li>Select <strong>SIP</strong>.</li>
+      <li>Fill in all fields from the table below.</li>
+      <li>Click <strong>Register</strong>.</li>
+    </ol>
+
+    <h3>Account Fields</h3>
+    <table>
+      <tr><th>Field</th><th>Value (Extension 1001)</th><th>Value (Extension 1002)</th></tr>
+      <tr><td><strong>Username / SIP ID</strong></td><td><code>1001</code></td><td><code>1002</code></td></tr>
+      <tr><td><strong>Password</strong></td><td><code>JM@sip!2026#Xk9</code></td><td><code>DL@sip!2026#Rw7</code></td></tr>
+      <tr><td><strong>Domain / SIP Server</strong></td><td colspan="2"><code>workspace.jedapps.com</code></td></tr>
+      <tr><td><strong>Outbound Proxy</strong></td><td colspan="2">Leave blank</td></tr>
+      <tr><td><strong>Auth Username</strong></td><td><code>1001</code></td><td><code>1002</code></td></tr>
+      <tr><td><strong>Transport</strong></td><td colspan="2">UDP (default) or TCP</td></tr>
+      <tr><td><strong>Port</strong></td><td colspan="2"><code>5060</code></td></tr>
+      <tr><td><strong>STUN</strong></td><td colspan="2">Enable if behind NAT — use <code>stun.l.google.com:19302</code></td></tr>
+    </table>
+
+    <div class="callout warn">
+      <strong>Domain vs Server</strong>
+      Some versions of Zoiper have separate "Domain" and "SIP Server" fields. Enter <code>fusion.jedapps.com</code> as the Domain and <code>workspace.jedapps.com</code> as the SIP Server (outbound proxy). If only one field exists, use <code>workspace.jedapps.com</code>.
+    </div>
+  </section>
+
+  <!-- ══ 4 MicroSIP ══ -->
+  <section id="microsip">
+    <div class="sh-row"><div class="sh-num">4</div><h2 class="sh">MicroSIP — Windows</h2></div>
+    <p>MicroSIP is a free, lightweight Windows-only SIP softphone. Download from <strong>microsip.org</strong>.</p>
+
+    <ol class="steps">
+      <li>After installation, click the <strong>three-line menu</strong> (top-left of the MicroSIP window) or right-click the <strong>system tray icon</strong>.</li>
+      <li>Select <strong>Add Account</strong>.</li>
+      <li>Fill in the fields:</li>
+    </ol>
+
+    <table>
+      <tr><th>Field</th><th>Value</th></tr>
+      <tr><td><strong>SIP Server</strong></td><td><code>workspace.jedapps.com</code></td></tr>
+      <tr><td><strong>SIP Proxy</strong></td><td>Leave blank</td></tr>
+      <tr><td><strong>Username</strong></td><td><code>1001</code> (your extension)</td></tr>
+      <tr><td><strong>Domain</strong></td><td><code>fusion.jedapps.com</code></td></tr>
+      <tr><td><strong>Password</strong></td><td>Your extension SIP password</td></tr>
+      <tr><td><strong>Display Name</strong></td><td><code>Jim Mallari</code> (your name)</td></tr>
+      <tr><td><strong>Transport</strong></td><td>UDP</td></tr>
+      <tr><td><strong>SRTP</strong></td><td>Disabled (unless TLS enabled)</td></tr>
+    </table>
+
+    <ol class="steps" style="counter-reset: step 3">
+      <li>Click <strong>OK</strong>.</li>
+      <li>The MicroSIP icon in the system tray turns <strong>green</strong> when registered. The account name appears in the main window.</li>
+    </ol>
+
+    <div class="callout tip">
+      <strong>MicroSIP Status Indicators</strong>
+      Green icon = registered. Red icon = failed (wrong password or server unreachable). Yellow = registering. Right-click tray icon → Show to open the dialer window.
+    </div>
+  </section>
+
+  <!-- ══ 5 Linphone ══ -->
+  <section id="linphone">
+    <div class="sh-row"><div class="sh-num">5</div><h2 class="sh">Linphone — iOS / Android / Desktop</h2></div>
+    <p>Linphone is free, open-source, and available on all platforms. Download from <strong>linphone.org</strong>.</p>
+
+    <h3>Mobile (iOS / Android)</h3>
+    <ol class="steps">
+      <li>Open Linphone → tap <strong>Use a SIP Account</strong>.</li>
+      <li>Tap <strong>I already have a SIP account</strong> → <strong>Sign In</strong>.</li>
+      <li>Fill in:
+        <ul>
+          <li><strong>Username</strong>: <code>1001</code></li>
+          <li><strong>Password</strong>: your extension SIP password</li>
+          <li><strong>Domain</strong>: <code>workspace.jedapps.com</code></li>
+          <li><strong>Transport</strong>: UDP</li>
+        </ul>
+      </li>
+      <li>Tap <strong>Sign In</strong>. The home screen shows a green dot when registered.</li>
+    </ol>
+
+    <h3>Desktop</h3>
+    <ol class="steps">
+      <li>Open Linphone → <strong>Preferences</strong> → <strong>SIP Accounts</strong> → <strong>Add Account</strong>.</li>
+      <li>Fill in the same fields as mobile above.</li>
+      <li>Click <strong>Apply</strong>. The account appears in the list with a green indicator.</li>
+    </ol>
+  </section>
+
+  <!-- ══ 6 Grandstream ══ -->
+  <section id="grandstream">
+    <div class="sh-row"><div class="sh-num">6</div><h2 class="sh">Grandstream Hardphone (GXP / HT series)</h2></div>
+    <p>Grandstream phones have a web administration interface. Connect the phone to your network, find its IP address on the phone's LCD screen (<strong>Menu → Status → Network</strong>), then open that IP in a browser.</p>
+
+    <h3>Step-by-Step Provisioning</h3>
+    <ol class="steps">
+      <li>Open a browser and navigate to the phone's IP address (e.g., <code>http://192.168.1.100</code>). Default login: <code>admin</code> / <code>admin</code>.</li>
+      <li>Go to <strong>Accounts → Account 1</strong> (or whichever account slot you want to use).</li>
+      <li>Under <strong>General Settings</strong>, fill in:</li>
+    </ol>
+
+    <table>
+      <tr><th>Field</th><th>Value</th></tr>
+      <tr><td><strong>Account Active</strong></td><td>Yes</td></tr>
+      <tr><td><strong>Account Name</strong></td><td><code>Jim Mallari</code> (display name)</td></tr>
+      <tr><td><strong>SIP Server</strong></td><td><code>workspace.jedapps.com</code></td></tr>
+      <tr><td><strong>Secondary SIP Server</strong></td><td>Leave blank</td></tr>
+      <tr><td><strong>Outbound Proxy</strong></td><td>Leave blank</td></tr>
+      <tr><td><strong>SIP User ID</strong></td><td><code>1001</code></td></tr>
+      <tr><td><strong>Authenticate ID</strong></td><td><code>1001</code></td></tr>
+      <tr><td><strong>Authenticate Password</strong></td><td>Your extension SIP password</td></tr>
+      <tr><td><strong>Name</strong></td><td><code>Jim Mallari</code></td></tr>
+      <tr><td><strong>SIP Registration</strong></td><td>Yes</td></tr>
+      <tr><td><strong>Register Expiration</strong></td><td><code>60</code> (seconds)</td></tr>
+      <tr><td><strong>Transport</strong></td><td>UDP</td></tr>
+    </table>
+
+    <ol class="steps" style="counter-reset: step 3">
+      <li>Scroll down to <strong>NAT Settings</strong>. If the phone is behind NAT (home network, etc.), set <strong>STUN Server</strong> to <code>stun.l.google.com</code> port <code>19302</code>.</li>
+      <li>Click <strong>Save and Apply</strong>. The phone reboots automatically.</li>
+      <li>After reboot, the LCD shows <strong>Registered</strong> or a green icon next to the line.</li>
+    </ol>
+
+    <h3>Verify on Phone LCD</h3>
+    <ul>
+      <li><strong>GXP series</strong>: Top of idle screen shows the extension number and <em>Registered</em>.</li>
+      <li><strong>HT (ATA) series</strong>: Web UI → Status page shows <em>Registered</em>.</li>
+    </ul>
+  </section>
+
+  <!-- ══ 7 Yealink ══ -->
+  <section id="yealink">
+    <div class="sh-row"><div class="sh-num">7</div><h2 class="sh">Yealink Hardphone (T series)</h2></div>
+    <p>Yealink phones also have a web UI. Find the phone's IP on its screen (<strong>OK → Status → IPv4</strong>), then open it in a browser. Default login: <code>admin</code> / <code>admin</code>.</p>
+
+    <h3>Step-by-Step Provisioning</h3>
+    <ol class="steps">
+      <li>Open a browser and navigate to the phone's IP address.</li>
+      <li>Log in with <code>admin</code> / <code>admin</code> (or your custom admin password).</li>
+      <li>Go to <strong>Account → Register → Account 1</strong>.</li>
+      <li>Fill in the following fields:</li>
+    </ol>
+
+    <table>
+      <tr><th>Field</th><th>Value</th></tr>
+      <tr><td><strong>Line Active</strong></td><td>Enabled</td></tr>
+      <tr><td><strong>Label</strong></td><td><code>1001</code> (or your name)</td></tr>
+      <tr><td><strong>Display Name</strong></td><td><code>Jim Mallari</code></td></tr>
+      <tr><td><strong>Register Name</strong></td><td><code>1001</code></td></tr>
+      <tr><td><strong>User Name</strong></td><td><code>1001</code></td></tr>
+      <tr><td><strong>Password</strong></td><td>Your extension SIP password</td></tr>
+      <tr><td><strong>Server Host</strong></td><td><code>workspace.jedapps.com</code></td></tr>
+      <tr><td><strong>Server Port</strong></td><td><code>5060</code></td></tr>
+      <tr><td><strong>Transport</strong></td><td>UDP</td></tr>
+      <tr><td><strong>Outbound Proxy</strong></td><td>Leave blank</td></tr>
+      <tr><td><strong>NAT</strong></td><td>STUN — if behind home/office NAT, use <code>stun.l.google.com:19302</code></td></tr>
+    </table>
+
+    <ol class="steps" style="counter-reset: step 4">
+      <li>Click <strong>Confirm</strong>. The phone registers without rebooting.</li>
+      <li>The line key LED turns <strong>green</strong> and the status bar shows <em>Registered</em>.</li>
+    </ol>
+
+    <div class="callout tip">
+      <strong>Yealink Auto Provision (optional)</strong>
+      Yealink phones support RPS (Redirect and Provisioning Service) and TFTP/HTTP auto-provision. For bulk deployments, configure the phone's <strong>Auto Provision</strong> setting to point to a provisioning server. For single phones, manual web UI setup is faster.
+    </div>
+  </section>
+
+  <!-- ══ 8 Verify ══ -->
+  <section id="verify">
+    <div class="sh-row"><div class="sh-num">8</div><h2 class="sh">Verify Registration &amp; Test Calls</h2></div>
+
+    <h3>Check Registration in FusionPBX</h3>
+    <ol class="steps">
+      <li>Log in to <strong>fusion.jedapps.com</strong> as admin.</li>
+      <li>Go to <strong>Status → Registrations</strong>.</li>
+      <li>Your extension (e.g., <code>1001</code>) should appear with your device's IP address and a registration expiry time.</li>
+    </ol>
+
+    <h3>Built-In Test Numbers</h3>
+    <table>
+      <tr><th>Number</th><th>What Happens</th></tr>
+      <tr><td><code>9196</code></td><td><strong>Echo test</strong> — you hear your own voice. Confirms SIP registration, audio path, and microphone are all working.</td></tr>
+      <tr><td><code>9664</code></td><td>Music on hold — plays background music. Confirms RTP media is flowing.</td></tr>
+      <tr><td><code>9170</code></td><td>Milliwatt tone — constant tone. Useful for audio level testing.</td></tr>
+    </table>
+
+    <h3>Extension-to-Extension Test</h3>
+    <p>From extension <code>1001</code>, dial <code>1002</code> → Don's phone rings. From <code>1002</code>, dial <code>1001</code> → Jim's phone rings. Internal calls require no SIP trunk and work immediately after registration.</p>
+
+    <div class="callout tip">
+      <strong>Full test sequence</strong>
+      <ol style="margin-top:6px; padding-left: 18px">
+        <li>Dial <code>9196</code> — hear echo → audio works</li>
+        <li>Dial <code>1002</code> from 1001 (or vice versa) → other phone rings → internal calls work</li>
+        <li>Dial a real mobile number (after SIP trunk is configured) → outbound calls work</li>
+        <li>Call your DID from a mobile → incoming call routes correctly → inbound works</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ══ 9 Troubleshoot ══ -->
+  <section id="troubleshoot">
+    <div class="sh-row"><div class="sh-num">9</div><h2 class="sh">Troubleshooting</h2></div>
+
+    <table>
+      <tr><th>Symptom</th><th>Cause</th><th>Fix</th></tr>
+      <tr>
+        <td>Red dot / Failed to register</td>
+        <td>Wrong password or wrong server address</td>
+        <td>Re-check extension number and SIP password. Check server is <code>workspace.jedapps.com</code> port <code>5060</code>.</td>
+      </tr>
+      <tr>
+        <td>Embedded dialer stuck on "Connecting…" (yellow)</td>
+        <td>WebSocket blocked or FreeSWITCH not responding</td>
+        <td>Check browser console for errors. Open the dialer log (clock icon). Ensure <code>wss://workspace.jedapps.com/wss</code> is reachable.</td>
+      </tr>
+      <tr>
+        <td>Embedded dialer — "No SIP extension found"</td>
+        <td>Email not linked to a FusionPBX extension</td>
+        <td>SSH to server and verify <code>v_extension_users</code> has a row linking the email to an extension.</td>
+      </tr>
+      <tr>
+        <td>One-way audio (you hear them, they can't hear you)</td>
+        <td>Microphone permission denied in browser</td>
+        <td>Browser address bar padlock → Site settings → Microphone → Allow.</td>
+      </tr>
+      <tr>
+        <td>No audio at all</td>
+        <td>RTP ports blocked or wrong external IP</td>
+        <td>Verify <code>ufw allow 16384:32768/udp</code> on server. Check FreeSWITCH <code>Ext-RTP-IP</code> is the public IP (<code>52.188.199.139</code>).</td>
+      </tr>
+      <tr>
+        <td>Call drops after 30 seconds</td>
+        <td>SIP re-INVITE / NAT timeout</td>
+        <td>Enable STUN on your SIP client. Add <code>keep_alive_interval=25</code> in the SIP profile settings.</td>
+      </tr>
+      <tr>
+        <td>Extension registers but can't call 1002</td>
+        <td>Other extension not registered</td>
+        <td>Verify both extensions appear in <strong>Status → Registrations</strong> in FusionPBX.</td>
+      </tr>
+      <tr>
+        <td>Grandstream/Yealink shows "Not Registered"</td>
+        <td>Phone behind firewall / port 5060 blocked</td>
+        <td>Check office firewall allows outbound UDP port 5060. Enable STUN on the phone.</td>
+      </tr>
+    </table>
+
+    <h3>Server-Side Diagnostics (SSH)</h3>
+    <pre><code># Check live SIP registrations in FreeSWITCH
+fs_cli -x "sofia status profile internal reg"
+
+# Watch FreeSWITCH log for REGISTER attempts
+sudo tail -f /var/log/freeswitch/freeswitch.log | grep -E "REGISTER|1001|1002|401|200"
+
+# Check Kamailio is running and listening
+sudo systemctl status kamailio
+ss -ulnp | grep 5060
+
+# Check open ports
+sudo ufw status verbose</code></pre>
+  </section>
+
+</div>
+<footer>Softphone &amp; Hardphone Provisioning Guide — fusion.jedapps.com — March 2026</footer>
+</body>
+</html>

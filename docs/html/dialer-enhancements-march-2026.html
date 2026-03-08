@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIP Dialer Enhancements &mdash; March 7, 2026</title>
+  <style>
+    :root { --bg: #ffffff; --fg: #1e293b; --muted: #64748b; --accent: #4f46e5; --border: #e2e8f0; --code-bg: #f1f5f9; --card-bg: #f8fafc; }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--fg); line-height: 1.7; padding: 40px 24px; max-width: 880px; margin: 0 auto; }
+    h1 { font-size: 1.8rem; margin-bottom: 4px; }
+    .meta { color: var(--muted); font-size: 0.9rem; margin-bottom: 32px; }
+    h2 { font-size: 1.3rem; margin: 32px 0 12px; padding-bottom: 6px; border-bottom: 2px solid var(--accent); }
+    h3 { font-size: 1.05rem; margin: 16px 0 8px; }
+    p { margin: 8px 0; }
+    ul, ol { margin: 8px 0 8px 24px; }
+    li { margin: 4px 0; }
+    code { background: var(--code-bg); padding: 2px 6px; border-radius: 4px; font-size: 0.9em; }
+    pre { background: var(--code-bg); padding: 16px; border-radius: 8px; overflow-x: auto; margin: 12px 0; font-size: 0.85em; line-height: 1.5; }
+    pre code { background: none; padding: 0; }
+    .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 10px; padding: 20px 24px; margin: 16px 0; }
+    .label { display: inline-block; font-size: 0.75rem; font-weight: 600; padding: 2px 10px; border-radius: 12px; margin-right: 6px; }
+    .label-new { background: #f0fdf4; color: #16a34a; }
+    .label-fix { background: #eff6ff; color: #2563eb; }
+    .label-bug { background: #fef2f2; color: #dc2626; }
+    table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.92em; }
+    th, td { text-align: left; padding: 10px 14px; border: 1px solid var(--border); }
+    th { background: var(--code-bg); font-weight: 600; }
+    footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+
+<h1>SIP Dialer &mdash; Complete Feature Reference</h1>
+<p class="meta">Author: Jim Mallari &nbsp;|&nbsp; Date: 2026-03-07 &nbsp;|&nbsp; Files: Dialer.jsx (833 lines), Dialer.css (631 lines)</p>
+
+<h2>Overview</h2>
+<p>The Workspace SIP Dialer is a full-featured WebRTC softphone built with React and sip.js 0.21.2. It connects via WebSocket to Kamailio, which proxies to FreeSWITCH for call routing. The dialer runs as a floating panel accessible from any page in the Workspace app.</p>
+
+<h2>Feature Summary</h2>
+<table>
+  <tr><th>#</th><th>Feature</th><th>Type</th><th>Status</th><th>Description</th></tr>
+  <tr><td>1</td><td>WebSocket Auto-Reconnect</td><td><span class="label label-new">New</span></td><td>Working</td><td>Automatic reconnection with exponential backoff when WS drops</td></tr>
+  <tr><td>2</td><td>Registration Monitoring</td><td><span class="label label-new">New</span></td><td>Working</td><td>Detects registration failures and auto-recovers</td></tr>
+  <tr><td>3</td><td>Call Transfer</td><td><span class="label label-new">New</span></td><td>Working</td><td>Blind transfer (REFER) and attended transfer with consultation</td></tr>
+  <tr><td>4</td><td>Contact Phonebook</td><td><span class="label label-new">New</span></td><td>Working</td><td>Add/edit/delete contacts with localStorage persistence</td></tr>
+  <tr><td>5</td><td>Persistent Call History</td><td><span class="label label-new">New</span></td><td>Working</td><td>Last 100 calls saved to localStorage with type/duration</td></tr>
+  <tr><td>6</td><td>Ringtone Audio</td><td><span class="label label-new">New</span></td><td>Working</td><td>Audible ring for incoming calls (440/480Hz dual-tone WAV)</td></tr>
+  <tr><td>7</td><td>Volume Control</td><td><span class="label label-new">New</span></td><td>Working</td><td>Slider to adjust remote audio volume (0&ndash;100%)</td></tr>
+  <tr><td>8</td><td>Tab Navigation</td><td><span class="label label-fix">UI</span></td><td>Working</td><td>Keypad / History / Contacts / Log / Transfer tabs</td></tr>
+  <tr><td>9</td><td>Dark/Light Theme</td><td><span class="label label-fix">UI</span></td><td>Working</td><td>Scoped CSS variables for proper contrast in both themes</td></tr>
+  <tr><td>10</td><td>Debug Logging</td><td><span class="label label-new">New</span></td><td>Working</td><td>Verbose event log showing transport, registerer, and call states</td></tr>
+</table>
+
+<!-- 1 -->
+<div class="card">
+  <h3><span class="label label-new">New</span> 1. WebSocket Auto-Reconnect</h3>
+  <p><strong>Problem:</strong> If the WebSocket connection dropped (network issue, Kamailio restart), the dialer went stale with no recovery path.</p>
+  <p><strong>Solution:</strong> Exponential backoff reconnection using the proper sip.js transport API:</p>
+  <ul>
+    <li>Monitors <code>ua.transport.stateChange</code> for <code>'Disconnected'</code> events (proper sip.js 0.21 API)</li>
+    <li>Starts reconnect attempts at 2 seconds, doubling each attempt up to 30 seconds max</li>
+    <li>Resets backoff counter on successful reconnect</li>
+    <li>Skips reconnect when user intentionally closes the dialer (<code>intentionalRef</code> flag)</li>
+    <li>Duplicate guard (<code>pending</code> flag) prevents multiple simultaneous reconnect timers</li>
+    <li>Shows "Reconnecting in Xs (attempt N)..." in the event log</li>
+    <li>Yellow dot indicator during reconnection</li>
+  </ul>
+<pre><code>// Reconnect config
+const RECONNECT_BASE_MS = 2000   // Initial delay (2s)
+const RECONNECT_MAX_MS  = 30000  // Max delay (30s)
+
+// Backoff schedule: 2s → 4s → 8s → 16s → 30s (capped)
+const delay = Math.min(RECONNECT_BASE_MS * Math.pow(2, attempt - 1), RECONNECT_MAX_MS)</code></pre>
+</div>
+
+<!-- 2 -->
+<div class="card">
+  <h3><span class="label label-new">New</span> 2. Registration Monitoring</h3>
+  <p><strong>Problem:</strong> If the SIP registration expired or was rejected, there was no UI feedback or recovery.</p>
+  <p><strong>Solution:</strong></p>
+  <ul>
+    <li>Listens on <code>registerer.stateChange</code> for three states: <code>Registered</code>, <code>Unregistered</code>, <code>Terminated</code></li>
+    <li>On <code>Terminated</code> (when not intentional), triggers <code>scheduleReconnect()</code></li>
+    <li><code>Unregistered</code> logs a warning but does NOT trigger reconnect (sip.js fires this as initial state)</li>
+    <li>Registration <code>.catch()</code> also triggers reconnect with backoff</li>
+    <li>Status dot: green (registered), yellow (connecting/reconnecting), red (error/unregistered)</li>
+    <li>Header shows extension number when registered: "Ext 1008"</li>
+    <li>Explicit <code>expires: 600</code> on Registerer &mdash; auto-refreshes every ~5 minutes via sip.js internals</li>
+  </ul>
+  <p><strong>Registration flow shown in Log tab:</strong></p>
+  <ol>
+    <li>Loading SIP config...</li>
+    <li>Connecting to wss://workspace.jedapps.com/wss</li>
+    <li>Starting UserAgent...</li>
+    <li>UA started, transport connected</li>
+    <li>Registerer created, sending REGISTER...</li>
+    <li>Registerer state: Registered</li>
+    <li>Registered as 1008@fusion.jedapps.com</li>
+  </ol>
+</div>
+
+<!-- 3 -->
+<div class="card">
+  <h3><span class="label label-new">New</span> 3. Call Transfer (Blind + Attended)</h3>
+  <p><strong>Problem:</strong> No way to transfer an active call to another extension or number.</p>
+  <p><strong>Solution:</strong> Transfer tab appears only during active calls, with two modes:</p>
+  <h3>Blind Transfer</h3>
+  <ul>
+    <li>Sends SIP REFER to the target extension</li>
+    <li>Call is immediately transferred &mdash; the current user drops out</li>
+    <li>Uses <code>session.refer(targetURI)</code></li>
+  </ul>
+  <h3>Attended Transfer</h3>
+  <ul>
+    <li>Puts current call on hold automatically</li>
+    <li>Places consultation call to the transfer target via <code>new Inviter(ua, targetURI)</code></li>
+    <li>Once consultation call is established, transfers the original call: <code>session.refer(consultationInviter)</code></li>
+    <li>If consultation fails, automatically unholds the original call</li>
+  </ul>
+  <h3>Quick Transfer</h3>
+  <ul>
+    <li>Saved contacts appear as one-click buttons in the Transfer tab</li>
+    <li>Click a contact to populate the transfer target field</li>
+    <li>Enter key triggers blind transfer for speed</li>
+  </ul>
+</div>
+
+<!-- 4 -->
+<div class="card">
+  <h3><span class="label label-new">New</span> 4. Contact Phonebook</h3>
+  <p><strong>Problem:</strong> Users had to manually type extension numbers for every call.</p>
+  <p><strong>Solution:</strong></p>
+  <ul>
+    <li>Contacts tab (<i class="fa-solid fa-address-book"></i>) with full CRUD functionality</li>
+    <li>Each contact has: name, number/extension, auto-generated ID</li>
+    <li>Stored in <code>localStorage</code> key <code>ws_dialer_contacts</code></li>
+    <li>Avatar circle with first initial of name</li>
+    <li>Inline edit (<i class="fa-solid fa-pen"></i>) and delete (<i class="fa-solid fa-trash"></i>) buttons</li>
+    <li>Click contact name &rarr; populates digits and switches to keypad</li>
+    <li>Click phone icon &rarr; calls contact directly</li>
+    <li>Contacts appear as quick-transfer targets in the Transfer tab</li>
+    <li>Contact names resolve in call history and incoming call banner</li>
+    <li>"Add Contact" button auto-fills the current digits into the number field</li>
+  </ul>
+</div>
+
+<!-- 5 -->
+<div class="card">
+  <h3><span class="label label-new">New</span> 5. Persistent Call History</h3>
+  <p><strong>Problem:</strong> Call log was in-memory only and lost when the dialer was closed.</p>
+  <p><strong>Solution:</strong></p>
+  <ul>
+    <li>History tab (<i class="fa-solid fa-clock-rotate-left"></i>) showing last 100 calls</li>
+    <li>Three call types with color-coded icons:
+      <ul>
+        <li><strong>Outgoing</strong> (<i class="fa-solid fa-arrow-up-right"></i>) &mdash; purple</li>
+        <li><strong>Incoming</strong> (<i class="fa-solid fa-arrow-down-left"></i>) &mdash; green</li>
+        <li><strong>Missed</strong> (<i class="fa-solid fa-phone-missed"></i>) &mdash; red</li>
+      </ul>
+    </li>
+    <li>Stored in <code>localStorage</code> key <code>ws_call_history</code></li>
+    <li>Each entry records: <code>id</code>, <code>type</code>, <code>number</code>, <code>duration</code> (seconds), <code>timestamp</code></li>
+    <li>Displays contact name if number matches a saved contact</li>
+    <li>Click row &rarr; populates digits and switches to keypad</li>
+    <li>Click phone icon &rarr; calls the number directly</li>
+    <li>Shows formatted date/time and call duration (MM:SS)</li>
+    <li>"Clear History" button at the bottom</li>
+    <li>Missed calls tracked when incoming call is declined or times out</li>
+  </ul>
+</div>
+
+<!-- 6 -->
+<div class="card">
+  <h3><span class="label label-new">New</span> 6. Ringtone Audio</h3>
+  <p><strong>Problem:</strong> Incoming calls only had a visual indicator (pulsing banner) with no audible notification.</p>
+  <p><strong>Solution:</strong></p>
+  <ul>
+    <li>Generated a 2-second WAV ringtone (440Hz + 480Hz North American dual-tone)</li>
+    <li>Stored at <code>public/ringtone.wav</code> (32KB)</li>
+    <li>Hidden <code>&lt;audio&gt;</code> element with <code>loop</code> attribute for continuous ringing</li>
+    <li>Plays on incoming INVITE, stops on answer/decline/call end</li>
+    <li>Customizable: replace <code>public/ringtone.wav</code> with any WAV file</li>
+    <li>Graceful failure: <code>.play().catch(() =&gt; {})</code> handles autoplay restrictions</li>
+    <li><strong>Ringtone toggle button</strong> (<i class="fa-solid fa-bell"></i> / <i class="fa-solid fa-bell-slash"></i>) next to volume slider</li>
+    <li>Green bell icon = ringtone ON, grey slashed bell = ringtone OFF</li>
+    <li>Click to toggle on/off &mdash; when off, incoming calls are silent (visual banner still appears)</li>
+    <li>Defaults to ON</li>
+  </ul>
+</div>
+
+<!-- 7 -->
+<div class="card">
+  <h3><span class="label label-new">New</span> 7. Volume Control</h3>
+  <p><strong>Problem:</strong> No way to adjust the remote audio volume from the dialer.</p>
+  <p><strong>Solution:</strong></p>
+  <ul>
+    <li>Range slider (0&ndash;100%) at the bottom of the dialer panel</li>
+    <li>Controls <code>HTMLAudioElement.volume</code> on the remote audio stream</li>
+    <li>Dynamic icon changes based on level:
+      <ul>
+        <li>0% &rarr; <i class="fa-solid fa-volume-xmark"></i> muted</li>
+        <li>1&ndash;49% &rarr; <i class="fa-solid fa-volume-low"></i> low</li>
+        <li>50&ndash;100% &rarr; <i class="fa-solid fa-volume-high"></i> high</li>
+      </ul>
+    </li>
+    <li>Percentage display next to slider</li>
+    <li>Volume applied immediately when changed and on new call connect</li>
+    <li>Defaults to 80%</li>
+  </ul>
+</div>
+
+<!-- 8 -->
+<div class="card">
+  <h3><span class="label label-fix">UI</span> 8. Tab Navigation</h3>
+  <p><strong>Problem:</strong> The old log toggle was limited &mdash; could only switch between keypad and log.</p>
+  <p><strong>Solution:</strong></p>
+  <ul>
+    <li>Tab bar with 4 permanent tabs + 1 contextual tab:
+      <ul>
+        <li><strong>Keypad</strong> (<i class="fa-solid fa-table-cells"></i>) &mdash; dial pad, always default</li>
+        <li><strong>History</strong> (<i class="fa-solid fa-clock-rotate-left"></i>) &mdash; call history</li>
+        <li><strong>Contacts</strong> (<i class="fa-solid fa-address-book"></i>) &mdash; phonebook</li>
+        <li><strong>Log</strong> (<i class="fa-solid fa-list"></i>) &mdash; event/debug log</li>
+        <li><strong>Transfer</strong> (<i class="fa-solid fa-right-left"></i>) &mdash; only visible during active calls</li>
+      </ul>
+    </li>
+    <li>Active tab highlighted with accent-colored bottom border</li>
+    <li>Panel width: 300px, max height constrained to viewport</li>
+  </ul>
+</div>
+
+<!-- 9 -->
+<div class="card">
+  <h3><span class="label label-fix">UI</span> 9. Dark/Light Theme Support</h3>
+  <p><strong>Problem:</strong> Dialer was nearly unreadable in both dark and light modes due to poor contrast.</p>
+  <p><strong>Solution:</strong></p>
+  <ul>
+    <li>Scoped CSS variables under <code>.dialer-panel</code> with theme-specific overrides</li>
+    <li>Dark theme: <code>[data-theme="dark"] .dialer-panel</code> &mdash; dark blue/slate backgrounds, light text</li>
+    <li>Light theme: <code>[data-theme="light"] .dialer-panel</code> &mdash; white/gray backgrounds, dark text</li>
+    <li>All dialer elements use <code>--d-*</code> variables (e.g., <code>--d-bg</code>, <code>--d-text</code>, <code>--d-border</code>)</li>
+    <li>Isolated from global theme variables to prevent contrast conflicts</li>
+  </ul>
+<pre><code>/* Dark theme variables */
+[data-theme="dark"] .dialer-panel {
+  --d-bg: #1e2330; --d-bg2: #262d3a; --d-bg3: #2e3648;
+  --d-border: #3d4758; --d-text: #eef0f6; --d-text2: #a0aabe;
+}
+
+/* Light theme variables */
+[data-theme="light"] .dialer-panel {
+  --d-bg: #ffffff; --d-bg2: #f5f6fa; --d-bg3: #eef0f7;
+  --d-border: #d0d5e2; --d-text: #1a1e2e; --d-text2: #4a5568;
+}</code></pre>
+</div>
+
+<!-- 10 -->
+<div class="card">
+  <h3><span class="label label-new">New</span> 10. Debug Logging (Development)</h3>
+  <p><strong>Purpose:</strong> Verbose event logging in the Log tab for diagnosing connection and call issues during development.</p>
+  <ul>
+    <li>Logs every stage of the connection flow: UA start, transport state, registerer state</li>
+    <li>Transport state changes logged: <code>Transport state: Connected</code>, <code>Transport state: Disconnected</code></li>
+    <li>Registerer state changes logged: <code>Registerer state: Registered</code>, etc.</li>
+    <li>Call session state changes logged with caller ID</li>
+    <li>Reconnect attempts logged with delay and attempt number</li>
+    <li>Intended to be removed or reduced before production deployment</li>
+  </ul>
+</div>
+
+<h2>In-Call Controls</h2>
+<div class="card">
+  <p>When a call is active, the action bar shows:</p>
+  <ul>
+    <li><strong>Mute</strong> (<i class="fa-solid fa-microphone"></i> / <i class="fa-solid fa-microphone-slash"></i>) &mdash; toggles local audio mute</li>
+    <li><strong>Hold</strong> (<i class="fa-solid fa-pause"></i> / <i class="fa-solid fa-play"></i>) &mdash; puts call on/off hold via SIP re-INVITE</li>
+    <li><strong>Hangup</strong> (<i class="fa-solid fa-phone-slash"></i>) &mdash; ends the call (BYE)</li>
+  </ul>
+  <p>For incoming calls, a pulsing green banner shows the caller ID (resolved to contact name if available) with Answer and Decline buttons.</p>
+</div>
+
+<h2>UI Components</h2>
+<div class="card">
+  <ul>
+    <li><strong>FAB button</strong> &mdash; floating phone icon in bottom-right corner, green dot when registered</li>
+    <li><strong>Header</strong> &mdash; status dot + extension label + minimize/close buttons</li>
+    <li><strong>Display area</strong> &mdash; shows dialed digits, caller ID, call timer (MM:SS), backspace button</li>
+    <li><strong>Tab bar</strong> &mdash; 4 permanent + 1 contextual (transfer) tab</li>
+    <li><strong>Keypad</strong> &mdash; 4x3 grid: 1-9, *, 0, #</li>
+    <li><strong>Action bar</strong> &mdash; call/hangup button, mute/hold during active call</li>
+    <li><strong>Volume slider</strong> &mdash; 0-100% with dynamic icon</li>
+    <li><strong>Incoming banner</strong> &mdash; pulsing overlay with answer/decline</li>
+  </ul>
+</div>
+
+<h2>Bug Fixes Applied</h2>
+<table>
+  <tr><th>#</th><th>Bug</th><th>Root Cause</th><th>Fix</th></tr>
+  <tr>
+    <td>1</td>
+    <td>Broken keypad tab icon</td>
+    <td><code>fa-grid-2</code> is Font Awesome Pro only, not in FA 6 Free</td>
+    <td>Changed to <code>fa-table-cells</code> (FA Free)</td>
+  </tr>
+  <tr>
+    <td>2</td>
+    <td>Reconnect error storm (infinite loop)</td>
+    <td>Three issues: <code>Unregistered</code> state triggered reconnect (sip.js fires this at init); no duplicate guard; transport + registerer both fired reconnect simultaneously</td>
+    <td>Added <code>pending</code> flag guard; removed reconnect from <code>Unregistered</code> handler; only <code>Terminated</code> triggers reconnect</td>
+  </tr>
+  <tr>
+    <td>3</td>
+    <td>Registration stopped working</td>
+    <td><code>ua.transport.onDisconnect</code> property override before <code>ua.start()</code> broke sip.js internal transport handling</td>
+    <td>Removed <code>onDisconnect</code> override; use <code>ua.transport.stateChange.addListener()</code> after <code>ua.start()</code> resolves (proper sip.js 0.21 API)</td>
+  </tr>
+</table>
+
+<h2>Files</h2>
+<table>
+  <tr><th>File</th><th>Lines</th><th>Description</th></tr>
+  <tr><td><code>src/components/Dialer.jsx</code></td><td>833</td><td>Complete dialer component with all features</td></tr>
+  <tr><td><code>src/components/Dialer.css</code></td><td>631</td><td>Styles with dark/light theme support</td></tr>
+  <tr><td><code>public/ringtone.wav</code></td><td>&mdash;</td><td>32KB WAV ringtone (440/480Hz dual-tone)</td></tr>
+</table>
+
+<h2>localStorage Keys</h2>
+<table>
+  <tr><th>Key</th><th>Purpose</th><th>Format</th></tr>
+  <tr><td><code>ws_call_history</code></td><td>Call history (max 100)</td><td><code>[{id, type, number, duration, timestamp}]</code></td></tr>
+  <tr><td><code>ws_dialer_contacts</code></td><td>Phonebook contacts</td><td><code>[{id, name, number}]</code></td></tr>
+</table>
+
+<h2>SIP Stack</h2>
+<table>
+  <tr><th>Component</th><th>Role</th></tr>
+  <tr><td>sip.js 0.21.2</td><td>WebRTC SIP library (UserAgent, Registerer, Inviter, SessionState)</td></tr>
+  <tr><td>Kamailio 5.8</td><td>SIP proxy, WebSocket endpoint (port 8088), SDP rewrite for public IP</td></tr>
+  <tr><td>FreeSWITCH 1.10</td><td>Media server, call routing, DTLS/ICE for WebRTC</td></tr>
+  <tr><td>FusionPBX</td><td>PBX management, extension credentials, dialplan</td></tr>
+</table>
+
+<footer>
+  Workspace Management System &mdash; workspace.jedapps.com &mdash; Generated 2026-03-07
+</footer>
+
+</body>
+</html>

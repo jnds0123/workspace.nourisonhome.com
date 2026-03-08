@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIP Dialer Technical Reference &mdash; Workspace</title>
+  <style>
+    :root { --bg: #ffffff; --fg: #1e293b; --muted: #64748b; --accent: #4f46e5; --border: #e2e8f0; --code-bg: #f1f5f9; --card-bg: #f8fafc; --green: #22c55e; --red: #ef4444; --yellow: #eab308; }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--fg); line-height: 1.7; padding: 40px 24px; max-width: 900px; margin: 0 auto; }
+    h1 { font-size: 1.8rem; margin-bottom: 4px; }
+    .meta { color: var(--muted); font-size: 0.9rem; margin-bottom: 32px; }
+    h2 { font-size: 1.35rem; margin: 36px 0 12px; padding-bottom: 6px; border-bottom: 2px solid var(--accent); }
+    h3 { font-size: 1.1rem; margin: 20px 0 8px; color: var(--accent); }
+    p { margin: 8px 0; }
+    ul, ol { margin: 8px 0 8px 24px; }
+    li { margin: 4px 0; }
+    code { background: var(--code-bg); padding: 2px 6px; border-radius: 4px; font-size: 0.9em; }
+    pre { background: var(--code-bg); padding: 16px; border-radius: 8px; overflow-x: auto; margin: 12px 0; font-size: 0.85em; line-height: 1.5; }
+    pre code { background: none; padding: 0; }
+    .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 10px; padding: 20px 24px; margin: 16px 0; }
+    .label { display: inline-block; font-size: 0.75rem; font-weight: 600; padding: 2px 10px; border-radius: 12px; margin-right: 6px; }
+    .label-feature { background: #f0fdf4; color: #16a34a; }
+    .label-arch { background: #eff6ff; color: #2563eb; }
+    .label-ui { background: #faf5ff; color: #7c3aed; }
+    .label-flow { background: #fff7ed; color: #ea580c; }
+    table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.92em; }
+    th, td { text-align: left; padding: 10px 14px; border: 1px solid var(--border); }
+    th { background: var(--code-bg); font-weight: 600; }
+    .status-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+    .dot-g { background: var(--green); }
+    .dot-y { background: var(--yellow); }
+    .dot-r { background: var(--red); }
+    footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.85rem; }
+    .toc { background: var(--card-bg); border: 1px solid var(--border); border-radius: 10px; padding: 16px 24px; margin: 20px 0; }
+    .toc ol { margin: 8px 0 0 20px; }
+    .toc li { margin: 3px 0; }
+    .toc a { color: var(--accent); text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+
+<h1>SIP Dialer &mdash; Technical Reference</h1>
+<p class="meta">Author: Jim Mallari &nbsp;|&nbsp; Date: 2026-03-07 &nbsp;|&nbsp; Component: src/components/Dialer.jsx</p>
+
+<div class="toc">
+  <strong>Table of Contents</strong>
+  <ol>
+    <li><a href="#overview">Overview &amp; Architecture</a></li>
+    <li><a href="#sip-config">SIP Configuration &amp; Credential Flow</a></li>
+    <li><a href="#registration">Registration &amp; Expiration Behavior</a></li>
+    <li><a href="#call-flow">Call Flow (Outgoing &amp; Incoming)</a></li>
+    <li><a href="#features">Complete Feature List</a></li>
+    <li><a href="#states">State Machine &amp; UI States</a></li>
+    <li><a href="#ui-components">UI Components &amp; Layout</a></li>
+    <li><a href="#events">Custom Events (Click-to-Dial)</a></li>
+    <li><a href="#gaps">Known Gaps &amp; Planned Enhancements</a></li>
+  </ol>
+</div>
+
+<!-- 1. Overview -->
+<h2 id="overview">1. Overview &amp; Architecture</h2>
+<div class="card">
+  <p>The Workspace SIP Dialer is a browser-based WebRTC softphone built as a React component using <strong>sip.js 0.21.2</strong>. It provides voice calling capabilities directly from the Workspace web application without requiring any external softphone software.</p>
+  <h3>Technology Stack</h3>
+  <table>
+    <tr><th>Layer</th><th>Technology</th><th>Purpose</th></tr>
+    <tr><td>SIP Library</td><td>sip.js 0.21.2</td><td>SIP over WebSocket, session management</td></tr>
+    <tr><td>Transport</td><td>WSS (WebSocket Secure)</td><td>SIP signaling via wss://workspace.jedapps.com/wss</td></tr>
+    <tr><td>SIP Proxy</td><td>Kamailio 5.8</td><td>WebSocket-to-SIP gateway, routing, SDP rewrite</td></tr>
+    <tr><td>PBX</td><td>FreeSWITCH 1.10</td><td>Call processing, dialplan, media</td></tr>
+    <tr><td>Admin</td><td>FusionPBX</td><td>Extension management, user provisioning</td></tr>
+    <tr><td>Media</td><td>WebRTC (DTLS-SRTP)</td><td>Encrypted audio via browser media APIs</td></tr>
+    <tr><td>UI Framework</td><td>React 19</td><td>Component rendering, state management</td></tr>
+    <tr><td>Backend API</td><td>PHP (user_api.php)</td><td>SIP credential lookup from PostgreSQL</td></tr>
+  </table>
+  <h3>Component Location</h3>
+  <ul>
+    <li><strong>Main component:</strong> <code>src/components/Dialer.jsx</code> (452 lines)</li>
+    <li><strong>Styles:</strong> <code>src/components/Dialer.css</code> (264 lines)</li>
+    <li><strong>Rendered in:</strong> <code>src/App.jsx</code> &mdash; always mounted as floating panel</li>
+    <li><strong>Backend:</strong> <code>/var/www/fusionpbx/app/workspace/user_api.php</code></li>
+  </ul>
+</div>
+
+<!-- 2. SIP Config -->
+<h2 id="sip-config">2. SIP Configuration &amp; Credential Flow</h2>
+<div class="card">
+  <p>SIP credentials are <strong>never</strong> stored in <code>.env</code>, localStorage, or client-side code. They are fetched at runtime from PostgreSQL via a secure API call.</p>
+  <h3>Credential Fetch Flow</h3>
+  <ol>
+    <li>User opens the dialer panel (clicks the FAB button)</li>
+    <li>Dialer sends <code>POST /pbx/app/workspace/user_api.php</code> with:
+      <pre><code>{
+  "token": "ws-fusion-2026-token",
+  "action": "sip_init",
+  "email": "user@example.com"
+}</code></pre>
+    </li>
+    <li>Backend looks up <code>ws_user_extensions</code> table (email &rarr; extension), then fetches SIP password from <code>v_extensions</code></li>
+    <li>Returns:
+      <pre><code>{
+  "ok": true,
+  "wss_url": "wss://workspace.jedapps.com/wss",
+  "sip_domain": "fusion.jedapps.com",
+  "extension": "1001",
+  "sip_password": "..."
+}</code></pre>
+    </li>
+    <li>Credentials stored in <code>sipCfgRef</code> (React ref, never persisted)</li>
+  </ol>
+  <h3>Database Tables</h3>
+  <table>
+    <tr><th>Table</th><th>Purpose</th></tr>
+    <tr><td><code>ws_settings</code></td><td>Global settings: sip_wss_url, sip_domain</td></tr>
+    <tr><td><code>ws_user_extensions</code></td><td>Maps workspace email &rarr; SIP extension number</td></tr>
+    <tr><td><code>v_extensions</code></td><td>FusionPBX extension table with SIP passwords</td></tr>
+  </table>
+</div>
+
+<!-- 3. Registration -->
+<h2 id="registration">3. Registration &amp; Expiration Behavior</h2>
+<div class="card">
+  <h3>How Registration Works</h3>
+  <ol>
+    <li><strong>UserAgent created</strong> with SIP URI, WSS transport, and auth credentials</li>
+    <li><strong>UA starts</strong> &mdash; opens WebSocket connection to Kamailio</li>
+    <li><strong>Registerer created</strong> &mdash; <code>new Registerer(ua)</code></li>
+    <li><strong>register() called</strong> &mdash; sends SIP REGISTER to Kamailio &rarr; FreeSWITCH</li>
+    <li><strong>State listener</strong> tracks <code>Registered</code> / <code>Unregistered</code> transitions</li>
+  </ol>
+  <h3>Expiration &amp; Auto-Refresh</h3>
+  <p><strong>sip.js handles registration refresh automatically.</strong> The <code>Registerer</code> class uses a default <code>expires</code> value of <strong>600 seconds (10 minutes)</strong> and sends a re-REGISTER before expiry. This is internal to sip.js &mdash; no custom code is needed.</p>
+  <table>
+    <tr><th>Behavior</th><th>Status</th><th>Details</th></tr>
+    <tr><td>Initial REGISTER</td><td><span class="status-dot dot-g"></span>Working</td><td>Sent on panel open, after credential fetch</td></tr>
+    <tr><td>Auto re-REGISTER</td><td><span class="status-dot dot-g"></span>Working</td><td>sip.js internal, every ~600s by default</td></tr>
+    <tr><td>Unregister on close</td><td><span class="status-dot dot-g"></span>Working</td><td><code>registerer.unregister()</code> called on panel close</td></tr>
+    <tr><td>WS reconnect on drop</td><td><span class="status-dot dot-r"></span>Missing</td><td>No auto-reconnect if WebSocket disconnects</td></tr>
+    <tr><td>Re-register on reconnect</td><td><span class="status-dot dot-r"></span>Missing</td><td>No recovery after transport failure</td></tr>
+  </table>
+</div>
+
+<!-- 4. Call Flow -->
+<h2 id="call-flow">4. Call Flow (Outgoing &amp; Incoming)</h2>
+<div class="card">
+  <h3>Outgoing Call</h3>
+  <ol>
+    <li>User dials digits on keypad and presses green call button</li>
+    <li>Dialer creates <code>new Inviter(ua, targetURI)</code> with audio-only constraints</li>
+    <li>SIP INVITE sent via WebSocket &rarr; Kamailio &rarr; FreeSWITCH</li>
+    <li>FreeSWITCH processes dialplan (Local_Extension for ext-to-ext, or outbound trunk)</li>
+    <li>On <code>SessionState.Established</code>: remote audio stream attached to hidden <code>&lt;audio&gt;</code> element</li>
+    <li>Call timer starts counting (MM:SS format)</li>
+    <li>On hangup: <code>session.bye()</code> or <code>session.cancel()</code> (if still ringing)</li>
+  </ol>
+  <h3>Incoming Call</h3>
+  <ol>
+    <li>Kamailio routes INVITE to browser's WebSocket connection (htable lookup)</li>
+    <li>sip.js <code>UserAgent.delegate.onInvite()</code> fires with the invitation</li>
+    <li>Dialer shows green pulsing "Incoming call" banner with caller ID</li>
+    <li>User clicks answer: <code>invitation.accept()</code> with audio constraints</li>
+    <li>User clicks decline: <code>invitation.reject()</code></li>
+    <li>On accept: same audio attachment and timer flow as outgoing</li>
+  </ol>
+  <h3>SIP Routing Path</h3>
+  <pre><code>Browser (WSS) &rarr; nginx (/wss proxy) &rarr; Kamailio (:8088 WS)
+  &rarr; FreeSWITCH (:5160 internal) &rarr; Dialplan
+  &rarr; FreeSWITCH INVITE back &rarr; Kamailio (htable lookup)
+  &rarr; nginx &rarr; Browser (WSS)
+
+Kamailio rewrites 172.17.0.4 &rarr; 52.188.199.139 in SDP
+so WebRTC ICE candidates use the public IP.</code></pre>
+</div>
+
+<!-- 5. Features -->
+<h2 id="features">5. Complete Feature List</h2>
+<div class="card">
+  <table>
+    <tr><th>Feature</th><th>Description</th><th>Implementation</th></tr>
+    <tr><td><span class="label label-feature">Call</span> Outgoing calls</td><td>Dial any extension or number via keypad</td><td><code>handleCall()</code> &rarr; <code>Inviter</code></td></tr>
+    <tr><td><span class="label label-feature">Call</span> Incoming calls</td><td>Answer/reject with caller ID display</td><td><code>onInvite</code> delegate + <code>handleAnswer()</code></td></tr>
+    <tr><td><span class="label label-feature">Call</span> Click-to-dial</td><td>Other pages trigger calls via custom event</td><td><code>window.dispatchEvent('ws:dial')</code></td></tr>
+    <tr><td><span class="label label-feature">Call</span> DTMF in-call</td><td>Send tones during active call (IVR navigation)</td><td><code>sendDtmf()</code> on keypress</td></tr>
+    <tr><td><span class="label label-feature">Call</span> Mute/Unmute</td><td>Toggle local microphone</td><td><code>track.enabled</code> toggle on audio sender</td></tr>
+    <tr><td><span class="label label-feature">Call</span> Hold/Resume</td><td>SIP hold via re-INVITE (sendonly SDP)</td><td><code>session.hold()</code> / <code>session.unhold()</code></td></tr>
+    <tr><td><span class="label label-feature">Call</span> Hangup</td><td>End call (BYE) or cancel ringing (CANCEL)</td><td><code>session.bye()</code> / <code>session.cancel()</code></td></tr>
+    <tr><td><span class="label label-ui">UI</span> Call timer</td><td>MM:SS duration counter during active call</td><td><code>setInterval</code>, 1-second tick</td></tr>
+    <tr><td><span class="label label-ui">UI</span> Registration dot</td><td>Green/yellow/red status indicator</td><td>CSS classes: <code>dot-green</code>, <code>dot-yellow</code>, <code>dot-red</code></td></tr>
+    <tr><td><span class="label label-ui">UI</span> Minimize/expand</td><td>Collapse panel to header only</td><td><code>minimized</code> state toggle</td></tr>
+    <tr><td><span class="label label-ui">UI</span> Call log</td><td>Last 50 events, color-coded by type</td><td>In-memory array, scrollable panel</td></tr>
+    <tr><td><span class="label label-ui">UI</span> Backspace</td><td>Delete last digit from display</td><td><code>setDigits(d =&gt; d.slice(0, -1))</code></td></tr>
+    <tr><td><span class="label label-ui">UI</span> FAB button</td><td>Floating action button with reg status dot</td><td>Fixed position, bottom-right</td></tr>
+    <tr><td><span class="label label-ui">UI</span> Error banner</td><td>Shows when no SIP extension assigned</td><td>Conditional render on <code>status === 'error'</code></td></tr>
+    <tr><td><span class="label label-arch">Arch</span> Secure credentials</td><td>SIP passwords fetched from DB, never stored client-side</td><td><code>sipCfgRef</code> (React ref)</td></tr>
+    <tr><td><span class="label label-arch">Arch</span> Auto re-register</td><td>sip.js Registerer refreshes every ~600s</td><td>Built into sip.js internally</td></tr>
+  </table>
+</div>
+
+<!-- 6. States -->
+<h2 id="states">6. State Machine &amp; UI States</h2>
+<div class="card">
+  <h3>Component State Variables</h3>
+  <table>
+    <tr><th>State</th><th>Type</th><th>Values</th><th>Purpose</th></tr>
+    <tr><td><code>open</code></td><td>boolean</td><td>true/false</td><td>Panel visibility</td></tr>
+    <tr><td><code>minimized</code></td><td>boolean</td><td>true/false</td><td>Collapsed to header only</td></tr>
+    <tr><td><code>digits</code></td><td>string</td><td>""</td><td>Current dialed number</td></tr>
+    <tr><td><code>status</code></td><td>string</td><td>idle | registering | registered | calling | ringing | in-call | error</td><td>Overall dialer status</td></tr>
+    <tr><td><code>regState</code></td><td>string</td><td>unregistered | registering | registered | error</td><td>SIP registration state</td></tr>
+    <tr><td><code>duration</code></td><td>number</td><td>0+</td><td>Call seconds elapsed</td></tr>
+    <tr><td><code>muted</code></td><td>boolean</td><td>true/false</td><td>Microphone muted</td></tr>
+    <tr><td><code>held</code></td><td>boolean</td><td>true/false</td><td>Call on SIP hold</td></tr>
+    <tr><td><code>log</code></td><td>array</td><td>[{type, text, time}]</td><td>Event log (max 50)</td></tr>
+    <tr><td><code>showLog</code></td><td>boolean</td><td>true/false</td><td>Show log vs keypad</td></tr>
+    <tr><td><code>incomingSession</code></td><td>object|null</td><td>SIP Invitation</td><td>Pending incoming call</td></tr>
+  </table>
+  <h3>Refs (Persistent Across Renders)</h3>
+  <table>
+    <tr><th>Ref</th><th>Holds</th></tr>
+    <tr><td><code>sipCfgRef</code></td><td>SIP config object (wss_url, domain, ext, password)</td></tr>
+    <tr><td><code>uaRef</code></td><td>sip.js UserAgent instance</td></tr>
+    <tr><td><code>registererRef</code></td><td>sip.js Registerer instance</td></tr>
+    <tr><td><code>sessionRef</code></td><td>Current active SIP Session</td></tr>
+    <tr><td><code>timerRef</code></td><td>setInterval ID for call duration</td></tr>
+    <tr><td><code>audioRef</code></td><td>Hidden &lt;audio&gt; element for remote media</td></tr>
+  </table>
+</div>
+
+<!-- 7. UI -->
+<h2 id="ui-components">7. UI Components &amp; Layout</h2>
+<div class="card">
+  <h3>Panel Structure</h3>
+  <pre><code>&lt;audio&gt;              Hidden element for remote audio playback
+FAB Button            Floating phone icon (bottom-right, 52x52px)
+  Green dot           Shows when registered
+Panel (280px wide)
+  Header              Reg dot + extension label + log/minimize/close buttons
+  Incoming Banner     Green pulsing bar with answer/decline (conditional)
+  Display             Dialed digits + call timer + backspace
+  Call Log            Scrollable event history (toggles with keypad)
+  Keypad              4x3 grid: 1-9, *, 0, #
+  Action Bar          Call button (idle) OR Mute + Hold + Hangup (in-call)
+  Error Banner        "No SIP extension" message (conditional)</code></pre>
+  <h3>Color Coding</h3>
+  <table>
+    <tr><th>Element</th><th>Color</th><th>Meaning</th></tr>
+    <tr><td>Green dot</td><td>#22c55e</td><td>Registered / connected</td></tr>
+    <tr><td>Yellow dot</td><td>#eab308</td><td>Registering / connecting</td></tr>
+    <tr><td>Red dot</td><td>#ef4444</td><td>Error / not registered</td></tr>
+    <tr><td>Call button</td><td>#22c55e</td><td>Place call</td></tr>
+    <tr><td>Hangup button</td><td>#ef4444</td><td>End call</td></tr>
+    <tr><td>Mute active</td><td>#ef4444 border</td><td>Microphone muted</td></tr>
+    <tr><td>Hold active</td><td>#eab308 border</td><td>Call on hold</td></tr>
+  </table>
+</div>
+
+<!-- 8. Events -->
+<h2 id="events">8. Custom Events (Click-to-Dial)</h2>
+<div class="card">
+  <p>Any page in the Workspace app can trigger a call by dispatching a custom DOM event:</p>
+  <pre><code>// From any component or page:
+window.dispatchEvent(new CustomEvent('ws:dial', {
+  detail: { number: '1002' }
+}));</code></pre>
+  <p>The dialer listens for <code>ws:dial</code> events. When received:</p>
+  <ol>
+    <li>Sets the digits to the provided number</li>
+    <li>Opens the dialer panel (if closed)</li>
+    <li>Expands it (if minimized)</li>
+    <li>If already registered, auto-places the call after 150ms delay</li>
+  </ol>
+  <p>This is used by the User Management page to enable click-to-call on extension numbers.</p>
+</div>
+
+<!-- 9. Gaps -->
+<h2 id="gaps">9. Known Gaps &amp; Planned Enhancements</h2>
+<div class="card">
+  <table>
+    <tr><th>Gap</th><th>Impact</th><th>Planned Fix</th></tr>
+    <tr><td>No WebSocket reconnect</td><td>Dialer goes stale if network drops</td><td>Auto-reconnect with exponential backoff + re-register</td></tr>
+    <tr><td>No registration failure UI</td><td>Silent failure if re-REGISTER rejected</td><td>Monitor Registerer state for Terminated/errors</td></tr>
+    <tr><td>No call transfer</td><td>Cannot transfer calls to another extension</td><td>Blind transfer (REFER) + attended transfer</td></tr>
+    <tr><td>No conference</td><td>Cannot merge calls</td><td>3-way conference via FreeSWITCH conference bridge</td></tr>
+    <tr><td>No phonebook</td><td>Must manually type numbers every time</td><td>Contact list with favorites/speed dial</td></tr>
+    <tr><td>No persistent history</td><td>Call log lost when panel closes</td><td>localStorage-based call history</td></tr>
+    <tr><td>No ringtone</td><td>Incoming calls only have visual indicator</td><td>Audible ring tone on incoming INVITE</td></tr>
+    <tr><td>No volume control</td><td>Cannot adjust speaker volume</td><td>Volume slider for remote audio element</td></tr>
+  </table>
+</div>
+
+<footer>
+  Workspace Management System &mdash; workspace.jedapps.com &mdash; Generated 2026-03-07
+</footer>
+
+</body>
+</html>

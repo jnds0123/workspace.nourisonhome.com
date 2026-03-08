@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>User Profile Management — Self-Service Extension Settings</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, sans-serif; line-height: 1.7; color: #1e293b; background: #f8fafc; padding: 2rem 1rem; }
+  .container { max-width: 960px; margin: 0 auto; background: #fff; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.08); padding: 3rem; }
+  h1 { font-size: 2rem; color: #0f172a; margin-bottom: .25rem; }
+  .subtitle { color: #64748b; font-size: .95rem; margin-bottom: 2rem; border-bottom: 2px solid #e2e8f0; padding-bottom: 1rem; }
+  h2 { font-size: 1.4rem; color: #0f172a; margin: 2.5rem 0 1rem; padding-bottom: .5rem; border-bottom: 1px solid #e2e8f0; }
+  h3 { font-size: 1.1rem; color: #334155; margin: 1.5rem 0 .75rem; }
+  p, li { font-size: .95rem; color: #334155; }
+  p { margin-bottom: .75rem; }
+  ul, ol { margin: .5rem 0 1rem 1.5rem; }
+  li { margin-bottom: .35rem; }
+  code { background: #f1f5f9; color: #be185d; padding: 2px 6px; border-radius: 4px; font-size: .88rem; font-family: 'Fira Code', 'Consolas', monospace; }
+  pre { background: #1e293b; color: #e2e8f0; padding: 1rem 1.25rem; border-radius: 8px; overflow-x: auto; margin: 1rem 0; font-size: .85rem; line-height: 1.6; }
+  pre code { background: none; color: inherit; padding: 0; }
+  table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: .9rem; }
+  th, td { padding: .6rem .75rem; border: 1px solid #e2e8f0; text-align: left; }
+  th { background: #f1f5f9; font-weight: 600; color: #0f172a; }
+  .callout { background: #eff6ff; border-left: 4px solid #3b82f6; padding: 1rem 1.25rem; border-radius: 0 8px 8px 0; margin: 1rem 0; }
+  .callout i { color: #3b82f6; margin-right: .5rem; }
+  .callout-warn { background: #fef3c7; border-left: 4px solid #f59e0b; padding: 1rem 1.25rem; border-radius: 0 8px 8px 0; margin: 1rem 0; }
+  .callout-warn i { color: #f59e0b; margin-right: .5rem; }
+  .badge { display: inline-block; padding: 2px 10px; border-radius: 12px; font-size: .8rem; font-weight: 600; }
+  .badge-green { background: #dcfce7; color: #166534; }
+  .badge-blue { background: #dbeafe; color: #1e40af; }
+  .badge-red { background: #fee2e2; color: #991b1b; }
+  .badge-orange { background: #ffedd5; color: #9a3412; }
+  .badge-amber { background: #fef3c7; color: #92400e; }
+  .badge-purple { background: #f3e8ff; color: #6b21a8; }
+  .flow-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 1.25rem; margin: 1rem 0; }
+  .flow-arrow { text-align: center; color: #94a3b8; font-size: 1.2rem; margin: .5rem 0; }
+  .file-list { list-style: none; margin-left: 0; }
+  .file-list li { padding: .4rem 0; border-bottom: 1px solid #f1f5f9; }
+  .file-list li i { color: #64748b; width: 20px; margin-right: .5rem; }
+  .fix-card { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 1.25rem; margin: 1rem 0; }
+  .fix-card h4 { color: #166534; font-size: .95rem; margin-bottom: .5rem; }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 2px solid #e2e8f0; text-align: center; color: #94a3b8; font-size: .85rem; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1><i class="fa-solid fa-user-gear"></i> User Profile Management</h1>
+<p class="subtitle">Self-Service Extension Settings &mdash; Workspace Management System &mdash; Version 1.1 | March 8, 2026</p>
+
+<!-- 1. OVERVIEW -->
+<h2><i class="fa-solid fa-circle-info"></i> 1. Overview</h2>
+<p>
+The <strong>User Profile</strong> modal provides logged-in users with self-service access to their telephony settings, voicemail configuration, call forwarding rules, and account security. Users can manage all aspects of their extension without requiring administrator intervention.
+</p>
+<ul>
+<li>Triggered by clicking the <strong>user avatar</strong> in the sidebar or topbar.</li>
+<li>Data is fetched from and saved to FusionPBX PostgreSQL tables via the <code>profile_get</code> and <code>profile_save</code> API actions.</li>
+<li>Organized into six tabs: Identity, Telephony, Forwarding, Voicemail, DIDs, and Security.</li>
+</ul>
+
+<!-- 2. ARCHITECTURE -->
+<h2><i class="fa-solid fa-diagram-project"></i> 2. Architecture</h2>
+
+<h3><i class="fa-solid fa-arrow-down"></i> Read Flow</h3>
+<div class="flow-box">
+<code>Avatar Click</code>
+<div class="flow-arrow"><i class="fa-solid fa-arrow-down"></i></div>
+<code>UserProfile.jsx</code>
+<div class="flow-arrow"><i class="fa-solid fa-arrow-down"></i></div>
+<code>profile_get API</code>
+<div class="flow-arrow"><i class="fa-solid fa-arrow-down"></i></div>
+<code>PostgreSQL (ws_users + v_extensions + v_voicemails + v_destinations)</code>
+</div>
+
+<h3><i class="fa-solid fa-arrow-up"></i> Save Flow</h3>
+<div class="flow-box">
+<code>UserProfile.jsx</code>
+<div class="flow-arrow"><i class="fa-solid fa-arrow-down"></i></div>
+<code>profile_save API</code>
+<div class="flow-arrow"><i class="fa-solid fa-arrow-down"></i></div>
+<code>Updates ws_users, v_extensions, v_voicemails</code>
+<div class="flow-arrow"><i class="fa-solid fa-arrow-down"></i></div>
+<code>Clears FusionPBX cache</code>
+</div>
+
+<!-- 3. TAB REFERENCE -->
+<h2><i class="fa-solid fa-folder-open"></i> 3. Tab Reference</h2>
+<table>
+<thead>
+<tr>
+<th>Tab</th>
+<th>Icon</th>
+<th>Data Source</th>
+<th>Editable Fields</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Identity</strong></td>
+<td><i class="fa-solid fa-user"></i></td>
+<td><code>ws_users</code></td>
+<td>Status (available / busy / break / dnd), Mobile</td>
+</tr>
+<tr>
+<td><strong>Telephony</strong></td>
+<td><i class="fa-solid fa-phone"></i></td>
+<td><code>v_extensions</code></td>
+<td>Caller ID Name/Number, Outbound CID, Emergency CID, Call Timeout, DND</td>
+</tr>
+<tr>
+<td><strong>Forwarding</strong></td>
+<td><i class="fa-solid fa-share"></i></td>
+<td><code>v_extensions</code></td>
+<td>Forward All, Forward Busy, Forward No Answer, Forward Not Registered (each has enable toggle + destination)</td>
+</tr>
+<tr>
+<td><strong>Voicemail</strong></td>
+<td><i class="fa-solid fa-voicemail"></i></td>
+<td><code>v_voicemails</code></td>
+<td>Enabled, PIN, Email notifications, Attach file, Keep local after email</td>
+</tr>
+<tr>
+<td><strong>DIDs</strong></td>
+<td><i class="fa-solid fa-hashtag"></i></td>
+<td><code>v_destinations</code></td>
+<td>Read-only: phone numbers routing to user's extension</td>
+</tr>
+<tr>
+<td><strong>Security</strong></td>
+<td><i class="fa-solid fa-shield-halved"></i></td>
+<td><code>ws_users</code>, <code>v_extensions</code></td>
+<td>Login password, SIP password</td>
+</tr>
+</tbody>
+</table>
+
+<!-- 4. STATUS SYSTEM -->
+<h2><i class="fa-solid fa-circle-dot"></i> 4. Status System</h2>
+<p>Users can set their availability status from the Identity tab. Each status is displayed with a colored badge throughout the application:</p>
+<table>
+<thead>
+<tr>
+<th>Status</th>
+<th>Badge</th>
+<th>Color</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Available</td>
+<td><span class="badge badge-green">Available</span></td>
+<td>Green (#10b981)</td>
+<td>User is online and ready to receive calls</td>
+</tr>
+<tr>
+<td>Busy</td>
+<td><span class="badge badge-orange">Busy</span></td>
+<td>Orange (#fb923c)</td>
+<td>User is occupied; calls routed to voicemail if configured</td>
+</tr>
+<tr>
+<td>Break</td>
+<td><span class="badge badge-amber">Break</span></td>
+<td>Amber (#f59e0b)</td>
+<td>User is temporarily away</td>
+</tr>
+<tr>
+<td>Do Not Disturb</td>
+<td><span class="badge badge-purple">DND</span></td>
+<td>Purple (#a855f7)</td>
+<td>User does not want to be interrupted</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Stored in the <code>ws_users.user_status</code> column (added March 8, 2026).</li>
+<li>Status persists across sessions &mdash; the last selected value is retained when the user logs out and back in.</li>
+<li>Can be used by the dashboard to show real-time user availability across the team.</li>
+<li>Red is reserved for offline/unregistered states and is not used for any user-selectable status.</li>
+</ul>
+
+<!-- 5. STATUS ENFORCEMENT (DND) -->
+<h2><i class="fa-solid fa-ban"></i> 5. Status Enforcement (DND)</h2>
+<p>When a user changes their status in the Identity tab, the system automatically enforces call routing behavior by toggling FreeSWITCH <strong>Do Not Disturb</strong> on their extension:</p>
+<ul>
+<li>Setting status to <strong>Busy</strong>, <strong>Break</strong>, or <strong>DND</strong> automatically enables <code>do_not_disturb = true</code> on the user's extension in <code>v_extensions</code>.</li>
+<li>Setting status back to <strong>Available</strong> automatically disables <code>do_not_disturb = false</code>.</li>
+<li>This ensures that calls to users who are busy, on break, or in DND mode are routed to voicemail (if configured) instead of ringing their device.</li>
+</ul>
+
+<h3><i class="fa-solid fa-gears"></i> Implementation</h3>
+<p>The logic resides in the <code>profile_save</code> API action within <code>user_api.php</code>:</p>
+<pre><code>// Determine DND based on status
+$dnd = in_array($st, ['busy', 'break', 'dnd']) ? 'true' : 'false';</code></pre>
+<p>The computed DND value is written to the <code>do_not_disturb</code> column of <code>v_extensions</code> alongside the other profile fields, and the FusionPBX cache is cleared so FreeSWITCH picks up the change immediately.</p>
+
+<h3><i class="fa-solid fa-desktop"></i> Telephony Page Display</h3>
+<ul>
+<li>User status is displayed on the Telephony (User Management) page with <strong>colored dots</strong> matching the profile status colors (green, orange, amber, purple).</li>
+<li>Hovering over a status dot shows a <strong>tooltip</strong> with the status label (e.g., &ldquo;Available&rdquo;, &ldquo;Busy&rdquo;, &ldquo;Break&rdquo;, &ldquo;DND&rdquo;).</li>
+</ul>
+
+<!-- 6. VOICEMAIL INBOX -->
+<h2><i class="fa-solid fa-inbox"></i> 6. Voicemail Inbox</h2>
+<p>The Voicemail tab now includes a <strong>&ldquo;Play Voicemail&rdquo;</strong> button that opens the <strong>VoicemailInbox</strong> modal, providing users with a full in-app voicemail management experience.</p>
+
+<h3><i class="fa-solid fa-list"></i> Features</h3>
+<ul>
+<li>Lists all voicemail messages for the user's extension, sorted <strong>newest first</strong>.</li>
+<li><strong>Play/pause audio</strong> playback using base64 data URIs fetched from the server on demand.</li>
+<li><strong>Mark read/unread</strong> &mdash; toggle the read status of individual messages.</li>
+<li><strong>Delete messages</strong> &mdash; permanently remove voicemail recordings from the server.</li>
+<li>Displays <strong>caller name</strong>, <strong>caller number</strong>, <strong>timestamp</strong>, <strong>duration</strong>, and <strong>transcription</strong> (if available).</li>
+<li>Unread messages are highlighted with an <strong>accent border</strong> and a <strong>blue dot</strong> indicator.</li>
+</ul>
+
+<h3><i class="fa-solid fa-puzzle-piece"></i> Components</h3>
+<ul>
+<li><code>VoicemailInbox.jsx</code> &mdash; Modal component with message list, audio player, and action buttons.</li>
+<li><code>VoicemailInbox.css</code> &mdash; Styles for the inbox modal, message cards, unread indicators, and audio controls.</li>
+</ul>
+
+<h3><i class="fa-solid fa-server"></i> API Actions</h3>
+<table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>voicemail_list</code></td>
+<td>Returns all voicemail messages for the given extension, sorted by date descending</td>
+</tr>
+<tr>
+<td><code>voicemail_audio</code></td>
+<td>Returns the audio file as a base64 data URI for in-browser playback</td>
+</tr>
+<tr>
+<td><code>voicemail_toggle_read</code></td>
+<td>Toggles the read/unread status of a specific voicemail message</td>
+</tr>
+<tr>
+<td><code>voicemail_delete</code></td>
+<td>Permanently deletes a voicemail message and its associated audio file</td>
+</tr>
+</tbody>
+</table>
+
+<!-- 7. CROSS-COMPONENT COMMUNICATION -->
+<h2><i class="fa-solid fa-arrows-spin"></i> 7. Cross-Component Communication</h2>
+<p>When a user saves their profile, changes need to be reflected immediately on other pages &mdash; particularly the Telephony (User Management) page, which displays user status and extension details.</p>
+
+<h3><i class="fa-solid fa-tower-broadcast"></i> Event-Driven Refresh</h3>
+<p>The profile save action dispatches a custom DOM event that other components listen for:</p>
+<pre><code>// In UserProfile.jsx (after successful save)
+window.dispatchEvent(new Event('profile-updated'));
+
+// In UserManagement.jsx (on mount)
+window.addEventListener('profile-updated', loadUsers);</code></pre>
+<ul>
+<li>When the profile is saved, <code>UserProfile.jsx</code> dispatches a <code>profile-updated</code> event on the <code>window</code> object.</li>
+<li>The Telephony (UserManagement) page listens for this event and immediately calls <code>loadUsers()</code> to refresh the user list.</li>
+<li>This replaced the previous <strong>10-second auto-refresh polling</strong> approach, which caused noticeable screen flashing and unnecessary API calls.</li>
+<li>The event-driven approach provides <strong>instant updates</strong> with zero visual disruption.</li>
+</ul>
+
+<!-- 8. CALL FORWARDING RULES -->
+<h2><i class="fa-solid fa-share"></i> 8. Call Forwarding Rules</h2>
+<p>The Forwarding tab exposes four independent forwarding rules. Each rule has an <strong>enable toggle</strong> and a <strong>destination field</strong>:</p>
+
+<h3><i class="fa-solid fa-arrow-right-arrow-left"></i> Forward All Calls</h3>
+<p>Redirects <strong>ALL</strong> incoming calls to the specified destination immediately, without ringing the user's extension. Use this when a user is away for an extended period and wants all calls sent elsewhere.</p>
+
+<h3><i class="fa-solid fa-phone-slash"></i> Forward When Busy</h3>
+<p>Activates when the extension is already on another call. The incoming caller is redirected to the specified destination instead of hearing a busy signal.</p>
+
+<h3><i class="fa-solid fa-clock"></i> Forward No Answer</h3>
+<p>Activates after <code>call_timeout</code> seconds elapse with no answer. The call is then redirected to the specified destination. The timeout value is configurable on the Telephony tab.</p>
+
+<h3><i class="fa-solid fa-plug-circle-xmark"></i> Forward Not Registered</h3>
+<p>Activates when the user is offline or their device is not registered to the SIP server. This ensures calls are not simply dropped when a user forgets to log in.</p>
+
+<div class="callout">
+<i class="fa-solid fa-lightbulb"></i>
+<strong>Common destinations:</strong> <code>*99{ext}</code> for voicemail (e.g., <code>*991002</code>), another extension number (e.g., <code>1001</code>), or an external phone number.
+</div>
+
+<div class="callout-warn">
+<i class="fa-solid fa-triangle-exclamation"></i>
+<strong>Note:</strong> Forwarding to voicemail (<code>*99{ext}</code>) requires a voicemail box to exist for the target extension. Voicemail boxes can be created via the &ldquo;Create Voicemail&rdquo; toggle in User Management.
+</div>
+
+<!-- 9. VOICEMAIL CONFIGURATION -->
+<h2><i class="fa-solid fa-voicemail"></i> 9. Voicemail Configuration</h2>
+<p>The Voicemail tab allows users to manage their voicemail box settings:</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>PIN</strong></td>
+<td>Numeric password for checking voicemail by phone. Default value is the extension number itself (e.g., <code>1002</code>).</td>
+</tr>
+<tr>
+<td><strong>Email Notifications</strong></td>
+<td>When enabled, sends an email to the configured address each time a new voicemail is received.</td>
+</tr>
+<tr>
+<td><strong>Attach File</strong></td>
+<td>Includes the voicemail audio file as an attachment in the notification email.</td>
+</tr>
+<tr>
+<td><strong>Keep Local After Email</strong></td>
+<td>Retains the voicemail on the server even after the email notification has been sent. If disabled, the voicemail is deleted from the server after emailing.</td>
+</tr>
+</tbody>
+</table>
+
+<div class="callout">
+<i class="fa-solid fa-circle-info"></i>
+<strong>Voicemail creation:</strong> Voicemail boxes are auto-created via the &ldquo;Create Voicemail&rdquo; toggle in User Management. The Voicemail tab only appears when a voicemail box exists for the user's extension.
+</div>
+
+<!-- 10. API REFERENCE -->
+<h2><i class="fa-solid fa-code"></i> 10. API Reference</h2>
+<p>All actions are sent as <code>POST</code> requests to <code>/pbx/app/workspace/user_api.php</code> with the shared API token.</p>
+
+<table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Method</th>
+<th>Parameters</th>
+<th>Returns</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>profile_get</code></td>
+<td>POST</td>
+<td><code>token</code>, <code>email</code></td>
+<td>Profile object with name, email, mobile, role, user_status, ext{}, voicemail{}, dids[]</td>
+</tr>
+<tr>
+<td><code>profile_save</code></td>
+<td>POST</td>
+<td><code>token</code>, <code>email</code>, <code>user_status</code>, <code>mobile</code>, <code>ext{}</code>, <code>voicemail{}</code>, <code>new_password</code>, <code>new_sip_password</code></td>
+<td><code>ok</code>, <code>message</code></td>
+</tr>
+<tr>
+<td><code>voicemail_list</code></td>
+<td>POST</td>
+<td><code>token</code>, <code>extension</code></td>
+<td>Array of voicemail message objects (message_uuid, caller info, timestamp, duration, status)</td>
+</tr>
+<tr>
+<td><code>voicemail_audio</code></td>
+<td>POST</td>
+<td><code>token</code>, <code>extension</code>, <code>message_uuid</code></td>
+<td>Base64-encoded audio data URI for in-browser playback</td>
+</tr>
+<tr>
+<td><code>voicemail_toggle_read</code></td>
+<td>POST</td>
+<td><code>token</code>, <code>extension</code>, <code>message_uuid</code></td>
+<td><code>ok</code>, updated <code>message_status</code></td>
+</tr>
+<tr>
+<td><code>voicemail_delete</code></td>
+<td>POST</td>
+<td><code>token</code>, <code>extension</code>, <code>message_uuid</code></td>
+<td><code>ok</code>, <code>message</code></td>
+</tr>
+</tbody>
+</table>
+
+<h3><i class="fa-solid fa-reply"></i> Example <code>profile_get</code> Response</h3>
+<pre><code>{
+  "ok": true,
+  "profile": {
+    "name": "Don Legion",
+    "email": "dlegion@j2network.com.ph",
+    "mobile": "",
+    "role": "admin",
+    "user_status": "available",
+    "ext": {
+      "extension": "1002",
+      "effective_caller_id_name": "Don Legion",
+      "effective_caller_id_number": "1002",
+      "outbound_caller_id_name": "",
+      "outbound_caller_id_number": "",
+      "emergency_caller_id_name": "",
+      "emergency_caller_id_number": "",
+      "call_timeout": "30",
+      "do_not_disturb": "false",
+      "forward_all_enabled": "false",
+      "forward_all_destination": "",
+      "forward_busy_enabled": "false",
+      "forward_busy_destination": "",
+      "forward_no_answer_enabled": "false",
+      "forward_no_answer_destination": "",
+      "forward_user_not_registered_enabled": "false",
+      "forward_user_not_registered_destination": ""
+    },
+    "voicemail": {
+      "voicemail_enabled": "true",
+      "voicemail_password": "1002",
+      "voicemail_mail_to": "dlegion@j2network.com.ph",
+      "voicemail_attach_file": "true",
+      "voicemail_local_after_email": "true"
+    },
+    "dids": [
+      {
+        "destination_number": "+18005551002",
+        "destination_description": "Main Line - Don"
+      }
+    ]
+  }
+}</code></pre>
+
+<!-- 11. FILES -->
+<h2><i class="fa-solid fa-file-code"></i> 11. Files</h2>
+<ul class="file-list">
+<li><i class="fa-solid fa-file-code"></i> <code>/home/jmallari/workspace/src/components/UserProfile.jsx</code> &mdash; Main profile modal component (6 tabs, API integration, form state management)</li>
+<li><i class="fa-solid fa-palette"></i> <code>/home/jmallari/workspace/src/components/UserProfile.css</code> &mdash; Profile-specific styles (modal, tabs, status badges, forwarding rows, toggle switches)</li>
+<li><i class="fa-solid fa-file-code"></i> <code>/home/jmallari/workspace/src/components/VoicemailInbox.jsx</code> &mdash; Voicemail inbox modal (message list, audio playback, read/unread toggle, delete)</li>
+<li><i class="fa-solid fa-palette"></i> <code>/home/jmallari/workspace/src/components/VoicemailInbox.css</code> &mdash; Voicemail inbox styles (message cards, unread indicators, audio controls)</li>
+<li><i class="fa-solid fa-file-code"></i> <code>/home/jmallari/workspace/src/App.jsx</code> &mdash; Profile modal state, avatar click handler, renders UserProfile</li>
+<li><i class="fa-solid fa-key"></i> <code>/home/jmallari/workspace/src/auth/AuthContext.jsx</code> &mdash; Added <code>updateUser()</code> for session refresh after profile save</li>
+<li><i class="fa-solid fa-server"></i> <code>/var/www/fusionpbx/app/workspace/user_api.php</code> &mdash; <code>profile_get</code>, <code>profile_save</code>, and voicemail API actions</li>
+</ul>
+
+<!-- 12. DATABASE TABLES -->
+<h2><i class="fa-solid fa-database"></i> 12. Database Tables</h2>
+<table>
+<thead>
+<tr>
+<th>Table</th>
+<th>Fields Used</th>
+<th>Access</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ws_users</code></td>
+<td>name, email, mobile, role, user_status, sip_extension</td>
+<td>Read / Write</td>
+</tr>
+<tr>
+<td><code>v_extensions</code></td>
+<td>effective_caller_id_name, effective_caller_id_number, outbound_caller_id_name, outbound_caller_id_number, emergency_caller_id_name, emergency_caller_id_number, call_timeout, do_not_disturb, forward_all_enabled, forward_all_destination, forward_busy_enabled, forward_busy_destination, forward_no_answer_enabled, forward_no_answer_destination, forward_user_not_registered_enabled, forward_user_not_registered_destination</td>
+<td>Read / Write</td>
+</tr>
+<tr>
+<td><code>v_voicemails</code></td>
+<td>voicemail_enabled, voicemail_password, voicemail_mail_to, voicemail_attach_file, voicemail_local_after_email</td>
+<td>Read / Write</td>
+</tr>
+<tr>
+<td><code>v_voicemail_messages</code></td>
+<td>message_uuid, created_epoch, caller_id_name, caller_id_number, message_length, message_status, message_base64</td>
+<td>Read / Write / Delete</td>
+</tr>
+<tr>
+<td><code>v_destinations</code></td>
+<td>destination_number, destination_description</td>
+<td>Read-only</td>
+</tr>
+</tbody>
+</table>
+
+<footer>
+<i class="fa-solid fa-building"></i> Workspace Management System | Generated March 8, 2026
+</footer>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SSO Provider Setup Guide — Telephony Management System</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: #f4f6fb;
+      color: #1e2130;
+      line-height: 1.65;
+      padding: 40px 20px;
+    }
+    .container { max-width: 980px; margin: 0 auto; }
+
+    /* Dark theme */
+    [data-theme="dark"] body,
+    body.dark-theme {
+      background: #0f0f1e;
+      color: #d0d0e8;
+    }
+    [data-theme="dark"] .section,
+    body.dark-theme .section {
+      background: #1a1a2e;
+      box-shadow: 0 1px 4px rgba(0,0,0,.3);
+    }
+    [data-theme="dark"] .section h2,
+    body.dark-theme .section h2 {
+      color: #e0e0f0;
+      border-bottom-color: #2a2a40;
+    }
+    [data-theme="dark"] .section h3,
+    body.dark-theme .section h3 { color: #c0c0e0; }
+    [data-theme="dark"] .section p,
+    [data-theme="dark"] .section ul,
+    [data-theme="dark"] .section li,
+    body.dark-theme .section p,
+    body.dark-theme .section ul,
+    body.dark-theme .section li { color: #a0a0c8; }
+    [data-theme="dark"] th,
+    body.dark-theme th {
+      background: #1e1e34;
+      color: #8888c0;
+      border-bottom-color: #2a2a40;
+    }
+    [data-theme="dark"] td,
+    body.dark-theme td {
+      color: #a0a0c8;
+      border-bottom-color: #2a2a40;
+    }
+    [data-theme="dark"] tr:hover td,
+    body.dark-theme tr:hover td { background: #22223a; }
+    [data-theme="dark"] .step-body h4,
+    body.dark-theme .step-body h4 { color: #d0d0f0; }
+    [data-theme="dark"] .step-body p,
+    body.dark-theme .step-body p { color: #9090b8; }
+    [data-theme="dark"] .provider-card,
+    body.dark-theme .provider-card {
+      background: #1a1a2e;
+      border-color: #2a2a40;
+    }
+    [data-theme="dark"] footer,
+    body.dark-theme footer {
+      color: #6668a0;
+      border-top-color: #2a2a40;
+    }
+
+    /* Cover */
+    .cover {
+      background: linear-gradient(135deg, #12122a 0%, #1a1040 60%, #0e1628 100%);
+      color: #fff;
+      border-radius: 16px;
+      padding: 56px 48px;
+      margin-bottom: 40px;
+      position: relative;
+      overflow: hidden;
+    }
+    .cover::before {
+      content: '';
+      position: absolute;
+      width: 500px; height: 500px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(99,102,241,.18) 0%, transparent 70%);
+      top: -150px; right: -150px;
+      pointer-events: none;
+    }
+    .cover-label {
+      font-size: 11px; font-weight: 700; letter-spacing: 2px;
+      text-transform: uppercase; color: #6366f1; margin-bottom: 16px;
+    }
+    .cover h1 { font-size: 36px; font-weight: 800; line-height: 1.15; margin-bottom: 12px; }
+    .cover p  { font-size: 15px; color: #9090b8; max-width: 680px; }
+    .cover-meta {
+      margin-top: 40px; display: flex; gap: 32px; flex-wrap: wrap;
+      font-size: 12.5px; color: #6668a0;
+    }
+    .cover-meta span strong { color: #a8a8d8; }
+    .cover-providers {
+      margin-top: 24px; display: flex; gap: 16px; flex-wrap: wrap;
+    }
+    .cover-chip {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.12);
+      border-radius: 20px; padding: 6px 16px;
+      font-size: 12px; font-weight: 600; color: #c8c8e8;
+    }
+    .cover-chip .fa-microsoft { color: #00a4ef; }
+    .cover-chip .fa-google { color: #ea4335; }
+    .cover-chip .fa-yahoo { color: #7b0099; }
+    .cover-chip .fa-apple { color: #a2aaad; }
+
+    /* Section */
+    .section {
+      background: #fff; border-radius: 12px; padding: 36px 40px;
+      margin-bottom: 24px; box-shadow: 0 1px 4px rgba(0,0,0,.06);
+    }
+    .section h2 {
+      font-size: 19px; font-weight: 700; color: #12122a;
+      padding-bottom: 12px; border-bottom: 2px solid #e8eaf2;
+      margin-bottom: 20px; display: flex; align-items: center; gap: 10px;
+    }
+    .section h2 .ic { font-size: 18px; color: #6366f1; }
+    .section h3 { font-size: 15px; font-weight: 700; color: #2c2f50; margin: 20px 0 8px; }
+    .section p  { font-size: 13.5px; color: #3c4060; margin-bottom: 12px; }
+    .section ul { font-size: 13.5px; color: #3c4060; padding-left: 20px; margin-bottom: 12px; }
+    .section ul li { margin-bottom: 5px; }
+    .section ol { font-size: 13.5px; color: #3c4060; padding-left: 20px; margin-bottom: 12px; }
+    .section ol li { margin-bottom: 5px; }
+
+    /* Provider accent border */
+    .provider-ms { border-left: 4px solid #00a4ef; }
+    .provider-google { border-left: 4px solid #ea4335; }
+    .provider-yahoo { border-left: 4px solid #7b0099; }
+    .provider-apple { border-left: 4px solid #a2aaad; }
+
+    /* Provider card */
+    .provider-card {
+      border: 1px solid #e0e4f2;
+      border-radius: 10px;
+      overflow: hidden;
+      margin: 16px 0;
+    }
+    .provider-header {
+      padding: 16px 20px;
+      display: flex; align-items: center; gap: 12px;
+      color: #fff; font-weight: 700; font-size: 14px;
+    }
+    .provider-header-ms { background: linear-gradient(135deg, #0078d4, #00a4ef); }
+    .provider-header-google { background: linear-gradient(135deg, #db4437, #f4b400); }
+    .provider-header-yahoo { background: linear-gradient(135deg, #410093, #7b0099); }
+    .provider-header-apple { background: linear-gradient(135deg, #333, #555); }
+    .provider-header .fa-brands { font-size: 20px; }
+    .provider-body { padding: 20px; }
+
+    /* Steps */
+    .steps { counter-reset: step; }
+    .step  { display: flex; gap: 16px; margin-bottom: 20px; }
+    .step-num {
+      flex-shrink: 0; width: 32px; height: 32px;
+      border-radius: 50%; font-weight: 800; font-size: 14px;
+      display: flex; align-items: center; justify-content: center;
+      color: #fff;
+    }
+    .step-num-ms { background: #0078d4; }
+    .step-num-google { background: #ea4335; }
+    .step-num-yahoo { background: #7b0099; }
+    .step-num-apple { background: #555; }
+    .step-num-default { background: #6366f1; }
+    .step-body h4 { font-size: 14px; font-weight: 700; color: #1e2130; margin-bottom: 4px; }
+    .step-body p  { font-size: 13px; color: #4c5060; margin: 0; }
+
+    /* Code block */
+    .code {
+      background: #0f0f1e; color: #c8c8e8;
+      border-radius: 8px; padding: 16px 20px;
+      font-family: 'Courier New', monospace; font-size: 13px;
+      overflow-x: auto; margin: 8px 0 16px;
+      border-left: 3px solid #6366f1;
+    }
+    .code .cm  { color: #555580; }
+    .code .kw  { color: #a78bfa; }
+    .code .str { color: #4ade80; }
+    .code .val { color: #fbbf24; }
+
+    /* Alert box */
+    .alert {
+      display: flex; gap: 12px; align-items: flex-start;
+      border-radius: 8px; padding: 14px 18px; margin: 16px 0; font-size: 13.5px;
+    }
+    .alert-warn { background: #fef3c7; border: 1px solid #fcd34d; color: #78350f; }
+    .alert-info { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; }
+    .alert-ok   { background: #f0fdf4; border: 1px solid #bbf7d0; color: #14532d; }
+    .alert-danger { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+    .alert .ic  { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+
+    /* Table */
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 12px 0; }
+    th {
+      background: #f4f6fb; color: #5558a0; font-size: 11px;
+      font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px;
+      padding: 10px 14px; text-align: left; border-bottom: 2px solid #e0e4f2;
+    }
+    td { padding: 10px 14px; border-bottom: 1px solid #f0f2f8; color: #3c4060; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #f9fafb; }
+    .tag {
+      display: inline-block; border-radius: 4px; font-size: 11px;
+      font-weight: 700; padding: 2px 8px; letter-spacing: 0.4px;
+    }
+    .tag-green { background: #dcfce7; color: #15803d; }
+    .tag-blue  { background: #dbeafe; color: #1d4ed8; }
+    .tag-orange{ background: #ffedd5; color: #c2410c; }
+    .tag-purple{ background: #ede9fe; color: #7c3aed; }
+    .tag-gray  { background: #f3f4f6; color: #4b5563; }
+    .tag-red   { background: #fee2e2; color: #dc2626; }
+
+    /* Collapsible sections */
+    .collapsible-toggle {
+      cursor: pointer; user-select: none;
+    }
+    .collapsible-toggle::after {
+      content: '\f078';
+      font-family: 'Font Awesome 6 Free';
+      font-weight: 900;
+      font-size: 12px;
+      margin-left: auto;
+      transition: transform 0.2s;
+      color: #9090b8;
+    }
+    .collapsible-toggle.collapsed::after {
+      transform: rotate(-90deg);
+    }
+    .collapsible-content {
+      overflow: hidden;
+      transition: max-height 0.3s ease;
+    }
+    .collapsible-content.collapsed {
+      max-height: 0 !important;
+      overflow: hidden;
+    }
+
+    /* Architecture diagram */
+    .arch {
+      background: #0f0f1e;
+      border-radius: 10px;
+      padding: 28px 32px;
+      font-family: 'Courier New', monospace;
+      font-size: 13px;
+      color: #c8c8e8;
+      margin: 16px 0;
+      line-height: 1.8;
+      overflow-x: auto;
+    }
+    .arch .grn { color: #4ade80; }
+    .arch .blu { color: #60a5fa; }
+    .arch .yel { color: #fbbf24; }
+    .arch .pur { color: #a78bfa; }
+    .arch .dim { color: #555580; }
+
+    footer {
+      text-align: center; font-size: 12px; color: #9090b8;
+      margin-top: 40px; padding-top: 20px; border-top: 1px solid #e0e4f2;
+    }
+
+    @media (max-width: 700px) {
+      .cover { padding: 36px 24px; }
+      .section { padding: 24px 20px; }
+      .cover-providers { gap: 8px; }
+      .cover-chip { padding: 4px 12px; font-size: 11px; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Cover -->
+  <div class="cover">
+    <div class="cover-label"><i class="fa-solid fa-shield-halved"></i> Workspace Management System &mdash; Authentication</div>
+    <h1>SSO Provider Setup Guide</h1>
+    <p>
+      Complete configuration guide for Single Sign-On (SSO) providers in the Telephony Management System.
+      Covers Microsoft 365, Hotmail/Outlook.com, Google, Yahoo, and Apple/iCloud integration
+      with step-by-step instructions for each provider.
+    </p>
+    <div class="cover-providers">
+      <span class="cover-chip"><i class="fa-brands fa-microsoft"></i> Microsoft 365</span>
+      <span class="cover-chip"><i class="fa-brands fa-microsoft"></i> Hotmail</span>
+      <span class="cover-chip"><i class="fa-brands fa-google"></i> Google</span>
+      <span class="cover-chip"><i class="fa-brands fa-yahoo"></i> Yahoo</span>
+      <span class="cover-chip"><i class="fa-brands fa-apple"></i> Apple</span>
+    </div>
+    <div class="cover-meta">
+      <span><strong>Author:</strong> Jim Mallari</span>
+      <span><strong>Date:</strong> 2026-03-08</span>
+      <span><strong>Domain:</strong> workspace.jedapps.com</span>
+      <span><strong>Stack:</strong> React 19 + Vite 7</span>
+    </div>
+  </div>
+
+  <!-- Section 1: Overview -->
+  <div class="section">
+    <h2 class="collapsible-toggle" onclick="toggleSection(this)">
+      <span class="ic"><i class="fa-solid fa-circle-info"></i></span>
+      1. Overview
+    </h2>
+    <div class="collapsible-content">
+      <h3>What is SSO?</h3>
+      <p>
+        Single Sign-On (SSO) allows users to authenticate with the Telephony Management System
+        using their existing identity provider accounts (Microsoft, Google, Yahoo, or Apple)
+        instead of managing a separate set of credentials. This improves security, reduces
+        password fatigue, and streamlines the login experience.
+      </p>
+
+      <h3>Why SSO Matters for the Telephony Management System</h3>
+      <ul>
+        <li><strong>Simplified onboarding</strong> &mdash; New team members sign in with their existing work or personal accounts</li>
+        <li><strong>Centralized access control</strong> &mdash; Disable a user in Azure AD or Google Workspace and they lose access immediately</li>
+        <li><strong>Reduced attack surface</strong> &mdash; No additional passwords to manage, phish, or leak</li>
+        <li><strong>Audit trail</strong> &mdash; Authentication events logged in provider admin consoles</li>
+      </ul>
+
+      <h3>Supported Providers</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Provider</th>
+            <th>Library</th>
+            <th>Flow Type</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><i class="fa-brands fa-microsoft" style="color:#0078d4"></i> Microsoft 365</td>
+            <td><code>@azure/msal-browser</code> + <code>@azure/msal-react</code></td>
+            <td>Popup (PKCE)</td>
+            <td><span class="tag tag-green">Active</span></td>
+          </tr>
+          <tr>
+            <td><i class="fa-brands fa-microsoft" style="color:#0078d4"></i> Hotmail / Outlook.com</td>
+            <td><code>@azure/msal-browser</code> (shared)</td>
+            <td>Popup (PKCE)</td>
+            <td><span class="tag tag-green">Active</span></td>
+          </tr>
+          <tr>
+            <td><i class="fa-brands fa-google" style="color:#ea4335"></i> Google</td>
+            <td><code>@react-oauth/google</code></td>
+            <td>Popup (Implicit)</td>
+            <td><span class="tag tag-green">Active</span></td>
+          </tr>
+          <tr>
+            <td><i class="fa-brands fa-yahoo" style="color:#7b0099"></i> Yahoo</td>
+            <td>Native OAuth 2.0</td>
+            <td>Redirect (Auth Code)</td>
+            <td><span class="tag tag-blue">Active</span></td>
+          </tr>
+          <tr>
+            <td><i class="fa-brands fa-apple" style="color:#555"></i> Apple / iCloud</td>
+            <td>Planned</td>
+            <td>Redirect</td>
+            <td><span class="tag tag-gray">Placeholder</span></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>Architecture</h3>
+      <div class="arch">
+<span class="dim">// SSO Authentication Flow</span>
+<span class="blu">Browser (React SPA)</span>
+    <span class="dim">|</span>
+    <span class="dim">|-- User clicks SSO button</span>
+    <span class="dim">|-- Opens popup/redirect to provider</span>
+    <span class="dim">|</span>
+<span class="yel">Identity Provider</span> <span class="dim">(Microsoft / Google / Yahoo / Apple)</span>
+    <span class="dim">|</span>
+    <span class="dim">|-- User authenticates</span>
+    <span class="dim">|-- Returns ID token + profile to SPA</span>
+    <span class="dim">|</span>
+<span class="blu">AuthContext.jsx</span>
+    <span class="dim">|-- Extracts email, name, picture from token</span>
+    <span class="dim">|-- Checks ws_users table for matching email</span>
+    <span class="dim">|-- Loads user profile, role, SIP extension</span>
+    <span class="dim">|-- Stores session in</span> <span class="grn">sessionStorage (ws_auth_user)</span>
+    <span class="dim">|</span>
+<span class="pur">App.jsx</span> <span class="dim">-- Renders authenticated UI</span>
+      </div>
+
+      <p>
+        Environment variables for each provider are set in the <code>.env</code> file at the project root
+        (<code>/home/jmallari/workspace/.env</code>). All variables are prefixed with <code>VITE_</code>
+        so Vite exposes them to the client bundle at build time.
+      </p>
+    </div>
+  </div>
+
+  <!-- Section 2: Prerequisites -->
+  <div class="section">
+    <h2 class="collapsible-toggle" onclick="toggleSection(this)">
+      <span class="ic"><i class="fa-solid fa-clipboard-check"></i></span>
+      2. Prerequisites (Common)
+    </h2>
+    <div class="collapsible-content">
+      <p>Before configuring any SSO provider, ensure the following are in place:</p>
+      <ul>
+        <li><strong>Domain:</strong> <code>workspace.jedapps.com</code> with valid SSL certificate (Let's Encrypt, auto-renews)</li>
+        <li><strong>Runtime:</strong> Node.js 22+ and React 19 application running via Vite 7</li>
+        <li><strong>HTTPS enforced:</strong> nginx redirects all HTTP (port 80) to HTTPS (port 443) via 301</li>
+        <li><strong>Developer console access</strong> for each provider you want to enable</li>
+        <li><strong>Redirect URI:</strong> <code>https://workspace.jedapps.com</code> (SPA redirect &mdash; no server-side callback for popup flows)</li>
+      </ul>
+
+      <h3><i class="fa-solid fa-file-code"></i> Environment File</h3>
+      <div class="code">
+<span class="cm"># File: /home/jmallari/workspace/.env</span>
+<span class="cm"># All SSO client IDs go here</span>
+
+<span class="kw">VITE_MSAL_CLIENT_ID</span>=<span class="str">your-azure-app-client-id</span>
+<span class="kw">VITE_GOOGLE_CLIENT_ID</span>=<span class="str">your-google-client-id</span>
+<span class="kw">VITE_YAHOO_CLIENT_ID</span>=<span class="str">your-yahoo-client-id</span>
+<span class="kw">VITE_APPLE_CLIENT_ID</span>=<span class="str">your-apple-services-id</span>
+      </div>
+
+      <div class="alert alert-warn">
+        <span class="ic"><i class="fa-solid fa-triangle-exclamation"></i></span>
+        <div>
+          <strong>Never commit the .env file to version control.</strong> Ensure <code>.env</code> is listed
+          in <code>.gitignore</code>. Client IDs are semi-public (exposed in browser), but keeping them
+          out of the repo is still best practice.
+        </div>
+      </div>
+
+      <h3><i class="fa-solid fa-key"></i> Key Source Files</h3>
+      <table>
+        <thead>
+          <tr><th>File</th><th>Purpose</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>src/main.jsx</code></td>
+            <td>Wraps app in <code>&lt;MsalProvider&gt;</code> + <code>&lt;GoogleOAuthProvider&gt;</code> + <code>&lt;AuthProvider&gt;</code></td>
+          </tr>
+          <tr>
+            <td><code>src/auth/AuthContext.jsx</code></td>
+            <td>All login methods, session management, user profile loading</td>
+          </tr>
+          <tr>
+            <td><code>src/auth/msalConfig.js</code></td>
+            <td>MSAL configuration &mdash; client ID, authority, redirect URI, scopes</td>
+          </tr>
+          <tr>
+            <td><code>src/pages/Login.jsx</code></td>
+            <td>Login page UI with SSO buttons and local auth form</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Section 3: Microsoft 365 -->
+  <div class="section provider-ms">
+    <h2 class="collapsible-toggle" onclick="toggleSection(this)">
+      <span class="ic"><i class="fa-brands fa-microsoft" style="color:#0078d4"></i></span>
+      3. Microsoft 365 (Work / School Accounts)
+    </h2>
+    <div class="collapsible-content">
+      <h3><i class="fa-solid fa-list-check"></i> Prerequisites</h3>
+      <ul>
+        <li>Microsoft 365 Business subscription or an Azure Active Directory tenant</li>
+        <li>Global Administrator or Application Administrator role in Azure AD</li>
+        <li>Access to the Azure Portal (<a href="https://portal.azure.com" target="_blank">portal.azure.com</a>)</li>
+      </ul>
+
+      <h3><i class="fa-solid fa-shoe-prints"></i> Step-by-Step Configuration</h3>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num step-num-ms">1</div>
+          <div class="step-body">
+            <h4>Create App Registration</h4>
+            <p>Go to <strong>Azure Portal</strong> <i class="fa-solid fa-arrow-right"></i> <strong>Azure Active Directory</strong> <i class="fa-solid fa-arrow-right"></i> <strong>App registrations</strong> <i class="fa-solid fa-arrow-right"></i> <strong>New registration</strong></p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num step-num-ms">2</div>
+          <div class="step-body">
+            <h4>Set Application Name</h4>
+            <p>Name: <code>Workspace Telephony</code> (or a name of your choice)</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num step-num-ms">3</div>
+          <div class="step-body">
+            <h4>Configure Supported Account Types</h4>
+            <p>Select <strong>"Accounts in any organizational directory"</strong> (Multitenant). This allows users from any Azure AD tenant to sign in.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num step-num-ms">4</div>
+          <div class="step-body">
+            <h4>Set Redirect URI</h4>
+            <p>Platform: <strong>Single-page application (SPA)</strong><br />URI: <code>https://workspace.jedapps.com</code></p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num step-num-ms">5</div>
+          <div class="step-body">
+            <h4>Copy Application (Client) ID</h4>
+            <p>After registration, the <strong>Overview</strong> page shows the <strong>Application (client) ID</strong>. Copy this GUID &mdash; you will need it for the <code>.env</code> file.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num step-num-ms">6</div>
+          <div class="step-body">
+            <h4>Enable Token Issuance</h4>
+            <p>Go to <strong>Authentication</strong> <i class="fa-solid fa-arrow-right"></i> under <strong>Implicit grant and hybrid flows</strong>, check both <strong>"Access tokens"</strong> and <strong>"ID tokens"</strong>.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num step-num-ms">7</div>
+          <div class="step-body">
+            <h4>Configure API Permissions</h4>
+            <p>Go to <strong>API permissions</strong> <i class="fa-solid fa-arrow-right"></i> <strong>Add a permission</strong> <i class="fa-solid fa-arrow-right"></i> <strong>Microsoft Graph</strong> <i class="fa-solid fa-arrow-right"></i> <strong>Delegated permissions</strong>. Add:</p>
+            <ul>
+              <li><code>openid</code></li>
+              <li><code>profile</code></li>
+              <li><code>email</code></li>
+              <li><code>User.Read</code></li>
+            </ul>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num step-num-ms">8</div>
+          <div class="step-body">
+            <h4>Grant Admin Consent</h4>
+            <p>Click <strong>"Grant admin consent for [your tenant]"</strong> to pre-approve permissions for all users in the directory.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num step-num-ms">9</div>
+          <div class="step-body">
+            <h4>Set Environment Variable</h4>
+            <p>Add the client ID to your <code>.env</code> file:</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="code">
+<span class="kw">VITE_MSAL_CLIENT_ID</span>=<span class="str">a1b2c3d4-e5f6-7890-abcd-ef1234567890</span>
+      </div>
+
+      <h3><i class="fa-solid fa-gear"></i> App Configuration</h3>
+      <p>The MSAL config is defined in <code>src/auth/msalConfig.js</code>. Key settings:</p>
+      <div class="code">
+<span class="cm">// Authority: "common" supports multi-tenant (any Azure AD org)</span>
+<span class="kw">authority</span>: <span class="str">"https://login.microsoftonline.com/common"</span>
+
+<span class="cm">// M365 login request uses domainHint to route to work accounts</span>
+<span class="kw">M365_REQUEST</span>: {
+  <span class="kw">scopes</span>: [<span class="str">"openid"</span>, <span class="str">"profile"</span>, <span class="str">"email"</span>, <span class="str">"User.Read"</span>],
+  <span class="kw">domainHint</span>: <span class="str">"organizations"</span>
+}
+      </div>
+
+      <h3><i class="fa-solid fa-vial"></i> Testing</h3>
+      <ol>
+        <li>Start the dev server and navigate to the login page</li>
+        <li>Click the <strong>"Microsoft 365"</strong> button</li>
+        <li>A popup opens redirecting to Microsoft login</li>
+        <li>Sign in with a work/school account</li>
+        <li>After authentication, the popup closes and you are logged into the app</li>
+        <li>Verify the user profile (name, email) appears correctly in the UI</li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- Section 4: Hotmail/Outlook.com -->
+  <div class="section provider-ms">
+    <h2 class="collapsible-toggle" onclick="toggleSection(this)">
+      <span class="ic"><i class="fa-brands fa-microsoft" style="color:#0078d4"></i></span>
+      4. Hotmail / Outlook.com (Personal Microsoft Accounts)
+    </h2>
+    <div class="collapsible-content">
+      <h3><i class="fa-solid fa-list-check"></i> Prerequisites</h3>
+      <ul>
+        <li>The <strong>same Azure AD app registration</strong> created in Section 3 (shared client ID)</li>
+        <li>Personal Microsoft accounts must be enabled in the app registration</li>
+      </ul>
+
+      <div class="alert alert-info">
+        <span class="ic"><i class="fa-solid fa-circle-info"></i></span>
+        <div>
+          <strong>No separate app registration needed.</strong> Hotmail/Outlook.com login uses the same
+          <code>VITE_MSAL_CLIENT_ID</code> as Microsoft 365. The only difference is the login request
+          uses <code>domainHint: 'consumers'</code> instead of <code>'organizations'</code>.
+        </div>
+      </div>
+
+      <h3><i class="fa-solid fa-shoe-prints"></i> Configuration Steps</h3>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num step-num-ms">1</div>
+          <div class="step-body">
+            <h4>Verify Supported Account Types</h4>
+            <p>In <strong>Azure Portal</strong> <i class="fa-solid fa-arrow-right"></i> your app registration <i class="fa-solid fa-arrow-right"></i> <strong>Authentication</strong>, ensure <strong>Supported account types</strong> includes <strong>"Personal Microsoft accounts"</strong> (e.g., Hotmail, Outlook.com, Xbox, Skype).</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num step-num-ms">2</div>
+          <div class="step-body">
+            <h4>No Additional Environment Variables</h4>
+            <p>If M365 is already configured, no additional <code>.env</code> changes are needed. The same <code>VITE_MSAL_CLIENT_ID</code> is used.</p>
+          </div>
+        </div>
+      </div>
+
+      <h3><i class="fa-solid fa-code-compare"></i> Key Difference from M365</h3>
+      <div class="code">
+<span class="cm">// Hotmail login request directs to personal Microsoft accounts</span>
+<span class="kw">HOTMAIL_REQUEST</span>: {
+  <span class="kw">scopes</span>: [<span class="str">"openid"</span>, <span class="str">"profile"</span>, <span class="str">"email"</span>],
+  <span class="kw">domainHint</span>: <span class="str">"consumers"</span>   <span class="cm">// &larr; routes to personal login</span>
+}
+      </div>
+
+      <p>
+        The <code>domainHint</code> parameter tells Microsoft's login page to default to the
+        consumer (personal) account flow. Without this, users would see both work and personal
+        account options, which can cause confusion.
+      </p>
+
+      <h3><i class="fa-solid fa-vial"></i> Testing</h3>
+      <ol>
+        <li>Click the <strong>"Hotmail"</strong> button on the login page</li>
+        <li>A popup opens directing to the personal Microsoft account login</li>
+        <li>Sign in with a Hotmail, Outlook.com, or Live.com account</li>
+        <li>After authentication, the popup closes and the user profile loads</li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- Section 5: Google -->
+  <div class="section provider-google">
+    <h2 class="collapsible-toggle" onclick="toggleSection(this)">
+      <span class="ic"><i class="fa-brands fa-google" style="color:#ea4335"></i></span>
+      5. Google OAuth Setup
+    </h2>
+    <div class="collapsible-content">
+      <h3><i class="fa-solid fa-list-check"></i> Prerequisites</h3>
+      <ul>
+        <li>A Google account with access to Google Cloud Console</li>
+        <li>A Google Cloud project (create one if you do not have one)</li>
+      </ul>
+
+      <h3><i class="fa-solid fa-shoe-prints"></i> Step-by-Step Configuration</h3>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num step-num-google">1</div>
+          <div class="step-body">
+            <h4>Open Google Cloud Console</h4>
+            <p>Navigate to <a href="https://console.cloud.google.com" target="_blank">console.cloud.google.com</a></p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num step-num-google">2</div>
+          <div class="step-body">
+            <h4>Create or Select a Project</h4>
+            <p>Use the project dropdown in the top bar. Create a new project if needed (e.g., "Workspace Telephony").</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num step-num-google">3</div>
+          <div class="step-body">
+            <h4>Navigate to Credentials</h4>
+            <p>Go to <strong>APIs &amp; Services</strong> <i class="fa-solid fa-arrow-right"></i> <strong>Credentials</strong></p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num step-num-google">4</div>
+          <div class="step-body">
+            <h4>Create OAuth Client ID</h4>
+            <p>Click <strong>"Create Credentials"</strong> <i class="fa-solid fa-arrow-right"></i> <strong>OAuth client ID</strong></p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num step-num-google">5</div>
+          <div class="step-body">
+            <h4>Select Application Type</h4>
+            <p>Application type: <strong>Web application</strong></p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num step-num-google">6</div>
+          <div class="step-body">
+            <h4>Name the Client</h4>
+            <p>Name: <code>Workspace Telephony</code></p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num step-num-google">7</div>
+          <div class="step-body">
+            <h4>Set Authorized Origins</h4>
+            <p>Authorized JavaScript origins: <code>https://workspace.jedapps.com</code></p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num step-num-google">8</div>
+          <div class="step-body">
+            <h4>Set Redirect URIs</h4>
+            <p>Authorized redirect URIs: <code>https://workspace.jedapps.com</code></p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num step-num-google">9</div>
+          <div class="step-body">
+            <h4>Copy Client ID</h4>
+            <p>After creation, copy the <strong>Client ID</strong> (format: <code>123456789-xxxx.apps.googleusercontent.com</code>)</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num step-num-google">10</div>
+          <div class="step-body">
+            <h4>Configure OAuth Consent Screen</h4>
+            <p>Go to <strong>OAuth consent screen</strong> and configure:</p>
+            <ul>
+              <li>App name: <code>Workspace Telephony</code></li>
+              <li>User support email: your admin email</li>
+              <li>Scopes: <code>openid</code>, <code>email</code>, <code>profile</code></li>
+              <li>Test users: add your test email addresses (required while in testing mode)</li>
+            </ul>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num step-num-google">11</div>
+          <div class="step-body">
+            <h4>Set Environment Variable</h4>
+            <p>Add to <code>.env</code>:</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="code">
+<span class="kw">VITE_GOOGLE_CLIENT_ID</span>=<span class="str">123456789-abcdef.apps.googleusercontent.com</span>
+      </div>
+
+      <h3><i class="fa-solid fa-gear"></i> App Integration</h3>
+      <p>
+        The app uses <code>@react-oauth/google</code>. In <code>src/main.jsx</code>, the app is wrapped with
+        <code>&lt;GoogleOAuthProvider clientId={...}&gt;</code>. The login page renders a Google button that
+        triggers a popup-based OAuth flow.
+      </p>
+
+      <h3><i class="fa-solid fa-rocket"></i> Publishing to Production</h3>
+      <div class="alert alert-warn">
+        <span class="ic"><i class="fa-solid fa-triangle-exclamation"></i></span>
+        <div>
+          <strong>Development mode limitation:</strong> While the consent screen is in "Testing" status,
+          only users listed as test users can sign in. For production use, you must submit the app
+          for <strong>Google verification</strong>, which requires providing privacy policy and
+          terms of service URLs.
+        </div>
+      </div>
+
+      <h3><i class="fa-solid fa-vial"></i> Testing</h3>
+      <ol>
+        <li>Click the <strong>"Google"</strong> button on the login page</li>
+        <li>A popup opens with Google's account chooser</li>
+        <li>Select or sign in with a Google account (must be a test user in development mode)</li>
+        <li>Grant permissions when prompted</li>
+        <li>The popup closes and you are authenticated in the app</li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- Section 6: Yahoo -->
+  <div class="section provider-yahoo">
+    <h2 class="collapsible-toggle" onclick="toggleSection(this)">
+      <span class="ic"><i class="fa-brands fa-yahoo" style="color:#7b0099"></i></span>
+      6. Yahoo OAuth Setup
+    </h2>
+    <div class="collapsible-content">
+      <h3><i class="fa-solid fa-list-check"></i> Prerequisites</h3>
+      <ul>
+        <li>A Yahoo Developer account (<a href="https://developer.yahoo.com" target="_blank">developer.yahoo.com</a>)</li>
+      </ul>
+
+      <h3><i class="fa-solid fa-shoe-prints"></i> Step-by-Step Configuration</h3>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num step-num-yahoo">1</div>
+          <div class="step-body">
+            <h4>Open Yahoo Developer Console</h4>
+            <p>Go to <a href="https://developer.yahoo.com" target="_blank">developer.yahoo.com</a> <i class="fa-solid fa-arrow-right"></i> <strong>My Apps</strong> <i class="fa-solid fa-arrow-right"></i> <strong>Create App</strong></p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num step-num-yahoo">2</div>
+          <div class="step-body">
+            <h4>Set Application Details</h4>
+            <p>Application name: <code>Workspace Telephony</code><br />Application type: <strong>Web Application</strong></p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num step-num-yahoo">3</div>
+          <div class="step-body">
+            <h4>Set Redirect URI</h4>
+            <p>Redirect URI: <code>https://workspace.jedapps.com/auth/yahoo/callback</code></p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num step-num-yahoo">4</div>
+          <div class="step-body">
+            <h4>Set API Permissions</h4>
+            <p>Enable: <strong>OpenID Connect (profiles)</strong></p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num step-num-yahoo">5</div>
+          <div class="step-body">
+            <h4>Copy Credentials</h4>
+            <p>Copy the <strong>Client ID</strong> and <strong>Client Secret</strong> from the app dashboard.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num step-num-yahoo">6</div>
+          <div class="step-body">
+            <h4>Set Environment Variable</h4>
+            <p>Add to <code>.env</code>:</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="code">
+<span class="kw">VITE_YAHOO_CLIENT_ID</span>=<span class="str">dj0yJmk9eHh4eHh4eHh4eHh4...</span>
+      </div>
+
+      <h3><i class="fa-solid fa-gear"></i> OAuth Endpoints</h3>
+      <table>
+        <thead>
+          <tr><th>Endpoint</th><th>URL</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Authorization</td>
+            <td><code>https://api.login.yahoo.com/oauth2/request_auth</code></td>
+          </tr>
+          <tr>
+            <td>Token Exchange</td>
+            <td><code>https://api.login.yahoo.com/oauth2/get_token</code></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="alert alert-info">
+        <span class="ic"><i class="fa-solid fa-circle-info"></i></span>
+        <div>
+          <strong>Redirect flow:</strong> Unlike Microsoft and Google which use popups, Yahoo
+          uses a full-page redirect flow (OAuth 2.0 authorization code grant). The user is
+          redirected to Yahoo's login page, then back to the callback URL with an authorization code.
+        </div>
+      </div>
+
+      <h3><i class="fa-solid fa-vial"></i> Testing</h3>
+      <ol>
+        <li>Click the <strong>"Yahoo"</strong> button on the login page</li>
+        <li>The browser redirects to Yahoo's login page</li>
+        <li>Sign in with a Yahoo account and approve permissions</li>
+        <li>Yahoo redirects back to the callback URL with an auth code</li>
+        <li>The app exchanges the code for tokens and loads the user profile</li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- Section 7: Apple/iCloud -->
+  <div class="section provider-apple">
+    <h2 class="collapsible-toggle" onclick="toggleSection(this)">
+      <span class="ic"><i class="fa-brands fa-apple" style="color:#555"></i></span>
+      7. Apple / iCloud Setup
+      <span class="tag tag-gray" style="margin-left: 8px;">Placeholder</span>
+    </h2>
+    <div class="collapsible-content">
+      <div class="alert alert-warn">
+        <span class="ic"><i class="fa-solid fa-triangle-exclamation"></i></span>
+        <div>
+          <strong>Not yet fully implemented.</strong> Apple Sign In is currently a placeholder in the app.
+          The login button is present in the UI but full authentication flow is pending implementation.
+          The steps below document the required Apple Developer configuration for future integration.
+        </div>
+      </div>
+
+      <h3><i class="fa-solid fa-list-check"></i> Prerequisites</h3>
+      <ul>
+        <li>Apple Developer Program membership ($99/year)</li>
+        <li>Access to <a href="https://developer.apple.com" target="_blank">developer.apple.com</a></li>
+        <li>"Sign in with Apple" capability enabled for your app</li>
+      </ul>
+
+      <h3><i class="fa-solid fa-shoe-prints"></i> Configuration Steps</h3>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num step-num-apple">1</div>
+          <div class="step-body">
+            <h4>Register an App ID</h4>
+            <p>Go to <strong>Certificates, Identifiers &amp; Profiles</strong> <i class="fa-solid fa-arrow-right"></i> <strong>Identifiers</strong> <i class="fa-solid fa-arrow-right"></i> Register a new App ID with the <strong>"Sign in with Apple"</strong> capability enabled.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num step-num-apple">2</div>
+          <div class="step-body">
+            <h4>Create a Services ID</h4>
+            <p>Register a <strong>Services ID</strong> for web authentication. This is separate from the App ID and is what the web client uses.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num step-num-apple">3</div>
+          <div class="step-body">
+            <h4>Configure the Services ID</h4>
+            <p>Enable <strong>"Sign in with Apple"</strong> and configure:</p>
+            <ul>
+              <li>Domain: <code>workspace.jedapps.com</code></li>
+              <li>Return URL: <code>https://workspace.jedapps.com/auth/apple/callback</code></li>
+            </ul>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num step-num-apple">4</div>
+          <div class="step-body">
+            <h4>Generate a Private Key</h4>
+            <p>Create a new key with <strong>"Sign in with Apple"</strong> enabled. Download and store the <code>.p8</code> key file securely. You will need the Key ID for server-side token validation.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num step-num-apple">5</div>
+          <div class="step-body">
+            <h4>Set Environment Variable</h4>
+            <p>Add to <code>.env</code>:</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="code">
+<span class="kw">VITE_APPLE_CLIENT_ID</span>=<span class="str">com.jedapps.workspace</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 8: Environment Variables Summary -->
+  <div class="section">
+    <h2 class="collapsible-toggle" onclick="toggleSection(this)">
+      <span class="ic"><i class="fa-solid fa-table-list"></i></span>
+      8. Environment Variables Summary
+    </h2>
+    <div class="collapsible-content">
+      <p>All SSO-related environment variables, defined in <code>/home/jmallari/workspace/.env</code>:</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Variable</th>
+            <th>Provider</th>
+            <th>Required</th>
+            <th>Example Value</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>VITE_MSAL_CLIENT_ID</code></td>
+            <td><i class="fa-brands fa-microsoft" style="color:#0078d4"></i> Microsoft (M365 + Hotmail)</td>
+            <td><span class="tag tag-green">Yes</span> for MS login</td>
+            <td><code>a1b2c3d4-e5f6-7890-abcd-...</code></td>
+          </tr>
+          <tr>
+            <td><code>VITE_GOOGLE_CLIENT_ID</code></td>
+            <td><i class="fa-brands fa-google" style="color:#ea4335"></i> Google</td>
+            <td><span class="tag tag-green">Yes</span> for Google login</td>
+            <td><code>123456789.apps.googleusercontent.com</code></td>
+          </tr>
+          <tr>
+            <td><code>VITE_YAHOO_CLIENT_ID</code></td>
+            <td><i class="fa-brands fa-yahoo" style="color:#7b0099"></i> Yahoo</td>
+            <td><span class="tag tag-green">Yes</span> for Yahoo login</td>
+            <td><code>dj0yJm...</code></td>
+          </tr>
+          <tr>
+            <td><code>VITE_APPLE_CLIENT_ID</code></td>
+            <td><i class="fa-brands fa-apple" style="color:#555"></i> Apple / iCloud</td>
+            <td><span class="tag tag-gray">Pending</span></td>
+            <td><code>com.jedapps.workspace</code></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="alert alert-info">
+        <span class="ic"><i class="fa-solid fa-circle-info"></i></span>
+        <div>
+          <strong>Provider buttons auto-hide:</strong> If an environment variable is not set,
+          the corresponding SSO button on the login page displays a setup message instead of
+          functioning as a login button. This allows partial SSO deployment.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 9: Troubleshooting -->
+  <div class="section">
+    <h2 class="collapsible-toggle" onclick="toggleSection(this)">
+      <span class="ic"><i class="fa-solid fa-wrench"></i></span>
+      9. Troubleshooting
+    </h2>
+    <div class="collapsible-content">
+      <table>
+        <thead>
+          <tr>
+            <th>Error / Symptom</th>
+            <th>Provider</th>
+            <th>Solution</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>AADSTS50011: Reply URL does not match</code></td>
+            <td><i class="fa-brands fa-microsoft" style="color:#0078d4"></i> Microsoft</td>
+            <td>The redirect URI in Azure Portal must match <strong>exactly</strong>: <code>https://workspace.jedapps.com</code> (no trailing slash). Ensure platform is set to <strong>SPA</strong>, not Web.</td>
+          </tr>
+          <tr>
+            <td><code>popup_window_error</code></td>
+            <td><i class="fa-brands fa-microsoft" style="color:#0078d4"></i> <i class="fa-brands fa-google" style="color:#ea4335"></i> All popup flows</td>
+            <td>Browser is blocking popups. Allow popups for <code>workspace.jedapps.com</code> in browser settings or click the blocked-popup icon in the address bar.</td>
+          </tr>
+          <tr>
+            <td><code>invalid_client</code></td>
+            <td>All</td>
+            <td>Client ID mismatch &mdash; verify the value in <code>.env</code> matches what is in the provider's developer console. Restart the Vite dev server after editing <code>.env</code>.</td>
+          </tr>
+          <tr>
+            <td><code>access_denied</code></td>
+            <td><i class="fa-brands fa-google" style="color:#ea4335"></i> Google</td>
+            <td>In development mode, only users listed as <strong>test users</strong> on the OAuth consent screen can sign in. Add the user's email to the test users list.</td>
+          </tr>
+          <tr>
+            <td>CORS errors in console</td>
+            <td>All</td>
+            <td>Ensure the SSL certificate is valid and the domain in Authorized Origins / Redirect URIs matches exactly. Mixed content (HTTP/HTTPS) will also cause CORS failures.</td>
+          </tr>
+          <tr>
+            <td>"Account not found" after login</td>
+            <td>All</td>
+            <td>The SSO email does not have a matching entry in the <code>ws_users</code> table. An administrator must create a user record with the matching email address before the user can log in.</td>
+          </tr>
+          <tr>
+            <td>Login button shows setup message</td>
+            <td>All</td>
+            <td>The corresponding <code>VITE_*</code> environment variable is not set in <code>.env</code>. Add it and restart the dev server.</td>
+          </tr>
+          <tr>
+            <td>Token expired / silent refresh fails</td>
+            <td><i class="fa-brands fa-microsoft" style="color:#0078d4"></i> Microsoft</td>
+            <td>MSAL handles token refresh automatically. If it fails, clear browser storage for the domain and log in again. Check that third-party cookies are not blocked.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="alert alert-info">
+        <span class="ic"><i class="fa-solid fa-lightbulb"></i></span>
+        <div>
+          <strong>Debugging tip:</strong> Open browser Developer Tools (F12) and check the Console tab
+          for detailed error messages. MSAL logs are particularly verbose and will show the
+          exact step where authentication failed.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 10: Security Best Practices -->
+  <div class="section">
+    <h2 class="collapsible-toggle" onclick="toggleSection(this)">
+      <span class="ic"><i class="fa-solid fa-shield-halved"></i></span>
+      10. Security Best Practices
+    </h2>
+    <div class="collapsible-content">
+      <div class="steps">
+        <div class="step">
+          <div class="step-num step-num-default">1</div>
+          <div class="step-body">
+            <h4>Never Commit .env to Version Control</h4>
+            <p>Ensure <code>.env</code> is listed in <code>.gitignore</code>. While client IDs are technically semi-public (visible in browser network requests), keeping configuration out of repositories is a security best practice.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num step-num-default">2</div>
+          <div class="step-body">
+            <h4>Enforce HTTPS Only</h4>
+            <p>All OAuth flows require HTTPS. The nginx configuration already enforces this with a 301 redirect from HTTP to HTTPS. Never disable this.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num step-num-default">3</div>
+          <div class="step-body">
+            <h4>Rotate Client Secrets Periodically</h4>
+            <p>For providers that use client secrets (Yahoo, Apple), rotate them on a regular schedule (every 6-12 months). Azure AD certificates and secrets have configurable expiration dates.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num step-num-default">4</div>
+          <div class="step-body">
+            <h4>Review OAuth Consent Screens</h4>
+            <p>Periodically review the permissions requested by each OAuth app. Remove any scopes that are no longer needed. Keep the permissions to the minimum required set.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num step-num-default">5</div>
+          <div class="step-body">
+            <h4>Monitor Sign-In Logs</h4>
+            <p>Each provider offers sign-in logs in their admin console (Azure AD sign-in logs, Google Admin audit logs). Monitor these for unusual activity or failed login attempts.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num step-num-default">6</div>
+          <div class="step-body">
+            <h4>Session Storage Security</h4>
+            <p>User sessions are stored in <code>sessionStorage</code> (key: <code>ws_auth_user</code>), which is automatically cleared when the browser tab is closed. This is more secure than <code>localStorage</code> for session data as it prevents session persistence across browser restarts.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num step-num-default">7</div>
+          <div class="step-body">
+            <h4>Restrict Redirect URIs</h4>
+            <p>Only register the exact redirect URIs needed in each provider console. Never use wildcard redirect URIs. This prevents open redirect attacks.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="alert alert-danger">
+        <span class="ic"><i class="fa-solid fa-lock"></i></span>
+        <div>
+          <strong>Critical:</strong> If you suspect a client secret has been compromised, immediately
+          rotate it in the provider's developer console and update your server configuration.
+          Client IDs alone cannot be used to impersonate your application, but compromised
+          secrets can be exploited.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <p>
+      <i class="fa-solid fa-shield-halved"></i>
+      Telephony Management System &mdash; workspace.jedapps.com &mdash; Generated 2026-03-08
+    </p>
+  </footer>
+
+</div>
+
+<script>
+function toggleSection(header) {
+  const content = header.nextElementSibling;
+  if (content.classList.contains('collapsed')) {
+    content.classList.remove('collapsed');
+    content.style.maxHeight = content.scrollHeight + 'px';
+    header.classList.remove('collapsed');
+    setTimeout(() => { content.style.maxHeight = 'none'; }, 300);
+  } else {
+    content.style.maxHeight = content.scrollHeight + 'px';
+    requestAnimationFrame(() => {
+      content.classList.add('collapsed');
+      content.style.maxHeight = '0px';
+      header.classList.add('collapsed');
+    });
+  }
+}
+</script>
+</body>
+</html>

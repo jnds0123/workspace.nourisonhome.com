@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIP Dialer Registration Timing &mdash; March 7, 2026</title>
+  <style>
+    :root { --bg: #ffffff; --fg: #1e293b; --muted: #64748b; --accent: #4f46e5; --border: #e2e8f0; --code-bg: #f1f5f9; --card-bg: #f8fafc; }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--fg); line-height: 1.7; padding: 40px 24px; max-width: 880px; margin: 0 auto; }
+    h1 { font-size: 1.8rem; margin-bottom: 4px; }
+    .meta { color: var(--muted); font-size: 0.9rem; margin-bottom: 32px; }
+    h2 { font-size: 1.3rem; margin: 32px 0 12px; padding-bottom: 6px; border-bottom: 2px solid var(--accent); }
+    h3 { font-size: 1.05rem; margin: 16px 0 8px; }
+    p { margin: 8px 0; }
+    ul, ol { margin: 8px 0 8px 24px; }
+    li { margin: 4px 0; }
+    code { background: var(--code-bg); padding: 2px 6px; border-radius: 4px; font-size: 0.9em; }
+    pre { background: var(--code-bg); padding: 16px; border-radius: 8px; overflow-x: auto; margin: 12px 0; font-size: 0.85em; line-height: 1.5; }
+    pre code { background: none; padding: 0; }
+    .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 10px; padding: 20px 24px; margin: 16px 0; }
+    table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.92em; }
+    th, td { text-align: left; padding: 10px 14px; border: 1px solid var(--border); }
+    th { background: var(--code-bg); font-weight: 600; }
+    .timeline { position: relative; padding-left: 28px; margin: 16px 0; }
+    .timeline::before { content: ''; position: absolute; left: 8px; top: 4px; bottom: 4px; width: 2px; background: var(--accent); }
+    .timeline-item { position: relative; margin: 12px 0; }
+    .timeline-item::before { content: ''; position: absolute; left: -24px; top: 6px; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); }
+    footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+
+<h1>SIP Dialer Registration Timing &mdash; March 7, 2026</h1>
+<p class="meta">Author: Jim Mallari &nbsp;|&nbsp; Date: 2026-03-07 &nbsp;|&nbsp; File: Dialer.jsx</p>
+
+<h2>Overview</h2>
+<p>This document describes how the Workspace SIP Dialer manages SIP registration timing, automatic re-registration, and recovery from registration failures.</p>
+
+<h2>Registration Configuration</h2>
+<div class="card">
+<pre><code>const registerer = new Registerer(ua, { expires: 600 })</code></pre>
+  <table>
+    <tr><th>Parameter</th><th>Value</th><th>Description</th></tr>
+    <tr><td><code>expires</code></td><td><strong>600 seconds (10 minutes)</strong></td><td>SIP registration lifetime sent in the REGISTER request <code>Expires</code> header</td></tr>
+  </table>
+  <p>The server (Kamailio &rarr; FreeSWITCH) confirms the expiration in its <code>200 OK</code> response. The actual expiration used is whatever the server returns, though it typically matches the requested value.</p>
+</div>
+
+<h2>Registration Lifecycle Timeline</h2>
+<div class="timeline">
+  <div class="timeline-item">
+    <strong>T+0s</strong> &mdash; Dialer opens. <code>ua.start()</code> connects WebSocket to <code>wss://workspace.jedapps.com/wss</code>.
+  </div>
+  <div class="timeline-item">
+    <strong>T+~1s</strong> &mdash; WebSocket connected. <code>registerer.register()</code> sends SIP REGISTER with <code>Expires: 600</code>.
+  </div>
+  <div class="timeline-item">
+    <strong>T+~1s</strong> &mdash; Server responds <code>200 OK</code>. Registerer state changes to <code>Registered</code>. Green dot appears.
+  </div>
+  <div class="timeline-item">
+    <strong>T+~300s (5 min)</strong> &mdash; sip.js auto-sends re-REGISTER at ~50% of expires interval to refresh before expiry.
+  </div>
+  <div class="timeline-item">
+    <strong>T+~600s (10 min)</strong> &mdash; If no re-REGISTER was sent, the server-side registration would expire. sip.js prevents this by refreshing well before the deadline.
+  </div>
+  <div class="timeline-item">
+    <strong>T+~900s, 1200s, ...</strong> &mdash; Cycle continues. sip.js re-registers every ~5 minutes indefinitely while the dialer is open.
+  </div>
+</div>
+
+<h2>Automatic Re-Registration (Built-in)</h2>
+<div class="card">
+  <p>The sip.js <code>Registerer</code> class handles re-registration internally:</p>
+  <ul>
+    <li>After a successful REGISTER, it schedules a refresh at approximately <strong>50% of the expires value</strong></li>
+    <li>With <code>expires: 600</code>, the refresh fires at roughly <strong>300 seconds (5 minutes)</strong></li>
+    <li>This is fully automatic &mdash; no manual timer or interval is needed in the dialer code</li>
+    <li>The refresh sends a new REGISTER with the same <code>Expires: 600</code> header</li>
+    <li>If the server responds with a different expires value, sip.js adjusts the refresh interval accordingly</li>
+  </ul>
+</div>
+
+<h2>Failure Recovery (Custom)</h2>
+<div class="card">
+  <p>When re-registration or the WebSocket connection fails, the dialer's custom reconnect logic takes over:</p>
+  <table>
+    <tr><th>Failure Scenario</th><th>Detection</th><th>Recovery Action</th></tr>
+    <tr>
+      <td>WebSocket drops (network issue, Kamailio restart)</td>
+      <td><code>ua.transport.stateChange</code> &rarr; <code>'Disconnected'</code></td>
+      <td>Exponential backoff reconnect (2s &rarr; 4s &rarr; 8s &rarr; ... up to 30s max)</td>
+    </tr>
+    <tr>
+      <td>Registration rejected or expired server-side</td>
+      <td><code>registerer.stateChange</code> &rarr; <code>'Terminated'</code></td>
+      <td>Exponential backoff reconnect</td>
+    </tr>
+    <tr>
+      <td>REGISTER request fails</td>
+      <td><code>registerer.register().catch()</code></td>
+      <td>Exponential backoff reconnect</td>
+    </tr>
+    <tr>
+      <td>WebSocket connection fails on startup</td>
+      <td><code>ua.start().catch()</code></td>
+      <td>Exponential backoff reconnect</td>
+    </tr>
+  </table>
+</div>
+
+<h2>Reconnect Backoff Schedule</h2>
+<div class="card">
+<pre><code>const RECONNECT_BASE_MS = 2000   // 2 seconds
+const RECONNECT_MAX_MS  = 30000  // 30 seconds
+
+// delay = min(2000 * 2^(attempt-1), 30000)
+</code></pre>
+  <table>
+    <tr><th>Attempt</th><th>Delay</th></tr>
+    <tr><td>1</td><td>2 seconds</td></tr>
+    <tr><td>2</td><td>4 seconds</td></tr>
+    <tr><td>3</td><td>8 seconds</td></tr>
+    <tr><td>4</td><td>16 seconds</td></tr>
+    <tr><td>5+</td><td>30 seconds (capped)</td></tr>
+  </table>
+  <p>On successful reconnect, the attempt counter resets to 0.</p>
+</div>
+
+<h2>Summary of Timers</h2>
+<table>
+  <tr><th>Timer</th><th>Value</th><th>Managed By</th></tr>
+  <tr><td>Registration expires</td><td>600s (10 min)</td><td>SIP server (Kamailio/FreeSWITCH)</td></tr>
+  <tr><td>Auto re-registration</td><td>~300s (5 min)</td><td>sip.js Registerer (automatic)</td></tr>
+  <tr><td>Reconnect base delay</td><td>2s</td><td>Dialer.jsx (custom)</td></tr>
+  <tr><td>Reconnect max delay</td><td>30s</td><td>Dialer.jsx (custom)</td></tr>
+</table>
+
+<footer>
+  Workspace Management System &mdash; workspace.jedapps.com &mdash; Generated 2026-03-07
+</footer>
+
+</body>
+</html>

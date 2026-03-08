@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SIP Registration Fix &amp; IP Whitelist Management</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+  :root {
+    --bg: #ffffff;
+    --bg-alt: #f8f9fa;
+    --bg-code: #f1f3f5;
+    --text: #212529;
+    --text-muted: #6c757d;
+    --border: #dee2e6;
+    --accent: #0d6efd;
+    --accent-light: #e7f1ff;
+    --success: #198754;
+    --warning: #fd7e14;
+    --danger: #dc3545;
+    --heading: #1a1a2e;
+    --shadow: rgba(0,0,0,0.08);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1a1a2e;
+      --bg-alt: #16213e;
+      --bg-code: #0f3460;
+      --text: #e0e0e0;
+      --text-muted: #adb5bd;
+      --border: #2d3748;
+      --accent: #4da6ff;
+      --accent-light: #1a3a5c;
+      --success: #40c057;
+      --warning: #fd7e14;
+      --danger: #ff6b6b;
+      --heading: #e0e0e0;
+      --shadow: rgba(0,0,0,0.3);
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    padding: 2rem;
+    max-width: 960px;
+    margin: 0 auto;
+  }
+  h1, h2, h3, h4 { color: var(--heading); margin-top: 2rem; margin-bottom: 0.75rem; }
+  h1 { font-size: 2rem; border-bottom: 3px solid var(--accent); padding-bottom: 0.5rem; }
+  h2 { font-size: 1.5rem; border-bottom: 2px solid var(--border); padding-bottom: 0.4rem; }
+  h3 { font-size: 1.2rem; }
+  p { margin-bottom: 1rem; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  .doc-header {
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.5rem 2rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 2px 8px var(--shadow);
+  }
+  .doc-header h1 { border-bottom: none; margin-top: 0; padding-bottom: 0; }
+  .doc-meta {
+    display: flex;
+    gap: 2rem;
+    flex-wrap: wrap;
+    margin-top: 0.75rem;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+  }
+  .doc-meta span i { margin-right: 0.35rem; }
+
+  .toc {
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 2rem;
+  }
+  .toc h3 { margin-top: 0; margin-bottom: 0.5rem; }
+  .toc ol { padding-left: 1.25rem; }
+  .toc li { margin-bottom: 0.35rem; }
+  .toc ol ol { margin-top: 0.35rem; }
+
+  .section { margin-bottom: 2.5rem; }
+
+  .badge {
+    display: inline-block;
+    padding: 0.2rem 0.6rem;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    margin-right: 0.5rem;
+  }
+  .badge-fix { background: var(--danger); color: #fff; }
+  .badge-feature { background: var(--success); color: #fff; }
+  .badge-backend { background: var(--warning); color: #fff; }
+
+  pre {
+    background: var(--bg-code);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1rem 1.25rem;
+    overflow-x: auto;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    margin-bottom: 1rem;
+  }
+  code {
+    font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', Consolas, monospace;
+    font-size: 0.88em;
+  }
+  p code, li code {
+    background: var(--bg-code);
+    padding: 0.15rem 0.4rem;
+    border-radius: 3px;
+    border: 1px solid var(--border);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 1rem;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 0.6rem 0.75rem;
+    text-align: left;
+  }
+  th {
+    background: var(--bg-alt);
+    font-weight: 600;
+  }
+  tr:nth-child(even) { background: var(--bg-alt); }
+
+  ul, ol { padding-left: 1.5rem; margin-bottom: 1rem; }
+  li { margin-bottom: 0.4rem; }
+
+  .callout {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-light);
+    padding: 1rem 1.25rem;
+    border-radius: 0 6px 6px 0;
+    margin-bottom: 1rem;
+  }
+  .callout i { margin-right: 0.5rem; }
+
+  .file-list {
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1rem;
+  }
+  .file-list li { font-family: monospace; font-size: 0.9rem; }
+
+  footer {
+    margin-top: 3rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<div class="doc-header">
+  <h1><i class="fas fa-phone-volume"></i> SIP Registration Fix &amp; IP Whitelist Management</h1>
+  <div class="doc-meta">
+    <span><i class="fas fa-code-branch"></i> Version 1.0</span>
+    <span><i class="fas fa-calendar-alt"></i> March 7, 2026</span>
+    <span><i class="fas fa-user"></i> JedApps Workspace</span>
+    <span><i class="fas fa-server"></i> workspace.jedapps.com</span>
+  </div>
+</div>
+
+<!-- Table of Contents -->
+<div class="toc">
+  <h3><i class="fas fa-list"></i> Table of Contents</h3>
+  <ol>
+    <li><a href="#overview">Overview</a></li>
+    <li>
+      <a href="#sip-registration-fix">Dialer SIP Registration Fix</a>
+      <ol>
+        <li><a href="#reg-problem">Problem Description</a></li>
+        <li><a href="#reg-root-cause">Root Cause Analysis</a></li>
+        <li><a href="#reg-solution">Solution Implemented</a></li>
+        <li><a href="#reg-reconnect">Reconnect &amp; Config Retry Logic</a></li>
+      </ol>
+    </li>
+    <li>
+      <a href="#ip-whitelist">IP Whitelist Tab for SIP Trunk Management</a>
+      <ol>
+        <li><a href="#wl-purpose">Purpose</a></li>
+        <li><a href="#wl-backend">Backend API Endpoints</a></li>
+        <li><a href="#wl-frontend">Frontend UI</a></li>
+        <li><a href="#wl-acl-reload">Automatic ACL Reload</a></li>
+      </ol>
+    </li>
+    <li><a href="#files-changed">Files Changed</a></li>
+    <li><a href="#testing">Testing &amp; Verification</a></li>
+  </ol>
+</div>
+
+<!-- 1. Overview -->
+<div class="section" id="overview">
+  <h2><i class="fas fa-info-circle"></i> 1. Overview</h2>
+  <p>
+    This document covers two sets of changes made to the JedApps Workspace application on March 7, 2026:
+  </p>
+  <ul>
+    <li><span class="badge badge-fix">BUG FIX</span> <strong>Dialer SIP Registration Fix</strong> &mdash; Resolved an issue where the SIP dialer would get stuck in an "Unregistered" state and never recover, requiring a manual page reload.</li>
+    <li><span class="badge badge-feature">FEATURE</span> <strong>IP Whitelist Management</strong> &mdash; Added a new "IP Whitelist" tab to the SIP Trunk modal, enabling administrators to manage the FreeSWITCH <code>providers</code> ACL directly from the Workspace UI.</li>
+  </ul>
+</div>
+
+<!-- 2. Dialer SIP Registration Fix -->
+<div class="section" id="sip-registration-fix">
+  <h2><i class="fas fa-bug"></i> 2. Dialer SIP Registration Fix</h2>
+
+  <h3 id="reg-problem"><i class="fas fa-exclamation-triangle"></i> 2.1 Problem Description</h3>
+  <p>
+    Users reported that the SIP dialer softphone would occasionally show a status of <strong>"Unregistered"</strong> and remain stuck indefinitely. The only workaround was to reload the entire page. This typically occurred when:
+  </p>
+  <ul>
+    <li>The SIP server (Kamailio) dropped the registration due to timeout or restart</li>
+    <li>The initial SIP configuration API call to <code>user_api.php</code> failed (network error, server unavailable)</li>
+    <li>The WebSocket connection was lost and the reconnect logic did not re-fetch SIP credentials</li>
+  </ul>
+
+  <h3 id="reg-root-cause"><i class="fas fa-search"></i> 2.2 Root Cause Analysis</h3>
+  <p>Three distinct issues were identified in <code>Dialer.jsx</code>:</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Issue</th>
+        <th>Behavior</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>1</td>
+        <td>No retry on "Unregistered" state</td>
+        <td>When the SIP.js <code>Registerer</code> state transitioned to <code>Unregistered</code>, the code logged a warning but never attempted to re-register. The user was left in a dead state.</td>
+      </tr>
+      <tr>
+        <td>2</td>
+        <td>No retry on API fetch failure</td>
+        <td>If the <code>sip_init</code> API call to <code>user_api.php</code> failed (e.g., network timeout), the dialer entered an error state with no recovery path.</td>
+      </tr>
+      <tr>
+        <td>3</td>
+        <td>Reconnect without config re-fetch</td>
+        <td>During WebSocket reconnection, if the SIP config had never been successfully loaded, the reconnect logic would fail silently because it had no credentials to use.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3 id="reg-solution"><i class="fas fa-wrench"></i> 2.3 Solution Implemented</h3>
+
+  <h4><i class="fas fa-redo"></i> Automatic Re-Registration on "Unregistered" State</h4>
+  <p>
+    When the Registerer state changes to <code>"Unregistered"</code> unexpectedly (i.e., not triggered by a deliberate unregister action), the dialer now automatically retries registration after a <strong>2-second delay</strong>.
+  </p>
+  <pre><code>// In the Registerer state change handler:
+case RegistererState.Unregistered:
+  console.warn("SIP Unregistered - will retry in 2s");
+  setRegStatus("Unregistered");
+  // Automatic retry after 2-second delay
+  setTimeout(() => {
+    if (registererRef.current) {
+      registererRef.current.register();
+    }
+  }, 2000);
+  break;</code></pre>
+
+  <div class="callout">
+    <i class="fas fa-lightbulb"></i>
+    <strong>Why 2 seconds?</strong> A short delay prevents rapid-fire retry loops if the server is temporarily unreachable, while being responsive enough that users experience minimal downtime.
+  </div>
+
+  <h3 id="reg-reconnect"><i class="fas fa-plug"></i> 2.4 Reconnect &amp; Config Retry Logic</h3>
+
+  <h4><i class="fas fa-sync-alt"></i> API Fetch Failure Retry</h4>
+  <p>
+    When the <code>sip_init</code> API call fails, the dialer now schedules an automatic retry instead of remaining in an error state:
+  </p>
+  <pre><code>// On API fetch failure:
+catch (err) {
+  console.error("SIP config fetch failed:", err);
+  setRegStatus("Error");
+  // Retry after delay instead of staying stuck
+  setTimeout(() => initializeSip(), 5000);
+}</code></pre>
+
+  <h4><i class="fas fa-database"></i> Config Re-Fetch on Reconnect</h4>
+  <p>
+    During the WebSocket reconnection flow, if the SIP configuration (WSS URL, domain, extension, password) was never successfully loaded, the reconnect logic now triggers a fresh <code>sip_init</code> API call before attempting to re-register.
+  </p>
+
+  <h3 id="reg-strict-mode"><i class="fas fa-code-branch"></i> 2.5 React Strict Mode Race Condition Fix</h3>
+  <p>
+    The most critical fix addressed a <strong>React 18 StrictMode double-mount race condition</strong>. In development mode, React 18 mounts components, unmounts them, then remounts them to catch side-effect bugs. This caused:
+  </p>
+  <ol>
+    <li><strong>First mount</strong>: <code>sipActive=true</code> &rarr; starts API fetch &rarr; fetch completes &rarr; <code>connect()</code> creates UserAgent #1</li>
+    <li><strong>StrictMode unmount</strong>: cleanup calls <code>disconnect()</code> &rarr; sets <code>intentionalRef=true</code>, nulls UA ref</li>
+    <li><strong>Second mount</strong>: <code>sipActive=true</code>, UA ref is null &rarr; resets <code>intentionalRef=false</code> &rarr; starts <i>another</i> fetch</li>
+    <li><strong>First fetch callback still fires</strong>: <code>intentionalRef</code> is now <code>false</code> (reset by step 3), so it calls <code>connect()</code> creating a <i>second</i> UserAgent</li>
+  </ol>
+  <p>
+    Two UserAgents competed for the same WebSocket, causing registration to fail immediately with <code>Registerer state: Unregistered</code>.
+  </p>
+
+  <h4><i class="fas fa-wrench"></i> Solution</h4>
+  <p>Two guards were added:</p>
+  <pre><code>// 1. Cancelled flag in the fetch useEffect
+useEffect(() => {
+  let cancelled = false
+  // ... fetch SIP config ...
+  .then(data => {
+    if (cancelled) return  // cleanup already ran
+    connect(data)
+  })
+  return () => { cancelled = true; disconnect() }
+}, [sipActive])
+
+// 2. Guard at top of connect()
+function connect(cfg) {
+  if (uaRef.current) return  // already connected
+  if (intentionalRef.current) return
+  // ... create UA and register ...
+}</code></pre>
+  <p>
+    The <code>cancelled</code> flag ensures that if the cleanup function runs (StrictMode unmount), stale fetch callbacks are ignored. The guard in <code>connect()</code> prevents creating duplicate UserAgents regardless of how it is called.
+  </p>
+</div>
+
+<!-- 3. IP Whitelist Tab -->
+<div class="section" id="ip-whitelist">
+  <h2><i class="fas fa-shield-alt"></i> 3. IP Whitelist Tab for SIP Trunk Management</h2>
+
+  <h3 id="wl-purpose"><i class="fas fa-bullseye"></i> 3.1 Purpose</h3>
+  <p>
+    SIP trunk providers (e.g., Callcentric, Telnyx, Twilio) send inbound calls to FreeSWITCH without SIP authentication. Instead, they are authorized by IP address. FreeSWITCH uses <strong>Access Control Lists (ACLs)</strong> to determine which IPs are allowed to send unauthenticated traffic.
+  </p>
+  <p>
+    The new <strong>IP Whitelist</strong> tab in the SIP Trunk modal allows administrators to manage the <code>providers</code> ACL directly from the Workspace UI, without needing to access the FusionPBX admin interface or the command line.
+  </p>
+
+  <h3 id="wl-backend"><i class="fas fa-cogs"></i> 3.2 Backend API Endpoints</h3>
+  <p>
+    Three new API actions were added to <code>user_api.php</code>:
+  </p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Action</th>
+        <th>Method</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>acl_list</code></td>
+        <td>POST</td>
+        <td>Returns all nodes in the <code>providers</code> ACL from the <code>v_access_control_nodes</code> table. Each node includes UUID, CIDR, type (allow/deny), and description.</td>
+      </tr>
+      <tr>
+        <td><code>acl_add</code></td>
+        <td>POST</td>
+        <td>Adds a new IP/CIDR entry to the <code>providers</code> ACL. Requires <code>node_cidr</code> and optional <code>node_description</code>. Automatically appends <code>/32</code> if a bare IP is provided. Reloads FreeSWITCH ACL after insert.</td>
+      </tr>
+      <tr>
+        <td><code>acl_delete</code></td>
+        <td>POST</td>
+        <td>Deletes a node by <code>access_control_node_uuid</code>. Reloads FreeSWITCH ACL after deletion.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h4><i class="fas fa-database"></i> Database Tables</h4>
+  <ul>
+    <li><code>v_access_controls</code> &mdash; Stores ACL definitions (e.g., "providers", "domains", "lan")</li>
+    <li><code>v_access_control_nodes</code> &mdash; Stores individual IP/CIDR entries within each ACL</li>
+  </ul>
+
+  <h4><i class="fas fa-code"></i> API Request/Response Examples</h4>
+
+  <p><strong>List ACL nodes:</strong></p>
+  <pre><code>POST /pbx/app/workspace/user_api.php
+Content-Type: application/x-www-form-urlencoded
+
+token=ws-fusion-2026-token&action=acl_list
+
+Response:
+{
+  "status": "ok",
+  "nodes": [
+    {
+      "access_control_node_uuid": "abc-123-...",
+      "node_cidr": "162.243.139.0/24",
+      "node_type": "allow",
+      "node_description": "Callcentric SIP Trunk"
+    }
+  ]
+}</code></pre>
+
+  <p><strong>Add ACL node:</strong></p>
+  <pre><code>POST /pbx/app/workspace/user_api.php
+
+token=ws-fusion-2026-token&action=acl_add&node_cidr=162.243.139.0/24&node_description=Callcentric
+
+Response:
+{ "status": "ok", "message": "ACL node added and reloaded" }</code></pre>
+
+  <p><strong>Delete ACL node:</strong></p>
+  <pre><code>POST /pbx/app/workspace/user_api.php
+
+token=ws-fusion-2026-token&action=acl_delete&access_control_node_uuid=abc-123-...
+
+Response:
+{ "status": "ok", "message": "ACL node deleted and reloaded" }</code></pre>
+
+  <h3 id="wl-frontend"><i class="fas fa-desktop"></i> 3.3 Frontend UI</h3>
+  <p>
+    The IP Whitelist tab is integrated into the existing SIP Trunk modal in the User Management page. It includes:
+  </p>
+  <ul>
+    <li><strong>Add Form</strong> &mdash; Input fields for IP/CIDR and description with an "Add" button. The IP/CIDR field validates the format before submission and automatically appends <code>/32</code> for bare IPs.</li>
+    <li><strong>Node Table</strong> &mdash; Displays all current ACL entries with columns for IP/CIDR, Type, Description, and a Delete action button.</li>
+    <li><strong>Delete Confirmation</strong> &mdash; Clicking the delete button prompts a confirmation dialog before removing the entry.</li>
+    <li><strong>Auto-Refresh</strong> &mdash; The node list refreshes automatically after any add or delete operation.</li>
+  </ul>
+
+  <h3 id="wl-acl-reload"><i class="fas fa-sync"></i> 3.4 Automatic ACL Reload</h3>
+  <p>
+    After every add or delete operation, the backend executes the FreeSWITCH command to reload the ACL configuration:
+  </p>
+  <pre><code>fs_cli -x "reloadacl"</code></pre>
+  <p>
+    This ensures that changes take effect immediately without requiring a FreeSWITCH restart or manual intervention.
+  </p>
+</div>
+
+<!-- 4. Files Changed -->
+<div class="section" id="files-changed">
+  <h2><i class="fas fa-file-code"></i> 4. Files Changed</h2>
+  <div class="file-list">
+    <ul>
+      <li>
+        <strong>/home/jmallari/workspace/src/components/Dialer.jsx</strong><br>
+        <span style="color: var(--text-muted);">Registration retry logic: auto re-register on "Unregistered" state, API fetch retry, config re-fetch on reconnect</span>
+      </li>
+      <li style="margin-top: 0.75rem;">
+        <strong>/home/jmallari/workspace/src/pages/UserManagement.jsx</strong><br>
+        <span style="color: var(--text-muted);">IP Whitelist tab UI, state management, add/delete/list functions for ACL nodes</span>
+      </li>
+      <li style="margin-top: 0.75rem;">
+        <strong>/var/www/fusionpbx/app/workspace/user_api.php</strong><br>
+        <span style="color: var(--text-muted);">Three new API actions: acl_list, acl_add, acl_delete with FreeSWITCH ACL reload</span>
+      </li>
+    </ul>
+  </div>
+</div>
+
+<!-- 5. Testing -->
+<div class="section" id="testing">
+  <h2><i class="fas fa-vial"></i> 5. Testing &amp; Verification</h2>
+
+  <h3><i class="fas fa-phone"></i> SIP Registration Fix</h3>
+  <ol>
+    <li>Log into Workspace and open the dialer</li>
+    <li>Verify the dialer registers successfully (status shows "Registered")</li>
+    <li>Restart Kamailio (<code>sudo systemctl restart kamailio</code>) to simulate a server-side drop</li>
+    <li>Observe the dialer status change to "Unregistered" then automatically recover to "Registered" within a few seconds</li>
+    <li>Test API failure by temporarily blocking the API endpoint &mdash; verify the dialer retries and eventually recovers</li>
+  </ol>
+
+  <h3><i class="fas fa-shield-alt"></i> IP Whitelist Management</h3>
+  <ol>
+    <li>Navigate to User Management and open the SIP Trunk modal</li>
+    <li>Click the "IP Whitelist" tab</li>
+    <li>Add a test IP (e.g., <code>192.168.1.100</code>) &mdash; verify it appears in the list with <code>/32</code> appended</li>
+    <li>Add a CIDR range (e.g., <code>10.0.0.0/24</code>) &mdash; verify it appears correctly</li>
+    <li>Delete the test entries and confirm they are removed</li>
+    <li>Verify FreeSWITCH ACL is updated: <code>fs_cli -x "acl providers show"</code></li>
+  </ol>
+</div>
+
+<footer>
+  <p><i class="fas fa-file-alt"></i> SIP Registration Fix &amp; IP Whitelist Management &mdash; Version 1.0 &mdash; March 7, 2026</p>
+  <p>JedApps Workspace &mdash; workspace.jedapps.com</p>
+</footer>
+
+</body>
+</html>

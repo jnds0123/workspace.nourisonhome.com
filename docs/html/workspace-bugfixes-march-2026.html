@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Workspace Bug Fixes &mdash; March 7, 2026</title>
+  <style>
+    :root { --bg: #ffffff; --fg: #1e293b; --muted: #64748b; --accent: #4f46e5; --border: #e2e8f0; --code-bg: #f1f5f9; --card-bg: #f8fafc; }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--fg); line-height: 1.7; padding: 40px 24px; max-width: 860px; margin: 0 auto; }
+    h1 { font-size: 1.8rem; margin-bottom: 4px; }
+    .meta { color: var(--muted); font-size: 0.9rem; margin-bottom: 32px; }
+    h2 { font-size: 1.3rem; margin: 32px 0 12px; padding-bottom: 6px; border-bottom: 2px solid var(--accent); }
+    h3 { font-size: 1.1rem; margin: 20px 0 8px; }
+    p { margin: 8px 0; }
+    ul, ol { margin: 8px 0 8px 24px; }
+    li { margin: 4px 0; }
+    code { background: var(--code-bg); padding: 2px 6px; border-radius: 4px; font-size: 0.9em; }
+    pre { background: var(--code-bg); padding: 16px; border-radius: 8px; overflow-x: auto; margin: 12px 0; font-size: 0.88em; line-height: 1.5; }
+    pre code { background: none; padding: 0; }
+    .fix-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 10px; padding: 20px 24px; margin: 16px 0; }
+    .fix-card h3 { margin-top: 0; }
+    .label { display: inline-block; font-size: 0.75rem; font-weight: 600; padding: 2px 10px; border-radius: 12px; margin-right: 6px; }
+    .label-bug { background: #fef2f2; color: #dc2626; }
+    .label-feature { background: #f0fdf4; color: #16a34a; }
+    .label-ui { background: #eff6ff; color: #2563eb; }
+    strong { font-weight: 600; }
+    .files { color: var(--muted); font-size: 0.85rem; margin-top: 8px; }
+    footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+
+<h1>Workspace Bug Fixes &mdash; March 7, 2026</h1>
+<p class="meta">Author: Jim Mallari &nbsp;|&nbsp; Date: 2026-03-07 &nbsp;|&nbsp; Version: 1.0</p>
+
+<h2>Overview</h2>
+<p>This document covers five fixes and improvements applied to the Workspace Management System on March 7, 2026. Changes span the User Management page, FusionPBX backend API, SIP registration status display, Knowledge Base auto-sync, and default navigation behavior.</p>
+
+<h2>Fixes</h2>
+
+<!-- Fix 1 -->
+<div class="fix-card">
+  <h3><span class="label label-bug">Bug Fix</span> User Update Creating Duplicate FusionPBX Accounts</h3>
+  <p><strong>Problem:</strong> When editing a user in User Management and changing their email address, the backend API (<code>user_api.php</code>) looked up the FusionPBX user by the <em>new</em> email. Because no user matched the new email yet, it created a brand-new FusionPBX account instead of updating the existing one. This produced orphaned duplicate accounts in FusionPBX.</p>
+  <p><strong>Root Cause:</strong> The <code>update</code> action in <code>user_api.php</code> used the incoming <code>email</code> field for the <code>v_users.username</code> lookup. If the email changed during the edit, the lookup returned no rows, and the code fell through to the <code>INSERT</code> path.</p>
+  <p><strong>Solution:</strong></p>
+  <ul>
+    <li><strong>Frontend (UserManagement.jsx):</strong> Added an <code>originalEmail</code> field to the edit form state, populated from the user's current email when opening the edit dialog. On save, the frontend sends <code>original_email</code> alongside the updated <code>email</code>.</li>
+    <li><strong>Backend (user_api.php):</strong> The <code>update</code> action now uses <code>original_email</code> (if provided) for the <code>v_users.username</code> lookup. After finding the existing user, it updates the <code>username</code> column to the new email along with the other fields.</li>
+  </ul>
+  <p><strong>Key code change (frontend):</strong></p>
+<pre><code>// openEdit() — store original email
+setForm({
+  name: u.name, email: u.email, originalEmail: u.email, ...
+})
+
+// handleSave() — send original_email on update
+...(editId && form.originalEmail ? { original_email: form.originalEmail } : {}),</code></pre>
+  <p><strong>Key code change (backend):</strong></p>
+<pre><code>// Lookup by original email first
+$lookup_email = trim($body['original_email'] ?? '') ?: $email;
+$stmt = $pdo->prepare("SELECT user_uuid FROM v_users
+                        WHERE username = ? AND domain_uuid = ?");
+$stmt->execute([$lookup_email, $domain_uuid]);
+
+// Update username column to new email
+$pdo->prepare("UPDATE v_users SET username = ?, password = ?,
+               user_email = ?, add_user = ?, update_date = now()
+               WHERE user_uuid = ?")
+    ->execute([$email, $hashed, $email, $name, $user_uuid]);</code></pre>
+  <p class="files"><strong>Files modified:</strong> src/pages/UserManagement.jsx, /var/www/fusionpbx/app/workspace/user_api.php</p>
+</div>
+
+<!-- Fix 2 -->
+<div class="fix-card">
+  <h3><span class="label label-bug">Bug Fix</span> SIP Registration Status Showing Red Instead of Green</h3>
+  <p><strong>Problem:</strong> In the User Management table and FusionPBX Users modal, SIP registration status dots showed red (unregistered) even when the user's dialer was actively registered and showing green.</p>
+  <p><strong>Root Cause:</strong> Type coercion mismatch. The backend API returned registered extensions as an array of strings (e.g., <code>["1001"]</code>), but the frontend stored <code>sipExtension</code> values as numbers. The <code>Set.has()</code> comparison failed because <code>"1001" !== 1001</code>.</p>
+  <p><strong>Solution:</strong> Normalize all extension values to strings using <code>String()</code> on both sides of the comparison:</p>
+<pre><code>// When building the Set from API response:
+if (data.ok) setRegStatus(new Set(data.registered.map(String)))
+
+// When checking registration:
+regStatus.has(String(u.sipExtension))
+regStatus.has(String(ext.extension))</code></pre>
+  <p class="files"><strong>Files modified:</strong> src/pages/UserManagement.jsx</p>
+</div>
+
+<!-- Fix 3 -->
+<div class="fix-card">
+  <h3><span class="label label-ui">UI</span> Hide Protected and Admin Accounts from User Management</h3>
+  <p><strong>Problem:</strong> The FusionPBX Users modal displayed the protected system admin account, and the main User Management table showed the workspace superadmin account. Both are system accounts that should not be visible or editable by regular administrators.</p>
+  <p><strong>Solution:</strong></p>
+  <ul>
+    <li><strong>FusionPBX Users modal:</strong> Filtered out users with <code>status === 'protected'</code> from the displayed list. Also removed the now-unnecessary "Protected" legend badge.</li>
+    <li><strong>Main user table:</strong> Filtered out <code>admin@workspace.jedapps.com</code> from the users array and the user count display.</li>
+  </ul>
+<pre><code>// FusionPBX Users modal — hide protected admin
+fusionUsers.filter(fu => fu.status !== 'protected')
+
+// Main table — hide workspace admin
+users.filter(u => u.email.toLowerCase() !== 'admin@workspace.jedapps.com')</code></pre>
+  <p class="files"><strong>Files modified:</strong> src/pages/UserManagement.jsx</p>
+</div>
+
+<!-- Fix 4 -->
+<div class="fix-card">
+  <h3><span class="label label-feature">Feature</span> Knowledge Base Auto-Sync Cron Job</h3>
+  <p><strong>Problem:</strong> Adding new documentation articles to the Knowledge Base required manual steps: copying HTML files to <code>public/kb/</code>, then editing <code>kbArticles.js</code> to register each article with metadata.</p>
+  <p><strong>Solution:</strong> Created <code>scripts/kb-sync.sh</code>, a shell script that runs every 3 hours via cron (<code>17 */3 * * *</code>). The script:</p>
+  <ol>
+    <li>Scans <code>docs/html/</code> for <code>.html</code> files not yet in <code>kbArticles.js</code></li>
+    <li>Copies new files to <code>public/kb/</code></li>
+    <li>Extracts title from <code>&lt;title&gt;</code> tag and excerpt from first <code>&lt;p&gt;</code> tag</li>
+    <li>Estimates read time (~200 words/min)</li>
+    <li>Auto-categorizes by keyword matching (telecom, ui, security, or default setup)</li>
+    <li>Generates tags from title words</li>
+    <li>Appends the new entry to <code>kbArticles.js</code></li>
+  </ol>
+  <p>To add a new article, simply drop an <code>.html</code> file into <code>docs/html/</code> and the script handles the rest.</p>
+  <p class="files"><strong>Files created:</strong> scripts/kb-sync.sh &nbsp;|&nbsp; <strong>Cron:</strong> 17 */3 * * * /home/jmallari/workspace/scripts/kb-sync.sh</p>
+</div>
+
+<!-- Fix 5 -->
+<div class="fix-card">
+  <h3><span class="label label-ui">UI</span> Default Page Changed to User Management</h3>
+  <p><strong>Problem:</strong> On page refresh or hard refresh, the app always loaded the Dashboard tab, requiring users to manually navigate to User Management every time.</p>
+  <p><strong>Solution:</strong> Changed the default <code>activeNav</code> state in <code>App.jsx</code> from <code>'Dashboard'</code> to <code>'Users'</code>:</p>
+<pre><code>const [activeNav, setActiveNav] = useState('Users')</code></pre>
+  <p class="files"><strong>Files modified:</strong> src/App.jsx</p>
+</div>
+
+<h2>Summary of Files Changed</h2>
+<ul>
+  <li><code>src/pages/UserManagement.jsx</code> &mdash; duplicate fix, SIP status fix, admin hiding</li>
+  <li><code>/var/www/fusionpbx/app/workspace/user_api.php</code> &mdash; original_email lookup for updates</li>
+  <li><code>src/App.jsx</code> &mdash; default nav changed to Users</li>
+  <li><code>scripts/kb-sync.sh</code> &mdash; new auto-sync script</li>
+  <li><code>src/data/kbArticles.js</code> &mdash; 4 new articles registered</li>
+</ul>
+
+<footer>
+  Workspace Management System &mdash; workspace.jedapps.com &mdash; Generated 2026-03-07
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inbound DID Routing Fix - Workspace Documentation</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+  :root { --bg: #ffffff; --text: #1e293b; --text2: #475569; --text3: #94a3b8; --border: #e2e8f0; --accent: #6366f1; --accent-dim: #eef2ff; --code-bg: #f8fafc; --card-bg: #f1f5f9; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: var(--text); line-height: 1.7; max-width: 900px; margin: 0 auto; padding: 40px 24px 80px; background: var(--bg); }
+  h1 { font-size: 28px; font-weight: 700; margin-bottom: 8px; display: flex; align-items: center; gap: 12px; }
+  h1 i { color: var(--accent); }
+  .subtitle { font-size: 14px; color: var(--text2); margin-bottom: 32px; }
+  .meta { display: flex; gap: 20px; font-size: 12px; color: var(--text3); margin-bottom: 32px; flex-wrap: wrap; }
+  .meta span { display: flex; align-items: center; gap: 6px; }
+  h2 { font-size: 20px; font-weight: 600; margin: 36px 0 16px; padding-bottom: 8px; border-bottom: 2px solid var(--accent-dim); display: flex; align-items: center; gap: 10px; }
+  h2 i { color: var(--accent); font-size: 16px; }
+  h3 { font-size: 16px; font-weight: 600; margin: 24px 0 12px; color: var(--text); }
+  p { margin-bottom: 14px; font-size: 14px; color: var(--text2); }
+  ul, ol { margin: 0 0 16px 24px; font-size: 14px; color: var(--text2); }
+  li { margin-bottom: 6px; }
+  code { background: var(--code-bg); border: 1px solid var(--border); border-radius: 4px; padding: 2px 6px; font-size: 13px; font-family: 'SF Mono', 'Fira Code', monospace; color: var(--accent); }
+  pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 8px; padding: 16px; margin: 12px 0 20px; overflow-x: auto; font-size: 13px; line-height: 1.6; }
+  pre code { background: none; border: none; padding: 0; color: var(--text); }
+  .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 10px; padding: 20px; margin: 16px 0; }
+  .card-title { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0 20px; font-size: 13px; }
+  th { text-align: left; padding: 10px 14px; background: var(--card-bg); border: 1px solid var(--border); font-weight: 600; color: var(--text); font-size: 12px; text-transform: uppercase; letter-spacing: 0.03em; }
+  td { padding: 10px 14px; border: 1px solid var(--border); color: var(--text2); vertical-align: top; }
+  .note { background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 14px 16px; margin: 16px 0; font-size: 13px; color: #92400e; display: flex; align-items: flex-start; gap: 10px; }
+  .note i { margin-top: 2px; color: #f59e0b; flex-shrink: 0; }
+  .tip { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 14px 16px; margin: 16px 0; font-size: 13px; color: #166534; display: flex; align-items: flex-start; gap: 10px; }
+  .tip i { margin-top: 2px; color: #22c55e; flex-shrink: 0; }
+  .danger { background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; padding: 14px 16px; margin: 16px 0; font-size: 13px; color: #991b1b; display: flex; align-items: flex-start; gap: 10px; }
+  .danger i { margin-top: 2px; color: #ef4444; flex-shrink: 0; }
+  .flow-step { display: flex; gap: 14px; margin: 12px 0; }
+  .flow-num { width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; flex-shrink: 0; }
+  .flow-content { flex: 1; }
+  .flow-content strong { color: var(--text); }
+  hr { border: none; border-top: 1px solid var(--border); margin: 36px 0; }
+</style>
+</head>
+<body>
+
+<h1><i class="fa-solid fa-wrench"></i> Inbound DID Routing Fix</h1>
+<p class="subtitle">Resolved inbound calls not reaching the IVR &mdash; root cause analysis, fixes applied, and prevention measures.</p>
+
+<div class="meta">
+  <span><i class="fa-solid fa-calendar"></i> March 7, 2026</span>
+  <span><i class="fa-solid fa-user"></i> Claude Code</span>
+  <span><i class="fa-solid fa-tag"></i> Telecom / VoIP / Bug Fix</span>
+  <span><i class="fa-solid fa-code-branch"></i> v1.0</span>
+</div>
+
+<h2><i class="fa-solid fa-bug"></i> Problem Statement</h2>
+<p>
+  Inbound calls to the DID number <code>18453637500</code> were not reaching the Digital Receptionist (IVR) at extension 8000.
+  FreeSWITCH received the INVITE from Callcentric but the call was immediately abandoned with <code>WRONG_CALL_STATE</code>,
+  meaning the dialplan never matched and no routing occurred.
+</p>
+
+<div class="card">
+  <div class="card-title"><i class="fa-solid fa-terminal"></i> Observed Symptoms</div>
+  <ul style="margin-bottom: 0;">
+    <li>FreeSWITCH log: <code>Abandoned</code> at <code>CS_NEW</code> state with <code>WRONG_CALL_STATE</code></li>
+    <li>Channel created: <code>sofia/external/15167547791@sip.callcentric.net</code> (ANI = caller number)</li>
+    <li>No dialplan execution logged &mdash; call never entered routing phase</li>
+    <li>Call disconnected after ~10 seconds with no audio</li>
+  </ul>
+</div>
+
+<h2><i class="fa-solid fa-magnifying-glass"></i> Root Cause Analysis</h2>
+<p>Three bugs were identified in the <code>user_api.php</code> DID dialplan generation code:</p>
+
+<h3>Bug 1: Missing <code>$domain</code> Variable</h3>
+<div class="card">
+  <div class="card-title"><i class="fa-solid fa-circle-xmark" style="color: #ef4444;"></i> Before</div>
+  <p>The <code>gateway_save</code> and <code>did_save</code> actions referenced a <code>$domain</code> variable that was never defined in <code>user_api.php</code>. This caused the generated dialplan XML to contain empty values:</p>
+  <pre><code>&lt;action application="set" data="domain_name="/&gt;          &lt;!-- empty! --&gt;
+&lt;action application="transfer" data="8000 XML "/&gt;        &lt;!-- empty domain! --&gt;</code></pre>
+  <p>Without <code>domain_name</code> set, FreeSWITCH cannot resolve the domain context for the transfer, causing the call to fail silently.</p>
+</div>
+<div class="tip">
+  <i class="fa-solid fa-circle-check"></i>
+  <span><strong>Fix:</strong> Added <code>$domain = 'fusion.jedapps.com';</code> at the top of <code>user_api.php</code> alongside the existing <code>$domain_uuid</code> constant.</span>
+</div>
+
+<h3>Bug 2: Double-Escaped Regex in PHP Single-Quoted Strings</h3>
+<div class="card">
+  <div class="card-title"><i class="fa-solid fa-circle-xmark" style="color: #ef4444;"></i> Before</div>
+  <p>The dialplan XML regex was generated using PHP single-quoted strings with incorrect escaping:</p>
+  <pre><code>// PHP code (single-quoted string):
+$dp_xml .= '  &lt;condition ... expression="^\\+?' . preg_quote($did) . '$"&gt;';
+
+// In PHP single quotes, \\ = literal backslash-backslash
+// Stored in database: ^\\+?18453637500$   (WRONG - double backslash)
+// FreeSWITCH interprets: literal '\' then optional '+', never matches</code></pre>
+</div>
+<div class="tip">
+  <i class="fa-solid fa-circle-check"></i>
+  <span><strong>Fix:</strong> Changed to single backslash in single-quoted strings: <code>'^\+?'</code>, which produces the correct regex <code>^\+?18453637500$</code> in the database. FreeSWITCH now correctly matches <code>18453637500</code> or <code>+18453637500</code>.</span>
+</div>
+
+<div class="card">
+  <div class="card-title"><i class="fa-solid fa-code"></i> PHP String Escaping Reference</div>
+  <table style="margin: 0;">
+    <thead><tr><th>PHP Code</th><th>Stored Value</th><th>FreeSWITCH Match</th></tr></thead>
+    <tbody>
+      <tr><td><code>'^\+?'</code> (single-quoted)</td><td><code>^\+?</code></td><td>Optional literal <code>+</code> prefix &mdash; CORRECT</td></tr>
+      <tr><td><code>'^\\+?'</code> (single-quoted)</td><td><code>^\\+?</code></td><td>Literal backslash then optional <code>+</code> &mdash; WRONG</td></tr>
+      <tr><td><code>"^\\+?"</code> (double-quoted)</td><td><code>^\+?</code></td><td>Optional literal <code>+</code> prefix &mdash; CORRECT</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h3>Bug 3: auth-calls=true on External Profile</h3>
+<div class="card">
+  <div class="card-title"><i class="fa-solid fa-circle-xmark" style="color: #ef4444;"></i> Before</div>
+  <p>The FreeSWITCH external profile had <code>auth-calls=true</code>, meaning all incoming INVITEs were challenged with a <code>401 Unauthorized</code> response. SIP trunk providers like Callcentric do not authenticate inbound calls &mdash; they simply send the INVITE from a known IP. The session stayed at <code>CS_NEW</code> waiting for an auth response that never came, then timed out as <code>Abandoned</code>.</p>
+</div>
+<div class="tip">
+  <i class="fa-solid fa-circle-check"></i>
+  <span><strong>Fix:</strong> Set <code>auth-calls=false</code> on the external profile. Inbound security is now handled by the <code>providers</code> ACL whitelist, which only allows calls from known SIP trunk IPs (e.g. Callcentric: <code>199.87.144.0/24</code>, <code>199.87.145.0/24</code>).</span>
+</div>
+
+<h3>Bug 4: Empty ACL Whitelist</h3>
+<div class="card">
+  <div class="card-title"><i class="fa-solid fa-circle-xmark" style="color: #ef4444;"></i> Before</div>
+  <p>The <code>providers</code> ACL existed in <code>v_access_controls</code> but had no entries in <code>v_access_control_nodes</code>. Even with <code>auth-calls=false</code>, calls from Callcentric's IP <code>199.87.144.69</code> would fail the ACL check.</p>
+</div>
+<div class="tip">
+  <i class="fa-solid fa-circle-check"></i>
+  <span><strong>Fix:</strong> Added Callcentric IP ranges (<code>199.87.144.0/24</code> and <code>199.87.145.0/24</code>) to the <code>providers</code> ACL in <code>v_access_control_nodes</code>. Reloaded ACL in FreeSWITCH. The ACL is managed via the FusionPBX database and loaded by the Lua XML handler.</span>
+</div>
+
+<h3>Bug 5: Broken Existing Database Records</h3>
+<div class="card">
+  <div class="card-title"><i class="fa-solid fa-circle-xmark" style="color: #ef4444;"></i> Before</div>
+  <p>The two existing DID dialplan records in <code>v_dialplans</code> had already been saved with the double-escaped regex and empty domain values. Even after fixing the code, these records needed manual correction.</p>
+  <p>Additionally, the <code>destination_number_regex</code> field in <code>v_destinations</code> had the same double-escape issue.</p>
+</div>
+<div class="tip">
+  <i class="fa-solid fa-circle-check"></i>
+  <span><strong>Fix:</strong> Directly updated the <code>dialplan_xml</code> column in <code>v_dialplans</code> and <code>destination_number_regex</code> in <code>v_destinations</code> via SQL to use correct single-backslash regex and proper <code>domain_name=fusion.jedapps.com</code>.</span>
+</div>
+
+<h2><i class="fa-solid fa-list-check"></i> Changes Applied</h2>
+
+<h3>File: <code>/var/www/fusionpbx/app/workspace/user_api.php</code></h3>
+<table>
+  <thead><tr><th>Location</th><th>Change</th></tr></thead>
+  <tbody>
+    <tr><td>Line 32</td><td>Added <code>$domain = 'fusion.jedapps.com';</code> after <code>$domain_uuid</code> declaration</td></tr>
+    <tr><td>gateway_save (DID regex)</td><td>Fixed <code>'^\\+?'</code> to <code>'^\+?'</code> in <code>destination_number_regex</code> insert</td></tr>
+    <tr><td>gateway_save (dialplan XML)</td><td>Fixed <code>'^\\+?'</code> to <code>'^\+?'</code> in condition expression</td></tr>
+    <tr><td>did_save (dialplan XML rebuild)</td><td>Fixed <code>'^\\+?'</code> to <code>'^\+?'</code> in condition expression</td></tr>
+  </tbody>
+</table>
+
+<h3>Database: Direct SQL Corrections</h3>
+<table>
+  <thead><tr><th>Table</th><th>Records</th><th>Fix</th></tr></thead>
+  <tbody>
+    <tr><td><code>v_dialplans</code></td><td>DID 18453637500, DID 17778990133102</td><td>Rebuilt <code>dialplan_xml</code> with correct single-backslash regex (<code>^\+?</code>) and proper <code>domain_name=fusion.jedapps.com</code></td></tr>
+    <tr><td><code>v_destinations</code></td><td>All DIDs with double-escaped regex</td><td>Updated <code>destination_number_regex</code> from <code>^\\+?</code> to <code>^\+?</code></td></tr>
+    <tr><td><code>v_sip_profile_settings</code></td><td>External profile</td><td>Changed <code>auth-calls</code> from <code>true</code> to <code>false</code></td></tr>
+    <tr><td><code>v_access_control_nodes</code></td><td>Providers ACL</td><td>Added Callcentric IP ranges: <code>199.87.144.0/24</code>, <code>199.87.145.0/24</code></td></tr>
+  </tbody>
+</table>
+
+<h2><i class="fa-solid fa-route"></i> Corrected Inbound Call Flow</h2>
+<div class="card">
+  <div class="card-title"><i class="fa-solid fa-diagram-project"></i> End-to-End DID Routing</div>
+  <div class="flow-step">
+    <div class="flow-num">1</div>
+    <div class="flow-content"><strong>External caller dials 18453637500</strong> &mdash; Callcentric routes the INVITE to FreeSWITCH via the registered gateway (<code>sofia/external</code> profile, <code>public</code> context).</div>
+  </div>
+  <div class="flow-step">
+    <div class="flow-num">2</div>
+    <div class="flow-content"><strong>Lua XML Handler</strong> &mdash; FusionPBX's Lua script queries <code>v_dialplans</code> for public context, returns all enabled dialplan XML entries to FreeSWITCH.</div>
+  </div>
+  <div class="flow-step">
+    <div class="flow-num">3</div>
+    <div class="flow-content"><strong>Regex Match</strong> &mdash; FreeSWITCH evaluates <code>^\+?18453637500$</code> against the incoming <code>destination_number</code>. Match found.</div>
+  </div>
+  <div class="flow-step">
+    <div class="flow-num">4</div>
+    <div class="flow-content"><strong>Domain Context Set</strong> &mdash; <code>domain_name=fusion.jedapps.com</code> and <code>domain_uuid</code> are set so FreeSWITCH knows which tenant context to use.</div>
+  </div>
+  <div class="flow-step">
+    <div class="flow-num">5</div>
+    <div class="flow-content"><strong>Transfer to IVR</strong> &mdash; <code>transfer 8000 XML fusion.jedapps.com</code> sends the call to the default context dialplan, where extension 8000 is the Digital Receptionist (IVR).</div>
+  </div>
+  <div class="flow-step">
+    <div class="flow-num">6</div>
+    <div class="flow-content"><strong>IVR Plays Greeting</strong> &mdash; The IVR greeting plays, caller presses DTMF keys, and the call is routed to the selected destination (extension, ring group, queue, etc.).</div>
+  </div>
+</div>
+
+<h2><i class="fa-solid fa-code"></i> Corrected Dialplan XML</h2>
+<pre><code>&lt;extension name="18453637500" continue="false" uuid="..."&gt;
+  &lt;condition field="destination_number" expression="^\+?18453637500$"&gt;
+    &lt;action application="export" data="call_direction=inbound"/&gt;
+    &lt;action application="set" data="domain_name=fusion.jedapps.com"/&gt;
+    &lt;action application="set" data="domain_uuid=b49098b9-507e-4c9e-a10e-03db70076c03"/&gt;
+    &lt;action application="set" data="hangup_after_bridge=true"/&gt;
+    &lt;action application="set" data="continue_on_fail=true"/&gt;
+    &lt;action application="transfer" data="8000 XML fusion.jedapps.com"/&gt;
+  &lt;/condition&gt;
+&lt;/extension&gt;</code></pre>
+
+<h2><i class="fa-solid fa-circle-info"></i> Key Concepts Clarified</h2>
+
+<div class="card">
+  <div class="card-title"><i class="fa-solid fa-phone-volume"></i> ANI vs DID</div>
+  <table style="margin: 0;">
+    <thead><tr><th>Term</th><th>Meaning</th><th>In This Case</th></tr></thead>
+    <tbody>
+      <tr><td><strong>ANI</strong> (Automatic Number Identification)</td><td>The caller's phone number (FROM header / Caller ID)</td><td><code>15167547791</code> &mdash; the person calling in</td></tr>
+      <tr><td><strong>DID</strong> (Direct Inward Dialing)</td><td>The number being called (TO header / Request-URI)</td><td><code>18453637500</code> &mdash; your Callcentric DID</td></tr>
+    </tbody>
+  </table>
+  <p style="margin-top: 12px; margin-bottom: 0;">FreeSWITCH channel names like <code>sofia/external/15167547791@sip.callcentric.net</code> show the ANI (caller), not the DID. The DID is in the <code>destination_number</code> channel variable, which comes from the SIP Request-URI or <code>sip_to_user</code>.</p>
+</div>
+
+<div class="card">
+  <div class="card-title"><i class="fa-solid fa-gears"></i> FusionPBX Dialplan Mode</div>
+  <p>FusionPBX uses a Lua XML handler (<code>app/xml_handler/resources/scripts/dialplan/dialplan.lua</code>) to dynamically generate dialplan XML from the database. In <strong>multiple</strong> mode (default), all public context dialplans are returned and FreeSWITCH evaluates the regex conditions itself. The <code>dialplan_xml</code> column in <code>v_dialplans</code> contains the raw XML that FreeSWITCH processes.</p>
+</div>
+
+<h2><i class="fa-solid fa-shield-halved"></i> Prevention</h2>
+<ul>
+  <li><strong>PHP regex in single quotes:</strong> Always use <code>'^\+?'</code> (single backslash) in single-quoted PHP strings for FreeSWITCH regex patterns. Never use <code>'^\\+?'</code> in single quotes.</li>
+  <li><strong>Domain variable:</strong> The <code>$domain</code> constant is now defined alongside <code>$domain_uuid</code> at the top of <code>user_api.php</code>, ensuring all dialplan XML includes the proper domain name.</li>
+  <li><strong>Testing new DIDs:</strong> After saving a DID in the Manage DID tab, verify the dialplan XML in the database contains correct regex and domain values.</li>
+</ul>
+
+<h2><i class="fa-solid fa-file-code"></i> Related Files</h2>
+<table>
+  <thead><tr><th>File</th><th>Role</th></tr></thead>
+  <tbody>
+    <tr><td><code>/var/www/fusionpbx/app/workspace/user_api.php</code></td><td>Backend API &mdash; gateway_save (DID creation), did_save (DID assignment), did_delete</td></tr>
+    <tr><td><code>v_dialplans</code> table</td><td>Stores dialplan XML for public context DID routing</td></tr>
+    <tr><td><code>v_destinations</code> table</td><td>Stores DID numbers, regex, assignment (app/data), gateway linkage</td></tr>
+    <tr><td><code>dialplan.lua</code> (Lua XML handler)</td><td>Queries v_dialplans at runtime and returns XML to FreeSWITCH</td></tr>
+  </tbody>
+</table>
+
+<hr>
+<p style="text-align: center; font-size: 12px; color: var(--text3);">
+  <i class="fa-solid fa-wrench"></i> Inbound DID Routing Fix v1.0 &mdash; Workspace Documentation &mdash; March 7, 2026
+</p>
+
+</body>
+</html>

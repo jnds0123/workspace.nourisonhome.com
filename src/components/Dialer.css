@@ -1,0 +1,729 @@
+/* ============================================================
+   DIALER PANEL — Theme overrides for contrast
+   ============================================================ */
+[data-theme="dark"] .dialer-panel {
+  --d-bg:       #1e2330;
+  --d-bg2:      #262d3a;
+  --d-bg3:      #2e3648;
+  --d-border:   #3d4758;
+  --d-text:     #eef0f6;
+  --d-text2:    #a0aabe;
+  --d-text3:    #6b7a92;
+  --d-key-bg:   #2a3244;
+  --d-key-bdr:  #404d62;
+  --d-tab-bg:   #222836;
+  --d-hover:    #343e52;
+}
+[data-theme="light"] .dialer-panel {
+  --d-bg:       #ffffff;
+  --d-bg2:      #f5f6fa;
+  --d-bg3:      #eef0f7;
+  --d-border:   #d0d5e2;
+  --d-text:     #1a1e2e;
+  --d-text2:    #4a5568;
+  --d-text3:    #7a849b;
+  --d-key-bg:   #f0f2f8;
+  --d-key-bdr:  #c8cdd8;
+  --d-tab-bg:   #f7f8fc;
+  --d-hover:    #e6e9f2;
+}
+
+.dialer-fab {
+  position: fixed;
+  bottom: 28px;
+  right: 28px;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  font-size: 18px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 16px rgba(99,102,241,0.45);
+  transition: transform 0.15s, box-shadow 0.15s;
+  z-index: 1000;
+}
+.dialer-fab:hover { transform: scale(1.08); }
+.dialer-fab-reg {
+  background: #22c55e;
+  box-shadow: 0 4px 16px rgba(34,197,94,0.45);
+}
+.dialer-fab-reg:hover { box-shadow: 0 6px 20px rgba(34,197,94,0.55); }
+.dialer-fab-unreg {
+  background: #ef4444;
+  box-shadow: 0 4px 16px rgba(239,68,68,0.45);
+}
+.dialer-fab-unreg:hover { box-shadow: 0 6px 20px rgba(239,68,68,0.55); }
+
+.dialer-panel {
+  position: fixed;
+  bottom: 28px;
+  right: 28px;
+  width: 300px;
+  background: var(--d-bg);
+  border: 1px solid var(--d-border);
+  border-radius: 16px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.35);
+  z-index: 1000;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 60px);
+}
+
+.dialer-minimized { width: 240px; }
+
+/* Header */
+.dialer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  background: var(--d-bg2);
+  border-bottom: 1px solid var(--d-border);
+  user-select: none;
+}
+
+.dialer-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--d-text);
+}
+
+.dialer-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.dot-green  { background: #22c55e; box-shadow: 0 0 6px #22c55e80; }
+.dot-yellow { background: #eab308; box-shadow: 0 0 6px #eab30880; }
+.dot-red    { background: #ef4444; box-shadow: 0 0 6px #ef444480; }
+
+.dialer-header-btns { display: flex; gap: 4px; }
+.dialer-hbtn {
+  width: 24px; height: 24px;
+  background: none; border: none;
+  color: var(--d-text3); font-size: 11px;
+  cursor: pointer; border-radius: 5px;
+  display: flex; align-items: center; justify-content: center;
+  transition: background 0.12s, color 0.12s;
+}
+.dialer-hbtn:hover { background: var(--d-hover); color: var(--d-text); }
+.dialer-close:hover { color: #ef4444 !important; }
+
+/* Incoming call */
+.dialer-incoming {
+  background: rgba(34,197,94,0.10);
+  border-bottom: 1px solid rgba(34,197,94,0.20);
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: #22c55e;
+}
+.dialer-incoming i { font-size: 13px; }
+.dialer-incoming span { flex: 1; }
+.dialer-incoming-btns { display: flex; gap: 6px; }
+.dialer-btn-answer, .dialer-btn-vm, .dialer-btn-decline {
+  width: 28px; height: 28px;
+  border-radius: 50%; border: none;
+  font-size: 11px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: transform 0.1s;
+}
+.dialer-btn-answer  { background: #22c55e; color: #fff; }
+.dialer-btn-vm      { background: #a855f7; color: #fff; }
+.dialer-btn-decline { background: #ef4444; color: #fff; }
+.dialer-btn-answer:hover,
+.dialer-btn-vm:hover,
+.dialer-btn-decline:hover { transform: scale(1.1); }
+
+/* Display */
+.dialer-display {
+  position: relative;
+  padding: 14px 14px 8px;
+  min-height: 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.dialer-digits {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--d-text);
+  letter-spacing: 2px;
+  min-height: 28px;
+  word-break: break-all;
+  text-align: center;
+}
+.dialer-timer {
+  font-size: 11.5px;
+  color: #22c55e;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.dialer-backspace {
+  position: absolute;
+  right: 14px; top: 14px;
+  background: none; border: none;
+  color: var(--d-text3); font-size: 15px;
+  cursor: pointer; padding: 4px;
+  transition: color 0.12s;
+}
+.dialer-backspace:hover { color: var(--d-text); }
+
+/* ── Tab Bar ── */
+.dialer-tabs {
+  display: flex;
+  border-top: 1px solid var(--d-border);
+  border-bottom: 1px solid var(--d-border);
+  background: var(--d-tab-bg);
+}
+.dialer-tab {
+  flex: 1;
+  padding: 9px 0;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--d-text3);
+  font-size: 13px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.12s, border-color 0.12s, background 0.12s;
+}
+.dialer-tab:hover { color: var(--d-text); background: var(--d-hover); }
+.dialer-tab.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+  background: var(--d-hover);
+}
+
+/* ── Call Log ── */
+.dialer-log {
+  max-height: 200px;
+  overflow-y: auto;
+  font-size: 11px;
+}
+.dialer-empty {
+  padding: 20px 12px;
+  text-align: center;
+  color: var(--d-text3);
+  font-size: 12px;
+}
+.dialer-log-entry {
+  display: flex;
+  gap: 6px;
+  padding: 5px 12px;
+  border-bottom: 1px solid var(--d-border);
+  line-height: 1.4;
+  align-items: flex-start;
+}
+.log-time   { color: var(--d-text3); flex-shrink: 0; }
+.log-success { color: #22c55e; }
+.log-error   { color: #ef4444; }
+.log-warn    { color: #eab308; }
+.log-info    { color: var(--d-text2); }
+.log-outgoing { color: var(--accent); }
+.log-incoming { color: #06b6d4; }
+
+/* ── Call History ── */
+.dialer-history {
+  max-height: 220px;
+  overflow-y: auto;
+}
+.dialer-history-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--d-border);
+  cursor: pointer;
+  transition: background 0.1s;
+}
+.dialer-history-row:hover { background: var(--d-hover); }
+.history-icon {
+  font-size: 11px;
+  width: 20px;
+  text-align: center;
+  flex-shrink: 0;
+}
+.history-outgoing { color: var(--accent); }
+.history-incoming { color: #22c55e; }
+.history-missed   { color: #ef4444; }
+.history-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.history-number {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--d-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.history-meta {
+  font-size: 10.5px;
+  color: var(--d-text3);
+}
+.history-call-btn {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: rgba(34,197,94,0.12);
+  border: none;
+  color: #22c55e;
+  font-size: 11px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background 0.12s, transform 0.1s;
+}
+.history-call-btn:hover:not(:disabled) { background: rgba(34,197,94,0.25); transform: scale(1.08); }
+.history-call-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+.dialer-clear-history {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 100%;
+  padding: 8px;
+  background: none;
+  border: none;
+  border-top: 1px solid var(--d-border);
+  color: var(--d-text3);
+  font-size: 11px;
+  cursor: pointer;
+  transition: color 0.12s;
+}
+.dialer-clear-history:hover { color: #ef4444; }
+
+/* ── Contacts ── */
+.dialer-contacts {
+  max-height: 220px;
+  overflow-y: auto;
+}
+.contact-add-btn {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  padding: 10px 12px;
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--d-border);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.1s;
+}
+.contact-add-btn:hover { background: var(--d-hover); }
+.contact-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--d-border);
+}
+.contact-avatar {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.contact-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+  min-width: 0;
+}
+.contact-name {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--d-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.contact-number {
+  font-size: 10.5px;
+  color: var(--d-text3);
+}
+.contact-edit-btn, .contact-del-btn {
+  width: 24px; height: 24px;
+  border-radius: 5px;
+  background: none;
+  border: none;
+  color: var(--d-text3);
+  font-size: 10px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: color 0.12s, background 0.12s;
+}
+.contact-edit-btn:hover { color: var(--accent); background: var(--d-hover); }
+.contact-del-btn:hover  { color: #ef4444; background: rgba(239,68,68,0.08); }
+
+/* Contact form */
+.contact-form {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.contact-input {
+  padding: 8px 10px;
+  border: 1px solid var(--d-border);
+  border-radius: 8px;
+  background: var(--d-bg3);
+  color: var(--d-text);
+  font-size: 12.5px;
+  outline: none;
+  transition: border-color 0.12s;
+}
+.contact-input:focus { border-color: var(--accent); }
+.contact-form-btns {
+  display: flex;
+  gap: 6px;
+}
+.contact-save-btn {
+  flex: 1;
+  padding: 7px 0;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  transition: opacity 0.12s;
+}
+.contact-save-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.contact-cancel-btn {
+  padding: 7px 12px;
+  background: var(--d-bg3);
+  color: var(--d-text2);
+  border: 1px solid var(--d-border);
+  border-radius: 8px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.12s;
+}
+.contact-cancel-btn:hover { background: var(--d-hover); }
+
+/* ── Transfer ── */
+.dialer-transfer {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.transfer-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--d-text2);
+}
+.transfer-input {
+  padding: 8px 10px;
+  border: 1px solid var(--d-border);
+  border-radius: 8px;
+  background: var(--d-bg3);
+  color: var(--d-text);
+  font-size: 12.5px;
+  outline: none;
+  transition: border-color 0.12s;
+}
+.transfer-input:focus { border-color: var(--accent); }
+.transfer-contacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.transfer-quick {
+  padding: 4px 8px;
+  background: var(--d-bg3);
+  border: 1px solid var(--d-border);
+  border-radius: 6px;
+  color: var(--d-text2);
+  font-size: 10.5px;
+  cursor: pointer;
+  transition: border-color 0.12s, color 0.12s;
+}
+.transfer-quick:hover { border-color: var(--accent); color: var(--accent); }
+.transfer-btns {
+  display: flex;
+  gap: 6px;
+}
+.transfer-blind-btn, .transfer-attended-btn {
+  flex: 1;
+  padding: 8px 0;
+  border: none;
+  border-radius: 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: opacity 0.12s;
+}
+.transfer-blind-btn {
+  background: var(--accent);
+  color: #fff;
+}
+.transfer-attended-btn {
+  background: #06b6d4;
+  color: #fff;
+}
+.transfer-blind-btn:disabled, .transfer-attended-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* Keypad */
+.dialer-keypad {
+  padding: 8px 14px 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.dialer-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.dialer-key {
+  height: 44px;
+  background: var(--d-key-bg);
+  border: 1px solid var(--d-key-bdr);
+  border-radius: 10px;
+  color: var(--d-text);
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.1s, transform 0.08s, border-color 0.1s;
+}
+.dialer-key:hover  { background: var(--d-hover); border-color: var(--accent); }
+.dialer-key:active { transform: scale(0.94); }
+
+/* Action bar */
+.dialer-actions {
+  padding: 10px 14px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.dialer-btn-call, .dialer-btn-hangup {
+  width: 52px; height: 52px;
+  border-radius: 50%; border: none;
+  font-size: 18px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: transform 0.1s, box-shadow 0.15s;
+}
+.dialer-btn-call {
+  background: #22c55e; color: #fff;
+  box-shadow: 0 3px 10px rgba(34,197,94,0.4);
+}
+.dialer-btn-call:hover:not(:disabled) { transform: scale(1.07); box-shadow: 0 4px 14px rgba(34,197,94,0.55); }
+.dialer-btn-call:disabled { opacity: 0.4; cursor: not-allowed; box-shadow: none; }
+.dialer-btn-hangup {
+  background: #ef4444; color: #fff;
+  box-shadow: 0 3px 10px rgba(239,68,68,0.4);
+}
+.dialer-btn-hangup:hover { transform: scale(1.07); box-shadow: 0 4px 14px rgba(239,68,68,0.55); }
+
+.dialer-act-btn {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  background: var(--d-key-bg);
+  border: 1px solid var(--d-key-bdr);
+  color: var(--d-text2);
+  font-size: 14px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: background 0.12s, color 0.12s, border-color 0.12s;
+}
+.dialer-act-btn:hover  { background: var(--d-hover); color: var(--d-text); }
+.active-red    { background: rgba(239,68,68,0.15) !important; border-color: #ef4444 !important; color: #ef4444 !important; }
+.active-yellow { background: rgba(234,179,8,0.15)  !important; border-color: #eab308 !important; color: #eab308 !important; }
+
+/* ── Volume slider ── */
+.dialer-volume {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 14px 10px;
+  font-size: 11px;
+  color: var(--d-text3);
+}
+.volume-slider {
+  flex: 1;
+  height: 4px;
+  -webkit-appearance: none;
+  appearance: none;
+  background: var(--d-border);
+  border-radius: 2px;
+  outline: none;
+  cursor: pointer;
+}
+.volume-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  background: var(--accent);
+  cursor: pointer;
+  border: none;
+}
+.volume-slider::-moz-range-thumb {
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  background: var(--accent);
+  cursor: pointer;
+  border: none;
+}
+.volume-val {
+  min-width: 28px;
+  text-align: right;
+  font-size: 10.5px;
+}
+
+/* Ringtone toggle */
+.ringtone-toggle {
+  background: none;
+  border: none;
+  color: #22c55e;
+  font-size: 13px;
+  cursor: pointer;
+  padding: 2px 4px;
+  border-radius: 4px;
+  transition: color 0.15s, background 0.15s;
+  margin-left: 2px;
+}
+.ringtone-toggle:hover {
+  background: var(--d-hover, rgba(255,255,255,0.08));
+}
+.ringtone-toggle.ringtone-off {
+  color: var(--d-text3, #6b7a92);
+  opacity: 0.6;
+}
+
+/* Status error */
+.dialer-status-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 8px 12px;
+  margin: 0 10px 10px;
+  background: rgba(239,68,68,0.08);
+  border: 1px solid rgba(239,68,68,0.20);
+  border-radius: 8px;
+  font-size: 11px;
+  color: #f87171;
+  line-height: 1.5;
+}
+.dialer-status-error i { flex-shrink: 0; margin-top: 1px; }
+
+/* ── Close confirmation overlay ── */
+.dialer-confirm-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.65);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 20;
+  border-radius: 16px;
+}
+.dialer-confirm {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px 20px;
+  text-align: center;
+  width: 260px;
+}
+.dialer-confirm-icon {
+  font-size: 28px;
+  color: #f59e0b;
+  margin-bottom: 10px;
+}
+.dialer-confirm-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-1);
+  margin-bottom: 8px;
+}
+.dialer-confirm-text {
+  font-size: 12px;
+  color: var(--text-2);
+  line-height: 1.5;
+  margin: 0 0 16px;
+}
+.dialer-confirm-btns {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.dialer-confirm-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: opacity 0.12s;
+}
+.dialer-confirm-btn:hover { opacity: 0.85; }
+.dialer-confirm-minimize {
+  background: #22c55e;
+  color: #fff;
+}
+.dialer-confirm-close {
+  background: #ef4444;
+  color: #fff;
+}
+.dialer-confirm-cancel {
+  background: none;
+  border: none;
+  color: var(--text-3);
+  font-size: 12px;
+  cursor: pointer;
+  margin-top: 10px;
+  padding: 4px 8px;
+}
+.dialer-confirm-cancel:hover { color: var(--text-1); }

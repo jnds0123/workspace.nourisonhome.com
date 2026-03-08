@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Name Branding Update - daSwitch / daSwitchUIX</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, sans-serif; line-height: 1.7; color: #1e293b; background: #f8fafc; padding: 2rem 1rem; }
+  .container { max-width: 960px; margin: 0 auto; background: #fff; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.08); padding: 3rem; }
+  h1 { font-size: 2rem; color: #0f172a; margin-bottom: .25rem; }
+  .subtitle { color: #64748b; font-size: .95rem; margin-bottom: 2rem; border-bottom: 2px solid #e2e8f0; padding-bottom: 1rem; }
+  h2 { font-size: 1.35rem; color: #0f172a; margin: 2.5rem 0 1rem; padding-bottom: .5rem; border-bottom: 1px solid #e2e8f0; }
+  h3 { font-size: 1.1rem; color: #334155; margin: 1.5rem 0 .75rem; }
+  p, li { font-size: .95rem; color: #334155; }
+  p { margin-bottom: .75rem; }
+  ul, ol { margin: .5rem 0 1rem 1.5rem; }
+  li { margin-bottom: .4rem; }
+  code { background: #f1f5f9; color: #be185d; padding: 2px 6px; border-radius: 4px; font-size: .88rem; font-family: 'Fira Code', 'Consolas', monospace; }
+  table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: .88rem; }
+  th, td { padding: .6rem .75rem; border: 1px solid #e2e8f0; text-align: left; }
+  th { background: #f1f5f9; font-weight: 600; color: #0f172a; }
+  tr:nth-child(even) { background: #f8fafc; }
+  .callout { background: #eff6ff; border-left: 4px solid #3b82f6; padding: 1rem 1.25rem; border-radius: 0 8px 8px 0; margin: 1rem 0; }
+  .callout i { color: #3b82f6; margin-right: .5rem; }
+  .callout-warn { background: #fef3c7; border-left: 4px solid #f59e0b; padding: 1rem 1.25rem; border-radius: 0 8px 8px 0; margin: 1rem 0; }
+  .callout-warn i { color: #f59e0b; margin-right: .5rem; }
+  .callout-green { background: #dcfce7; border-left: 4px solid #22c55e; padding: 1rem 1.25rem; border-radius: 0 8px 8px 0; margin: 1rem 0; }
+  .callout-green i { color: #22c55e; margin-right: .5rem; }
+  .brand-card { display: flex; align-items: center; gap: 16px; padding: 1.25rem; border-radius: 10px; margin: .75rem 0; }
+  .brand-old { background: #fee2e2; border: 1px solid #fecaca; }
+  .brand-new { background: #dcfce7; border: 1px solid #bbf7d0; }
+  .brand-icon { width: 52px; height: 52px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; color: #fff; flex-shrink: 0; }
+  .brand-icon-old { background: #ef4444; }
+  .brand-icon-new { background: #22c55e; }
+  .brand-label { font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .5px; color: #64748b; }
+  .brand-name { font-size: 1.3rem; font-weight: 700; color: #0f172a; }
+  .brand-desc { font-size: .85rem; color: #475569; margin-top: 2px; }
+  .arrow-row { text-align: center; font-size: 1.5rem; color: #6366f1; margin: .5rem 0; }
+  .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 1rem 0; }
+  .stat-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 1rem; text-align: center; }
+  .stat-num { font-size: 2rem; font-weight: 800; color: #6366f1; }
+  .stat-label { font-size: .8rem; color: #64748b; margin-top: 4px; }
+  .file-row { display: flex; align-items: center; gap: 10px; padding: .75rem 1rem; border-radius: 8px; margin: .4rem 0; }
+  .file-orig { background: #f1f5f9; border: 1px solid #e2e8f0; }
+  .file-new { background: #eff6ff; border: 1px solid #bfdbfe; }
+  .file-icon { color: #6366f1; font-size: 1rem; flex-shrink: 0; }
+  .file-path { font-family: 'Fira Code', monospace; font-size: .82rem; color: #334155; }
+  .file-badge { font-size: .7rem; font-weight: 600; padding: 2px 8px; border-radius: 10px; margin-left: auto; flex-shrink: 0; }
+  .badge-orig { background: #e2e8f0; color: #475569; }
+  .badge-new { background: #dbeafe; color: #1e40af; }
+  .total-row { font-weight: 700; background: #eff6ff !important; }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 2px solid #e2e8f0; text-align: center; color: #94a3b8; font-size: .85rem; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1><i class="fa-solid fa-tags" style="color:#6366f1"></i> Name Branding Update</h1>
+<div class="subtitle">
+  <strong>daSwitch / daSwitchUIX</strong> &mdash; Product Name Rebranding for External Documentation<br>
+  Author: Jim Mallari &nbsp;|&nbsp; Date: 2026-03-08 &nbsp;|&nbsp; Version: 1.0
+</div>
+
+<!-- ── Section 1: Overview ── -->
+<h2><i class="fa-solid fa-circle-info" style="color:#3b82f6"></i> 1. Overview</h2>
+<p>This document records the product name rebranding applied to external-facing documentation. The underlying software, codebase, databases, and server configurations remain <strong>unchanged</strong> &mdash; only the documentation copies have been updated to use the new brand names.</p>
+
+<div class="callout-warn">
+  <i class="fa-solid fa-triangle-exclamation"></i>
+  <strong>Important:</strong> No code, database names, file paths, or server configurations were modified. The original documents are preserved alongside the new branded copies.
+</div>
+
+<!-- ── Section 2: Brand Mapping ── -->
+<h2><i class="fa-solid fa-right-left" style="color:#6366f1"></i> 2. Brand Name Mapping</h2>
+<p>The following name replacements were applied across all branded document copies:</p>
+
+<h3><i class="fa-solid fa-phone" style="color:#22c55e"></i> Media Server / SIP Engine</h3>
+<div class="brand-card brand-old">
+  <div class="brand-icon brand-icon-old"><i class="fa-solid fa-phone"></i></div>
+  <div>
+    <div class="brand-label">Old Name</div>
+    <div class="brand-name">FreeSWITCH</div>
+    <div class="brand-desc">Open-source SIP/media server &mdash; also <code>freeswitch</code> in paths and configs</div>
+  </div>
+</div>
+<div class="arrow-row"><i class="fa-solid fa-arrow-down"></i></div>
+<div class="brand-card brand-new">
+  <div class="brand-icon brand-icon-new"><i class="fa-solid fa-phone"></i></div>
+  <div>
+    <div class="brand-label">New Name</div>
+    <div class="brand-name">daSwitch</div>
+    <div class="brand-desc">Branded SIP/media engine &mdash; also <code>daswitch</code> in lowercase references</div>
+  </div>
+</div>
+
+<h3 style="margin-top:2rem"><i class="fa-solid fa-desktop" style="color:#6366f1"></i> PBX Admin / Web Interface</h3>
+<div class="brand-card brand-old">
+  <div class="brand-icon brand-icon-old"><i class="fa-solid fa-desktop"></i></div>
+  <div>
+    <div class="brand-label">Old Name</div>
+    <div class="brand-name">FusionPBX</div>
+    <div class="brand-desc">Open-source PBX web admin &mdash; also <code>fusionpbx</code> in database/path references</div>
+  </div>
+</div>
+<div class="arrow-row"><i class="fa-solid fa-arrow-down"></i></div>
+<div class="brand-card brand-new">
+  <div class="brand-icon brand-icon-new"><i class="fa-solid fa-desktop"></i></div>
+  <div>
+    <div class="brand-label">New Name</div>
+    <div class="brand-name">daSwitchUIX</div>
+    <div class="brand-desc">Branded PBX admin interface &mdash; <code>daswitchpbx</code> for database/path references</div>
+  </div>
+</div>
+
+<h3 style="margin-top:2rem"><i class="fa-solid fa-list" style="color:#f59e0b"></i> Complete Replacement Rules</h3>
+<table>
+  <thead>
+    <tr><th>Find (Original)</th><th>Replace With</th><th>Context</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>FreeSWITCH</code></td><td><code>daSwitch</code></td><td>Proper case &mdash; product name in prose</td></tr>
+    <tr><td><code>freeswitch</code></td><td><code>daswitch</code></td><td>Lowercase &mdash; config paths, system references</td></tr>
+    <tr><td><code>FusionPBX</code></td><td><code>daSwitchUIX</code></td><td>Proper case &mdash; product name in prose</td></tr>
+    <tr><td><code>fusionpbx</code></td><td><code>daswitchpbx</code></td><td>Lowercase &mdash; database name, cache paths</td></tr>
+  </tbody>
+</table>
+
+<!-- ── Section 3: Documents Affected ── -->
+<h2><i class="fa-solid fa-file-lines" style="color:#f59e0b"></i> 3. Documents Affected</h2>
+
+<h3><i class="fa-solid fa-file-alt" style="color:#3b82f6"></i> Document 1: System Requirements &amp; Capacity Planning</h3>
+<div class="file-row file-orig">
+  <i class="fa-solid fa-file-lines file-icon"></i>
+  <span class="file-path">docs/html/system-requirements-50-users.html</span>
+  <span class="file-badge badge-orig">Original &mdash; Unchanged</span>
+</div>
+<div class="file-row file-new">
+  <i class="fa-solid fa-file-circle-check file-icon"></i>
+  <span class="file-path">docs/html/daswitch-system-requirements-capacity-planning.html</span>
+  <span class="file-badge badge-new">New &mdash; Branded</span>
+</div>
+
+<table>
+  <thead>
+    <tr><th>Find</th><th>Replace</th><th>Count</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>FreeSWITCH</code></td><td><code>daSwitch</code></td><td style="text-align:center">18</td></tr>
+    <tr><td><code>freeswitch</code></td><td><code>daswitch</code></td><td style="text-align:center">4</td></tr>
+    <tr><td><code>FusionPBX</code></td><td><code>daSwitchUIX</code></td><td style="text-align:center">6</td></tr>
+    <tr class="total-row"><td colspan="2" style="text-align:right">Subtotal</td><td style="text-align:center">28</td></tr>
+  </tbody>
+</table>
+
+<h3 style="margin-top:1.5rem"><i class="fa-solid fa-list-ol" style="color:#6366f1"></i> Detailed Change Log &mdash; System Requirements</h3>
+<table>
+  <thead>
+    <tr><th style="width:50px">#</th><th>Section / Context</th><th>Original Text</th><th>Branded Text</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>1</td><td>RAM Baseline Table &mdash; SIP media server row</td><td><code>FreeSWITCH</code> &mdash; 200-500 MB</td><td><code>daSwitch</code> &mdash; 200-500 MB</td></tr>
+    <tr><td>2</td><td>RAM Baseline Table &mdash; PostgreSQL description</td><td><code>FusionPBX</code> DB, CDR, configuration</td><td><code>daSwitchUIX</code> DB, CDR, configuration</td></tr>
+    <tr><td>3</td><td>RAM Baseline Table &mdash; Apache description</td><td><code>FusionPBX</code> web, workspace API</td><td><code>daSwitchUIX</code> web, workspace API</td></tr>
+    <tr><td>4</td><td>Network Ports Table &mdash; port 5080</td><td>SIP External (<code>FreeSWITCH</code>)</td><td>SIP External (<code>daSwitch</code>)</td></tr>
+    <tr><td>5</td><td>Network Ports Table &mdash; port 5160</td><td>SIP Internal (<code>FreeSWITCH</code>)</td><td>SIP Internal (<code>daSwitch</code>)</td></tr>
+    <tr><td>6</td><td>Network Ports Table &mdash; ports 16384-32768</td><td>RTP Media (<code>FreeSWITCH</code>)</td><td>RTP Media (<code>daSwitch</code>)</td></tr>
+    <tr><td>7</td><td>Storage Table &mdash; CDR database row</td><td><code>FusionPBX</code> Database (CDR)</td><td><code>daSwitchUIX</code> Database (CDR)</td></tr>
+    <tr><td>8</td><td>Storage Table &mdash; log files row</td><td><code>FreeSWITCH</code> Logs</td><td><code>daSwitch</code> Logs</td></tr>
+    <tr><td>9</td><td>Software Stack Table &mdash; SIP engine row</td><td><code>FreeSWITCH</code> 1.10.12</td><td><code>daSwitch</code> 1.10.12</td></tr>
+    <tr><td>10</td><td>Software Stack Table &mdash; PostgreSQL description</td><td><code>FusionPBX</code> database</td><td><code>daSwitchUIX</code> database</td></tr>
+    <tr><td>11</td><td>Software Stack Table &mdash; PBX admin row</td><td><code>FusionPBX</code> 5.5.8</td><td><code>daSwitchUIX</code> 5.5.8</td></tr>
+    <tr><td>12</td><td>Software Stack Table &mdash; PHP description</td><td><code>FusionPBX</code> + workspace API</td><td><code>daSwitchUIX</code> + workspace API</td></tr>
+    <tr><td>13</td><td>Architecture Diagram &mdash; ASCII art</td><td>[Kamailio] --SIP--> [<code>FreeSWITCH</code>]</td><td>[Kamailio] --SIP--> [<code>daSwitch</code>]</td></tr>
+    <tr><td>14</td><td>Multi-Server Table &mdash; media server role (200 users)</td><td><code>FreeSWITCH</code>, Kamailio</td><td><code>daSwitch</code>, Kamailio</td></tr>
+    <tr><td>15</td><td>Multi-Server Table &mdash; media server 1 (500+ users)</td><td><code>FreeSWITCH</code> (primary), Kamailio</td><td><code>daSwitch</code> (primary), Kamailio</td></tr>
+    <tr><td>16</td><td>Multi-Server Table &mdash; media server 2 (500+ users)</td><td><code>FreeSWITCH</code> (overflow/failover)</td><td><code>daSwitch</code> (overflow/failover)</td></tr>
+    <tr><td>17</td><td>Key insight paragraph &mdash; CPU consumer (2 occurrences)</td><td><code>FreeSWITCH</code> media processing... isolating <code>FreeSWITCH</code></td><td><code>daSwitch</code> media processing... isolating <code>daSwitch</code></td></tr>
+    <tr><td>18</td><td>Section heading &mdash; Tuning section title</td><td>12. <code>FreeSWITCH</code> Tuning</td><td>12. <code>daSwitch</code> Tuning</td></tr>
+    <tr><td>19</td><td>ulimits config block &mdash; 4 lines</td><td><code>freeswitch</code> soft nofile / hard nofile / soft core / hard core</td><td><code>daswitch</code> soft nofile / hard nofile / soft core / hard core</td></tr>
+    <tr><td>20</td><td>Monitoring Table &mdash; status row (2 occurrences)</td><td><code>FreeSWITCH</code> status... <code>FreeSWITCH</code> process down</td><td><code>daSwitch</code> status... <code>daSwitch</code> process down</td></tr>
+    <tr><td>21</td><td>Changelog description text</td><td>...database tuning, <code>FreeSWITCH</code> tuning, multi-server...</td><td>...database tuning, <code>daSwitch</code> tuning, multi-server...</td></tr>
+  </tbody>
+</table>
+
+<h3 style="margin-top:2.5rem"><i class="fa-solid fa-file-alt" style="color:#3b82f6"></i> Document 2: Database Schema Reference</h3>
+<div class="file-row file-orig">
+  <i class="fa-solid fa-file-lines file-icon"></i>
+  <span class="file-path">docs/html/fusionpbx-database-schema.html</span>
+  <span class="file-badge badge-orig">Original &mdash; Unchanged</span>
+</div>
+<div class="file-row file-new">
+  <i class="fa-solid fa-file-circle-check file-icon"></i>
+  <span class="file-path">docs/html/daswitch-database-schema-reference.html</span>
+  <span class="file-badge badge-new">New &mdash; Branded</span>
+</div>
+
+<table>
+  <thead>
+    <tr><th>Find</th><th>Replace</th><th>Count</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>FusionPBX</code></td><td><code>daSwitchUIX</code></td><td style="text-align:center">9</td></tr>
+    <tr><td><code>FreeSWITCH</code></td><td><code>daSwitch</code></td><td style="text-align:center">2</td></tr>
+    <tr><td><code>fusionpbx</code></td><td><code>daswitchpbx</code></td><td style="text-align:center">4</td></tr>
+    <tr class="total-row"><td colspan="2" style="text-align:right">Subtotal</td><td style="text-align:center">15</td></tr>
+  </tbody>
+</table>
+
+<h3 style="margin-top:1.5rem"><i class="fa-solid fa-list-ol" style="color:#6366f1"></i> Detailed Change Log &mdash; Database Schema</h3>
+<table>
+  <thead>
+    <tr><th style="width:50px">#</th><th>Section / Context</th><th>Original Text</th><th>Branded Text</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>1</td><td>HTML <code>&lt;title&gt;</code> tag</td><td><code>FusionPBX</code> Database Schema Reference</td><td><code>daSwitchUIX</code> Database Schema Reference</td></tr>
+    <tr><td>2</td><td>Page heading &mdash; main <code>&lt;h1&gt;</code></td><td><code>FusionPBX</code> Database Schema Reference</td><td><code>daSwitchUIX</code> Database Schema Reference</td></tr>
+    <tr><td>3</td><td>Header metadata &mdash; database label</td><td>Database: <code>fusionpbx</code> (PostgreSQL)</td><td>Database: <code>daswitchpbx</code> (PostgreSQL)</td></tr>
+    <tr><td>4</td><td>Overview info card &mdash; nullability note</td><td>All <code>FusionPBX</code> columns nullable except PKs</td><td>All <code>daSwitchUIX</code> columns nullable except PKs</td></tr>
+    <tr><td>5</td><td>v_call_center_agents table &mdash; user_uuid description</td><td>Linked <code>FusionPBX</code> user</td><td>Linked <code>daSwitchUIX</code> user</td></tr>
+    <tr><td>6</td><td>v_xml_cdr table &mdash; xml column description</td><td>Raw <code>FreeSWITCH</code> CDR XML</td><td>Raw <code>daSwitch</code> CDR XML</td></tr>
+    <tr><td>7</td><td>ws_users table &mdash; sync_fusion column description</td><td>Sync with <code>FusionPBX</code> (default true)</td><td>Sync with <code>daSwitchUIX</code> (default true)</td></tr>
+    <tr><td>8</td><td>Sample Data section &mdash; intro paragraph</td><td>Live data from the <code>fusionpbx</code> database</td><td>Live data from the <code>daswitchpbx</code> database</td></tr>
+    <tr><td>9</td><td>Architecture Notes &mdash; FK constraints card</td><td>managed by <code>FusionPBX</code> PHP code and Lua scripts</td><td>managed by <code>daSwitchUIX</code> PHP code and Lua scripts</td></tr>
+    <tr><td>10</td><td>Architecture Notes &mdash; Lua XML handlers card</td><td><code>FusionPBX</code> uses Lua scripts... generate <code>FreeSWITCH</code> XML</td><td><code>daSwitchUIX</code> uses Lua scripts... generate <code>daSwitch</code> XML</td></tr>
+    <tr><td>11</td><td>Architecture Notes &mdash; cache layer card</td><td>File cache at /var/cache/<code>fusionpbx</code>/</td><td>File cache at /var/cache/<code>daswitchpbx</code>/</td></tr>
+    <tr><td>12</td><td>Architecture Notes &mdash; ws_* tables card</td><td>unlike <code>FusionPBX</code> v_* tables</td><td>unlike <code>daSwitchUIX</code> v_* tables</td></tr>
+    <tr><td>13</td><td>Footer &mdash; database label</td><td><code>FusionPBX</code> Database: <code>fusionpbx</code></td><td><code>daSwitchUIX</code> Database: <code>daswitchpbx</code></td></tr>
+  </tbody>
+</table>
+
+<!-- ── Section 4: Summary Stats ── -->
+<h2><i class="fa-solid fa-chart-bar" style="color:#22c55e"></i> 4. Summary</h2>
+
+<div class="stat-grid">
+  <div class="stat-card">
+    <div class="stat-num">43</div>
+    <div class="stat-label">Total Replacements</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-num">2</div>
+    <div class="stat-label">Documents Branded</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-num">2</div>
+    <div class="stat-label">Originals Preserved</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-num">0</div>
+    <div class="stat-label">Code Files Changed</div>
+  </div>
+</div>
+
+<div class="callout-green">
+  <i class="fa-solid fa-circle-check"></i>
+  <strong>Verification:</strong> Zero instances of <code>FreeSWITCH</code>, <code>freeswitch</code>, <code>FusionPBX</code>, or <code>fusionpbx</code> remain in the branded copies. All original documents are preserved with their original naming intact.
+</div>
+
+<!-- ── Section 5: File Inventory ── -->
+<h2><i class="fa-solid fa-folder-open" style="color:#6366f1"></i> 5. Complete File Inventory</h2>
+
+<h3><i class="fa-solid fa-lock" style="color:#64748b"></i> Original Documents (Unchanged)</h3>
+<div class="file-row file-orig">
+  <i class="fa-regular fa-file file-icon"></i>
+  <span class="file-path">docs/html/system-requirements-50-users.html</span>
+</div>
+<div class="file-row file-orig">
+  <i class="fa-regular fa-file file-icon"></i>
+  <span class="file-path">docs/html/fusionpbx-database-schema.html</span>
+</div>
+<div class="file-row file-orig">
+  <i class="fa-regular fa-file file-icon"></i>
+  <span class="file-path">public/kb/system-requirements-50-users.html</span>
+</div>
+<div class="file-row file-orig">
+  <i class="fa-regular fa-file file-icon"></i>
+  <span class="file-path">public/kb/fusionpbx-database-schema.html</span>
+</div>
+
+<h3><i class="fa-solid fa-wand-magic-sparkles" style="color:#6366f1"></i> Branded Copies (New)</h3>
+<div class="file-row file-new">
+  <i class="fa-solid fa-file-circle-check file-icon"></i>
+  <span class="file-path">docs/html/daswitch-system-requirements-capacity-planning.html</span>
+</div>
+<div class="file-row file-new">
+  <i class="fa-solid fa-file-circle-check file-icon"></i>
+  <span class="file-path">docs/html/daswitch-database-schema-reference.html</span>
+</div>
+<div class="file-row file-new">
+  <i class="fa-solid fa-file-circle-check file-icon"></i>
+  <span class="file-path">public/kb/daswitch-system-requirements-capacity-planning.html</span>
+</div>
+<div class="file-row file-new">
+  <i class="fa-solid fa-file-circle-check file-icon"></i>
+  <span class="file-path">public/kb/daswitch-database-schema-reference.html</span>
+</div>
+
+<!-- ── Section 6: What Was NOT Changed ── -->
+<h2><i class="fa-solid fa-shield-halved" style="color:#ef4444"></i> 6. What Was NOT Changed</h2>
+<p>The following remain completely untouched to ensure system stability:</p>
+<ul>
+  <li><i class="fa-solid fa-code" style="color:#64748b"></i> <strong>Source code</strong> &mdash; All <code>.jsx</code>, <code>.js</code>, <code>.css</code>, <code>.php</code> files unchanged</li>
+  <li><i class="fa-solid fa-database" style="color:#64748b"></i> <strong>PostgreSQL database</strong> &mdash; Database name remains <code>fusionpbx</code>, all table names unchanged (<code>v_extensions</code>, <code>v_users</code>, etc.)</li>
+  <li><i class="fa-solid fa-server" style="color:#64748b"></i> <strong>Server configs</strong> &mdash; Kamailio, FreeSWITCH, nginx, Apache configs untouched</li>
+  <li><i class="fa-solid fa-folder" style="color:#64748b"></i> <strong>File paths</strong> &mdash; <code>/var/cache/fusionpbx/</code>, <code>/usr/share/freeswitch/</code>, <code>/var/www/fusionpbx/</code> remain as-is</li>
+  <li><i class="fa-solid fa-globe" style="color:#64748b"></i> <strong>Domain names</strong> &mdash; <code>fusion.jedapps.com</code>, <code>workspace.jedapps.com</code> unchanged</li>
+  <li><i class="fa-solid fa-key" style="color:#64748b"></i> <strong>Environment variables</strong> &mdash; All <code>.env</code> values, API tokens, and credentials unchanged</li>
+  <li><i class="fa-solid fa-book" style="color:#64748b"></i> <strong>Original documents</strong> &mdash; All original HTML and Word docs preserved at their original paths</li>
+</ul>
+
+<div class="callout">
+  <i class="fa-solid fa-lightbulb"></i>
+  <strong>Rationale:</strong> Branding changes are applied only to external-facing documentation copies. Internal systems continue to use the upstream project names (FreeSWITCH, FusionPBX) to maintain compatibility with community resources, documentation, and software updates.
+</div>
+
+<footer>
+  <p><i class="fa-solid fa-phone-volume"></i> Telephony Management System &mdash; workspace.jedapps.com &mdash; Generated 2026-03-08</p>
+</footer>
+
+</div>
+</body>
+</html>

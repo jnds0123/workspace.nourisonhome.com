@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WebRTC Extension-to-Extension Calling — Full Incident Report &amp; Fix</title>
+  <style>
+    body { font-family: 'Segoe UI', Arial, sans-serif; max-width: 960px; margin: 40px auto; padding: 0 28px 60px; color: #1a1a1a; line-height: 1.75; }
+    h1 { font-size: 2rem; color: #1d3557; border-bottom: 3px solid #1d3557; padding-bottom: 14px; margin-bottom: 6px; }
+    h2 { font-size: 1.45rem; color: #1d3557; margin-top: 2.5rem; padding-left: 14px; border-left: 5px solid #457b9d; }
+    h3 { font-size: 1.1rem; color: #2c3e50; margin-top: 1.8rem; }
+    h4 { font-size: 1rem; color: #555; margin-top: 1.4rem; font-style: italic; }
+    code { background: #f1f3f5; padding: 2px 7px; border-radius: 4px; font-family: 'Courier New', monospace; font-size: 0.88em; color: #c0392b; }
+    pre { background: #1e1e2e; color: #cdd6f4; padding: 18px 22px; border-radius: 8px; overflow-x: auto; font-size: 0.86em; line-height: 1.65; margin: 1rem 0; }
+    pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
+    pre .comment { color: #6c7086; }
+    pre .key { color: #89dceb; }
+    table { width: 100%; border-collapse: collapse; margin: 1.2rem 0; font-size: 0.94em; }
+    th { background: #1d3557; color: white; padding: 10px 15px; text-align: left; font-weight: 600; }
+    td { padding: 9px 15px; border-bottom: 1px solid #dee2e6; vertical-align: top; }
+    tr:nth-child(even) td { background: #f8f9fa; }
+    .meta { color: #666; font-size: 0.9rem; margin-bottom: 2rem; border-bottom: 1px solid #eee; padding-bottom: 12px; }
+    .callout { padding: 13px 18px; border-radius: 0 6px 6px 0; margin: 1.2rem 0; font-size: 0.95em; }
+    .callout.info { background: #e8f4f8; border-left: 5px solid #457b9d; }
+    .callout.warning { background: #fff8e1; border-left: 5px solid #f59e0b; }
+    .callout.success { background: #d4edda; border-left: 5px solid #28a745; }
+    .callout.error { background: #fdecea; border-left: 5px solid #dc3545; }
+    .step { display: flex; gap: 14px; margin: 1rem 0; align-items: flex-start; }
+    .step-num { background: #1d3557; color: white; border-radius: 50%; width: 30px; height: 30px; min-width: 30px; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 0.85rem; margin-top: 3px; }
+    .toc { background: #f8f9fa; border: 1px solid #dee2e6; border-radius: 6px; padding: 18px 22px; margin: 2rem 0; }
+    .toc h4 { margin: 0 0 10px; color: #1d3557; font-style: normal; }
+    .toc ol { margin: 0; padding-left: 22px; }
+    .toc li { margin: 4px 0; }
+    .toc a { color: #457b9d; text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+    .error-box { background: #1e1e2e; color: #f38ba8; padding: 14px 18px; border-radius: 6px; font-family: 'Courier New', monospace; font-size: 0.86em; margin: 1rem 0; white-space: pre-wrap; }
+    .log-box { background: #1e1e2e; color: #a6e3a1; padding: 14px 18px; border-radius: 6px; font-family: 'Courier New', monospace; font-size: 0.84em; margin: 1rem 0; white-space: pre-wrap; line-height: 1.5; }
+    .diff-add { color: #a6e3a1; }
+    .diff-del { color: #f38ba8; }
+    hr { border: none; border-top: 2px solid #e9ecef; margin: 2.5rem 0; }
+  </style>
+</head>
+<body>
+
+<h1>WebRTC Extension-to-Extension Calling<br>Full Incident Report &amp; Fix</h1>
+<p class="meta">
+  <strong>Project:</strong> Workspace MS &nbsp;|&nbsp;
+  <strong>Server:</strong> 52.188.199.139 (Azure VM, private IP: 172.17.0.4) &nbsp;|&nbsp;
+  <strong>Date Resolved:</strong> March 7, 2026 &nbsp;|&nbsp;
+  <strong>Status:</strong> Fully Resolved
+</p>
+
+<div class="toc">
+  <h4>Table of Contents</h4>
+  <ol>
+    <li><a href="#s1">System Architecture</a></li>
+    <li><a href="#s2">Issues Reported</a></li>
+    <li><a href="#s3">Issue 1 — New Users Not Getting SIP Extensions</a></li>
+    <li><a href="#s4">Issue 2 — Extension-to-Extension Calls Not Ringing</a>
+      <ol>
+        <li><a href="#s4a">Root Cause A: Old Bridge Action in Dialplan</a></li>
+        <li><a href="#s4b">Root Cause B: FusionPBX Dialplan Cache</a></li>
+        <li><a href="#s4c">Root Cause C: Kamailio Has No WS Routing for FS-Originated INVITEs</a></li>
+      </ol>
+    </li>
+    <li><a href="#s5">Issue 3 — Call Connects but No Audio</a>
+      <ol>
+        <li><a href="#s5a">Root Cause A: Missing DTLS Fingerprint</a></li>
+        <li><a href="#s5b">Root Cause B: Wrong ICE Candidate IP in SDP</a></li>
+      </ol>
+    </li>
+    <li><a href="#s6">All Fixes Applied</a></li>
+    <li><a href="#s7">Verified Call Flow (Post-Fix)</a></li>
+    <li><a href="#s8">Maintenance Reference</a></li>
+  </ol>
+</div>
+
+<hr>
+
+<h2 id="s1">1. System Architecture</h2>
+
+<pre><code>                    ┌─────────────────────────────────────┐
+                    │         Azure VM                    │
+                    │  Public IP:  52.188.199.139         │
+                    │  Private IP: 172.17.0.4             │
+                    │                                     │
+  Browser           │  nginx (:443)                       │
+  (SIP.js/WebRTC)   │    ├─ /        → Vite :5173        │
+  ──WSS:443/wss──►  │    ├─ /wss     → Kamailio :8088    │
+                    │    └─ /pbx     → FusionPBX :80     │
+                    │                                     │
+                    │  Kamailio 5.8                       │
+                    │    listen: 0.0.0.0:5060 (SIP)       │
+                    │    listen: 0.0.0.0:8088 (WebSocket) │
+                    │    advertise: 172.17.0.4            │
+                    │          │                          │
+                    │          │ UDP/TCP :5060            │
+                    │          ▼                          │
+                    │  FreeSWITCH 1.10                    │
+                    │    sofia/internal: 172.17.0.4:5160  │
+                    │    sofia/external: 172.17.0.4:5080  │
+                    │    ext-rtp-ip: 52.188.199.139       │
+                    │    (FusionPBX managed)              │
+                    └─────────────────────────────────────┘</code></pre>
+
+<h3>Component Roles</h3>
+<table>
+  <tr><th>Component</th><th>Role</th><th>Key Address</th></tr>
+  <tr><td>nginx</td><td>TLS termination, reverse proxy</td><td>0.0.0.0:443</td></tr>
+  <tr><td>Kamailio</td><td>SIP proxy, WebSocket↔SIP bridge, htable routing</td><td>127.0.0.1:8088 (WS), 172.17.0.4:5060 (SIP)</td></tr>
+  <tr><td>FreeSWITCH</td><td>SIP B2BUA, media processing, dialplan execution</td><td>172.17.0.4:5160</td></tr>
+  <tr><td>FusionPBX</td><td>FreeSWITCH web admin, PostgreSQL config store</td><td>PostgreSQL: fusionpbx DB</td></tr>
+  <tr><td>Browser clients</td><td>SIP.js WebRTC softphone</td><td>Connects via WSS to nginx</td></tr>
+</table>
+
+<hr>
+
+<h2 id="s2">2. Issues Reported</h2>
+
+<ol>
+  <li><strong>New users created in User Management did not get a SIP extension</strong> — the dialer showed "No SIP extension found for your account"</li>
+  <li><strong>Extension-to-extension calls did not ring</strong> — calling 1002 from 1001 produced no ring on the callee's device</li>
+  <li><strong>After fixes to ringing, calls connected but had no audio</strong> — both dials showed "In Call" but neither party could hear the other</li>
+</ol>
+
+<hr>
+
+<h2 id="s3">3. Issue 1 — New Users Not Getting SIP Extensions</h2>
+
+<h3>Problem</h3>
+<p>
+  When an admin created a new user in the User Management page, the existing <code>sip_assign</code>
+  API action only mapped an <em>existing</em> extension to the user's email. It did not create
+  a new extension in FreeSWITCH. New users therefore had no entry in <code>v_extensions</code>
+  and no password, so the SIP client could not register.
+</p>
+
+<h3>Diagnosis</h3>
+<p>
+  Checking <code>ws_user_extensions</code> and <code>v_extensions</code> tables confirmed
+  newly created users had no extension record. The user portal showed the error:
+</p>
+<div class="error-box">No SIP extension found for your account.
+Assign one in FusionPBX under Accounts → Extensions.</div>
+
+<h3>Fix — Backend: New API Actions in user_api.php</h3>
+<p>Two new API actions were added to <code>/var/www/fusionpbx/app/workspace/user_api.php</code>:</p>
+
+<h4>Action: sip_next_ext</h4>
+<p>Returns the next available extension number in the 10xx range by querying the max existing extension:</p>
+<pre><code>if ($action === 'sip_next_ext') {
+    $stmt = $pdo->prepare(
+        "SELECT COALESCE(MAX(extension::integer), 1000) + 1 AS next_ext
+         FROM v_extensions
+         WHERE domain_uuid = ?
+         AND extension ~ '^10[0-9]{2}$'"
+    );
+    $stmt->execute([$domain_uuid]);
+    $row = $stmt->fetch(PDO::FETCH_ASSOC);
+    echo json_encode(['ok' => true, 'extension' => (string)$row['next_ext']]);
+    exit;
+}</code></pre>
+
+<h4>Action: sip_provision</h4>
+<p>
+  Creates the full SIP extension record in FreeSWITCH, maps the email to the extension,
+  and clears the FusionPBX XML cache so it takes effect immediately:
+</p>
+<pre><code>if ($action === 'sip_provision') {
+    $email     = trim($body['email'] ?? '');
+    $user_name = trim($body['name'] ?? '');
+    $extension = trim($body['extension'] ?? '');
+
+    // Auto-assign next available extension if not specified
+    if (!$extension) {
+        $stmt = $pdo->prepare("SELECT COALESCE(MAX(extension::integer), 1000) + 1
+                               FROM v_extensions WHERE domain_uuid = ?
+                               AND extension ~ '^10[0-9]{2}$'");
+        $stmt->execute([$domain_uuid]);
+        $extension = (string)$stmt->fetchColumn();
+    }
+
+    // Generate a strong 16-character SIP password
+    $chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789!@#$';
+    $sip_pwd = '';
+    for ($i = 0; $i < 16; $i++) {
+        $sip_pwd .= $chars[random_int(0, strlen($chars) - 1)];
+    }
+
+    // Insert into v_extensions
+    $stmt = $pdo->prepare("
+        INSERT INTO v_extensions
+            (extension_uuid, domain_uuid, extension, password,
+             effective_caller_id_name, effective_caller_id_number,
+             user_context, enabled)
+        VALUES (gen_random_uuid(), ?, ?, ?, ?, ?, 'fusion.jedapps.com', true)
+        ON CONFLICT (domain_uuid, extension) DO NOTHING
+    ");
+    $stmt->execute([$domain_uuid, $extension, $sip_pwd, $user_name, $extension]);
+
+    // Map email → extension
+    $stmt = $pdo->prepare("
+        INSERT INTO ws_user_extensions (workspace_email, extension)
+        VALUES (?, ?)
+        ON CONFLICT (workspace_email) DO UPDATE SET extension = EXCLUDED.extension
+    ");
+    $stmt->execute([$email, $extension]);
+
+    // Clear FusionPBX XML cache
+    array_map('unlink', glob('/var/cache/fusionpbx/*.xml'));
+
+    echo json_encode(['ok' => true, 'extension' => $extension, 'sip_password' => $sip_pwd]);
+    exit;
+}</code></pre>
+
+<h3>Fix — Frontend: UserManagement.jsx</h3>
+<p>
+  The Add User modal was updated to pre-fetch and pre-fill the next extension number,
+  and <code>handleSave()</code> was changed to call <code>sip_provision</code> for new
+  users instead of <code>sip_assign</code>:
+</p>
+<pre><code>// Pre-fill extension when opening the Add User modal
+async function openAdd() {
+    setEditId(null); setForm(BLANK); setShowModal(true);
+    try {
+        const res = await fetch(SYNC_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ token: SYNC_TOKEN, action: 'sip_next_ext' })
+        });
+        const data = await res.json();
+        if (data.ok) setForm(prev => ({ ...prev, sipExtension: data.extension }));
+    } catch { /* non-critical — user can type manually */ }
+}
+
+// In handleSave(): use sip_provision for new users
+const sipAction = isNew ? 'sip_provision' : 'sip_assign';
+const sipBody = isNew
+    ? { token: SYNC_TOKEN, action: sipAction,
+        email: form.email.trim(), name: form.name.trim(),
+        extension: form.sipExtension.trim() }
+    : { token: SYNC_TOKEN, action: sipAction,
+        email: form.email.trim(), extension: form.sipExtension.trim(),
+        sip_password: form.sipPassword.trim() || null };</code></pre>
+
+<hr>
+
+<h2 id="s4">4. Issue 2 — Extension-to-Extension Calls Not Ringing</h2>
+
+<h2 id="s4a">4a. Root Cause A: Old Bridge Action in Dialplan</h2>
+
+<h3>Problem</h3>
+<p>
+  FreeSWITCH's <code>Local_Extension</code> dialplan used the bridge action:
+</p>
+<pre><code>&lt;action application="bridge" data="user/$1@fusion.jedapps.com"/&gt;</code></pre>
+<p>
+  The <code>user/</code> dial string instructs FreeSWITCH to look up the callee's
+  current SIP registration directly. Since the browser registered via WebSocket
+  (Contact header with <code>transport=ws</code>), FreeSWITCH attempted to bridge
+  directly to the WebSocket contact URI — which it cannot do natively on outbound legs.
+</p>
+
+<h3>Error Observed in FreeSWITCH Log</h3>
+<div class="error-box">sofia/internal/1001@fusion.jedapps.com EXECUTE bridge(user/1002@fusion.jedapps.com)
+[WARNING] mod_sofia.c: 503 No transport</div>
+
+<h3>Fix</h3>
+<p>
+  Changed the bridge to route via Kamailio (port 5060) using a clean SIP URI,
+  so Kamailio can intercept and route it to the correct WebSocket connection.
+  The channel variable <code>{media_webrtc=true}</code> was also added to enable
+  DTLS-SRTP on the outbound leg for WebRTC compatibility.
+</p>
+<pre><code><span class="diff-del">-- Before:</span>
+&lt;action application="bridge" data="user/$1@fusion.jedapps.com"/&gt;
+
+<span class="diff-add">-- After:</span>
+&lt;action application="bridge" data="{media_webrtc=true}sofia/internal/sip:$1@172.17.0.4:5060"/&gt;</code></pre>
+
+<p>Applied via PostgreSQL:</p>
+<pre><code>UPDATE v_dialplans
+SET dialplan_xml = replace(dialplan_xml,
+    '&lt;action application="bridge" data="user/$1@fusion.jedapps.com"/&gt;',
+    '&lt;action application="bridge" data="{media_webrtc=true}sofia/internal/sip:$1@172.17.0.4:5060"/&gt;')
+WHERE dialplan_name = 'Local_Extension';</code></pre>
+
+<h3>Why <code>{media_webrtc=true}</code>?</h3>
+<p>
+  Without this channel variable, FreeSWITCH generates a standard SDP (plain RTP)
+  for the outbound leg. Browsers require DTLS-SRTP and include a DTLS fingerprint
+  check. Without the fingerprint in FS's SDP, the browser rejects it with:
+</p>
+<div class="error-box">Answer failed: Failed to execute 'setRemoteDescription' on 'RTCPeerConnection':
+Failed to set remote offer sdp: Called with SDP without DTLS fingerprint.</div>
+<p>
+  Setting <code>media_webrtc=true</code> tells FreeSWITCH to enable ICE and include
+  an <code>a=fingerprint</code> attribute in its SDP, which is required by all WebRTC browsers.
+</p>
+
+<hr>
+
+<h2 id="s4b">4b. Root Cause B: FusionPBX Dialplan Cache</h2>
+
+<h3>Problem</h3>
+<p>
+  After updating <code>v_dialplans</code> in PostgreSQL, calls continued to execute
+  the old bridge action. FreeSWITCH still logged:
+</p>
+<div class="log-box">EXECUTE bridge(user/1002@fusion.jedapps.com)</div>
+
+<h3>Explanation</h3>
+<p>
+  FusionPBX uses a Lua XML handler (<code>app.lua xml_handler</code>) that serves
+  dynamic dialplan XML to FreeSWITCH on demand. To reduce database load, the handler
+  caches the generated XML to files in <code>/var/cache/fusionpbx/</code>.
+  The dialplan cache file is named after the SIP domain context, e.g.
+  <code>dialplan.fusion.jedapps.com</code>.
+</p>
+<p>
+  As long as this file exists, the Lua handler returns the cached XML without
+  re-querying the database — even after the database has been updated.
+</p>
+
+<h3>Fix</h3>
+<pre><code>sudo rm -f /var/cache/fusionpbx/dialplan.* /var/cache/fusionpbx/directory.*</code></pre>
+<p>
+  After deletion, the next call forces the Lua handler to re-query PostgreSQL
+  and regenerate the cache with the updated bridge action.
+</p>
+
+<div class="callout warning">
+  <strong>Important:</strong> This cache clear must be performed after <em>every</em>
+  dialplan change made directly in PostgreSQL. Changes made through the FusionPBX
+  web UI clear the cache automatically.
+</div>
+
+<h3>Verification</h3>
+<p>After the cache clear, FreeSWITCH log confirmed the new bridge action:</p>
+<div class="log-box">EXECUTE bridge({media_webrtc=true}sofia/internal/sip:1002@172.17.0.4:5060)</div>
+
+<hr>
+
+<h2 id="s4c">4c. Root Cause C: Kamailio Had No Routing for FS-Originated INVITEs</h2>
+
+<h3>Problem</h3>
+<p>
+  With the corrected bridge, FreeSWITCH sent an INVITE to Kamailio:
+</p>
+<pre><code>INVITE sip:1002@172.17.0.4:5060 SIP/2.0
+  (from FreeSWITCH at 172.17.0.4)</code></pre>
+<p>
+  Kamailio had no logic to handle this. It could not identify which active WebSocket
+  TCP connection belonged to extension 1002. The INVITE was dispatched back to
+  FreeSWITCH in a routing loop, and the callee never received it.
+</p>
+
+<h3>Solution Design</h3>
+<p>
+  When a browser registers, it establishes a persistent WebSocket TCP connection
+  through nginx to Kamailio. Kamailio assigns this connection a TCP alias in the format
+  <code>ip~port~proto</code> (e.g. <code>127.0.0.1~55932~6</code>). This alias is
+  embedded in the Contact header by <code>add_contact_alias()</code> and can be
+  decoded by <code>handle_ruri_alias()</code> to set the <code>$du</code> destination.
+</p>
+<p>
+  The fix adds an <strong>in-memory hash table</strong> (<code>htable</code> module)
+  that maps each extension number to its current WS TCP alias. This is written on
+  every REGISTER and read when FreeSWITCH sends an INVITE for that extension.
+</p>
+
+<h3>Fix — Kamailio htable Configuration</h3>
+<pre><code><span class="comment"># Load the htable module</span>
+loadmodule "htable.so"
+
+<span class="comment"># Define the hash table: 8 buckets, entries expire after 3600s</span>
+modparam("htable", "htable", "ws_conn=&gt;size=8;autoexpire=3600;")</code></pre>
+
+<h3>Fix — Store Alias on REGISTER</h3>
+<pre><code>if (is_method("REGISTER")) {
+    <span class="comment"># $tU = extension number from To: header (e.g. "1002")</span>
+    <span class="comment"># $si = source IP of the WS connection (127.0.0.1 via nginx)</span>
+    <span class="comment"># $sp = source port of the WS TCP connection</span>
+    <span class="comment"># proto 6 = TCP/WebSocket</span>
+    if ($tU != "") {
+        $sht(ws_conn=&gt;$tU) = $si + "~" + $sp + "~6";
+        xlog("L_INFO", "[$ci] WS REGISTER: stored ws_conn[$tU]=$si~$sp~6\n");
+    }
+    add_contact_alias();
+}</code></pre>
+
+<h3>Fix — Route FS INVITEs to Browser via htable Lookup</h3>
+<pre><code><span class="comment"># All requests from FreeSWITCH (src_ip == 172.17.0.4)</span>
+if (src_ip == "172.17.0.4" &amp;&amp; !is_method("OPTIONS")) {
+    $var(callee) = $rU;   <span class="comment"># R-URI user = extension number</span>
+
+    if ($sht(ws_conn=&gt;$var(callee)) != $null) {
+        $var(ws_alias) = $sht(ws_conn=&gt;$var(callee));
+        xlog("L_INFO", "[$ci] FS-&gt;WS: ext=$var(callee) alias=$var(ws_alias)\n");
+
+        <span class="comment"># Rewrite R-URI to embed the TCP alias</span>
+        $ru = "sip:" + $var(callee) + "@ws.internal;alias=" + $var(ws_alias);
+
+        if (handle_ruri_alias()) {
+            <span class="comment"># $du is now set to the specific TCP connection</span>
+            record_route();
+            xlog("L_INFO", "[$ci] FS-&gt;WS routing $rm -&gt; $du\n");
+            route(RELAY); exit;
+        }
+    }
+
+    <span class="comment"># Fallback: alias already embedded in R-URI Contact</span>
+    if (handle_ruri_alias()) {
+        record_route();
+        route(RELAY); exit;
+    }
+
+    <span class="comment"># No route found — callee not registered via WebSocket</span>
+    xlog("L_WARN", "[$ci] FS-&gt;WS no route for ext=$var(callee)\n");
+    t_reply("480", "Temporarily Unavailable");
+    exit;
+}</code></pre>
+
+<h3>Verification</h3>
+<p>Kamailio log after fix confirmed routing:</p>
+<div class="log-box">INFO: [abc123] WS REGISTER: stored ws_conn[1002]=127.0.0.1~57608~6
+INFO: [def456] FS-&gt;WS htable: INVITE ext=1002 alias=127.0.0.1~57608~6
+INFO: [def456] FS-&gt;WS routing INVITE -&gt; sip:127.0.0.1:57608;transport=ws</div>
+<p>
+  The INVITE was being delivered to 1002's browser. The call was ringing.
+</p>
+
+<hr>
+
+<h2 id="s5">5. Issue 3 — Call Connects but No Audio</h2>
+
+<h2 id="s5a">5a. Root Cause A: Missing DTLS Fingerprint (Initial)</h2>
+
+<h3>Error</h3>
+<div class="error-box">Answer failed: Failed to execute 'setRemoteDescription' on 'RTCPeerConnection':
+Failed to set remote offer sdp: Called with SDP without DTLS fingerprint.</div>
+
+<h3>Cause</h3>
+<p>
+  This error occurred on calls attempted <em>before</em> the cache was cleared.
+  The old dialplan was still running <code>bridge(user/1002@...)</code> without
+  <code>{media_webrtc=true}</code>. FreeSWITCH generated a plain RTP SDP with no
+  <code>a=fingerprint</code> line. All WebRTC browsers require DTLS and reject
+  SDPs missing this attribute.
+</p>
+
+<h3>Fix</h3>
+<p>
+  Resolved by clearing the FusionPBX cache (section 4b) and the dialplan update
+  with <code>{media_webrtc=true}</code> (section 4a). Once the updated dialplan
+  was loaded, FreeSWITCH included <code>a=fingerprint:sha-256 ...</code> and
+  <code>a=setup:active</code> in its SDP.
+</p>
+
+<hr>
+
+<h2 id="s5b">5b. Root Cause B: Wrong ICE Candidate IP in SDP</h2>
+
+<h3>Error</h3>
+<p>
+  After the fingerprint fix, calls showed "In Call" on both sides but there was complete silence.
+  Inspecting the FreeSWITCH local SDP (logged at DEBUG level) revealed:
+</p>
+<div class="log-box">v=0
+o=FreeSWITCH 1772836949 1772836951 IN IP4 172.17.0.4
+s=FreeSWITCH
+c=IN IP4 172.17.0.4
+m=audio 25426 UDP/TLS/RTP/SAVPF 9 126 13
+a=fingerprint:sha-256 84:2E:08:AE:28:A0:AF:A7:14:1B:F6:92:...
+a=setup:active
+a=ice-ufrag:WWVRpTSO9ILFcuuZ
+a=ice-pwd:xfbEpDywhk3sesf1fidqtHjd
+<strong>a=candidate:4973538013 1 udp 2130706431 172.17.0.4 25426 typ host generation 0</strong>
+a=end-of-candidates</div>
+
+<h3>Analysis</h3>
+<p>
+  FreeSWITCH is advertising <code>172.17.0.4:25426</code> as its sole ICE candidate.
+  This is the server's private Azure VNET IP — <strong>not reachable from the public internet</strong>.
+</p>
+<p>
+  FreeSWITCH has <code>ext-rtp-ip = 52.188.199.139</code> configured in the FusionPBX
+  sofia profile settings. However, this value is only applied when FreeSWITCH's NAT
+  detection logic triggers — which requires the incoming INVITE to originate from a
+  "NATted" (external) IP address. Since all INVITEs arrive at FS from Kamailio at
+  <code>172.17.0.4</code> (the same host), FreeSWITCH considers the call local and
+  uses <code>rtp-ip</code> (<code>172.17.0.4</code>) directly in the ICE candidates,
+  ignoring <code>ext-rtp-ip</code>.
+</p>
+<p>
+  The DTLS handshake sequence was:
+</p>
+<pre><code>FreeSWITCH: DTLS state OFF -&gt; HANDSHAKE
+<span class="comment"># FS sends ICE STUN probes to browser's public IP (100.35.37.51) — succeeds</span>
+<span class="comment"># Browser sends ICE STUN probes to 172.17.0.4:25426 — FAILS (unreachable private IP)</span>
+<span class="comment"># ICE connectivity never established</span>
+<span class="comment"># DTLS never reaches READY state</span>
+<span class="comment"># Audio never flows</span>
+<span class="comment"># Call hangs up after media timeout</span></code></pre>
+
+<h3>Fix — Kamailio SDP Rewrite in Transit</h3>
+<p>
+  Since FreeSWITCH cannot be made to advertise the correct external IP (it cannot bind
+  to <code>52.188.199.139</code> — Azure handles that via NAT), the fix is applied at
+  the Kamailio proxy layer. Kamailio intercepts all SDP bodies originating from
+  FreeSWITCH and rewrites the private IP to the public IP before forwarding them
+  to browser clients.
+</p>
+<p>
+  This must be done in <strong>two route hooks</strong>:
+</p>
+<ul>
+  <li><code>branch_route[BRANCH_ONE]</code> — triggered when Kamailio is about to send
+    an outgoing INVITE from FS to a browser (the SDP is in the INVITE body)</li>
+  <li><code>onreply_route[REPLY_ONE]</code> — triggered when FS sends a 200 OK reply
+    (with SDP answer) back toward the caller's browser</li>
+</ul>
+<pre><code>branch_route[BRANCH_ONE] {
+    xlog("L_DBG", "[$ci] branch to $ru\n");
+    <span class="comment"># Rewrite FS private IP to public IP in SDP so WebRTC ICE works</span>
+    if (src_ip == "172.17.0.4" &amp;&amp; has_body("application/sdp")) {
+        subst_body('/172[.]17[.]0[.]4/52.188.199.139/g');
+        xlog("L_INFO", "[$ci] branch SDP rewrite 172.17.0.4 -&gt; 52.188.199.139\n");
+    }
+}
+
+onreply_route[REPLY_ONE] {
+    if (nat_uac_test("3")) {
+        fix_nated_contact();
+    }
+    <span class="comment"># Rewrite FS private IP to public IP in SDP so WebRTC ICE works</span>
+    if (src_ip == "172.17.0.4" &amp;&amp; has_body("application/sdp")) {
+        subst_body('/172[.]17[.]0[.]4/52.188.199.139/g');
+        xlog("L_INFO", "[$ci] reply SDP rewrite 172.17.0.4 -&gt; 52.188.199.139\n");
+    }
+}</code></pre>
+
+<h4>Why <code>subst_body()</code> and not <code>subst()</code>?</h4>
+<p>
+  <code>subst()</code> applies the regex substitution to the entire SIP message including
+  headers. <code>subst_body()</code> applies only to the message body (the SDP).
+  This is safer as it avoids accidentally modifying IP addresses in SIP headers like
+  Via, Contact, or Record-Route.
+</p>
+<h4>Why the <code>[.]</code> regex notation for dots?</h4>
+<p>
+  In POSIX regex, <code>.</code> matches any character. Using <code>[.]</code> (a
+  character class containing only a dot) matches a literal dot without needing a backslash
+  escape, which can be interpreted differently across regex engines.
+</p>
+
+<h3>Effect of the Rewrite</h3>
+<p>After the fix, the browser receives:</p>
+<div class="log-box">c=IN IP4 52.188.199.139
+a=candidate:4973538013 1 udp 2130706431 52.188.199.139 25426 typ host generation 0</div>
+<p>
+  The browser now sends ICE STUN binding requests to <code>52.188.199.139:25426</code>.
+  Azure's 1:1 NAT forwards these to <code>172.17.0.4:25426</code> (FreeSWITCH's bound RTP port).
+  Simultaneously, FreeSWITCH sends STUN probes to the browser's srflx candidate
+  (<code>100.35.37.51:port</code>), which succeeds via Azure outbound NAT.
+</p>
+
+<h3>Verification — DTLS Completion in FreeSWITCH Log</h3>
+<div class="log-box">INFO: switch_rtp.c: Changing audio DTLS state from OFF to HANDSHAKE
+INFO: switch_rtp.c: Changing audio DTLS state from HANDSHAKE to SETUP
+INFO: switch_rtp.c: Changing audio DTLS state from SETUP to READY</div>
+<p>
+  The <code>READY</code> state confirms DTLS-SRTP is fully established.
+  G722 audio was confirmed flowing bidirectionally.
+</p>
+
+<hr>
+
+<h2 id="s6">6. All Fixes Applied — Summary Table</h2>
+
+<table>
+  <tr><th>#</th><th>File / System</th><th>Change</th><th>Problem Solved</th></tr>
+  <tr>
+    <td>1</td>
+    <td>PostgreSQL <code>v_dialplans</code></td>
+    <td>Bridge action changed from <code>user/$1@fusion.jedapps.com</code> to <code>{media_webrtc=true}sofia/internal/sip:$1@172.17.0.4:5060</code></td>
+    <td>503 No transport; SDP without DTLS fingerprint</td>
+  </tr>
+  <tr>
+    <td>2</td>
+    <td>FusionPBX cache<br><code>/var/cache/fusionpbx/</code></td>
+    <td>Deleted <code>dialplan.*</code> and <code>directory.*</code> files after DB change</td>
+    <td>Old bridge action persisting after DB update</td>
+  </tr>
+  <tr>
+    <td>3</td>
+    <td><code>/etc/kamailio/kamailio.cfg</code></td>
+    <td>Added <code>htable</code> module + <code>ws_conn</code> table; REGISTER handler stores extension→WS TCP alias; FS-to-browser routing via htable lookup with proper null guard</td>
+    <td>FS INVITEs not reaching browser's WebSocket connection</td>
+  </tr>
+  <tr>
+    <td>4</td>
+    <td><code>/etc/kamailio/kamailio.cfg</code></td>
+    <td>Added <code>subst_body()</code> in <code>branch_route</code> and <code>onreply_route</code> to replace <code>172.17.0.4</code> with <code>52.188.199.139</code> in SDP bodies from FS</td>
+    <td>ICE connectivity check failure (private IP in SDP); no audio / DTLS stuck at HANDSHAKE</td>
+  </tr>
+  <tr>
+    <td>5</td>
+    <td><code>user_api.php</code></td>
+    <td>Added <code>sip_next_ext</code> and <code>sip_provision</code> API actions</td>
+    <td>New users had no SIP extension created in FreeSWITCH</td>
+  </tr>
+  <tr>
+    <td>6</td>
+    <td><code>UserManagement.jsx</code></td>
+    <td>Add User modal pre-fetches next extension; calls <code>sip_provision</code> on save</td>
+    <td>New users had no SIP extension created in FreeSWITCH</td>
+  </tr>
+</table>
+
+<hr>
+
+<h2 id="s7">7. Verified Call Flow (Post-Fix)</h2>
+
+<div class="step"><div class="step-num">1</div><div>
+  <strong>Browser Registration</strong><br>
+  1001's browser connects via WSS → nginx → Kamailio (port 8088).<br>
+  Kamailio's REGISTER handler stores <code>ws_conn[1001] = 127.0.0.1~port~6</code>
+  in the htable and calls <code>add_contact_alias()</code> to embed the TCP alias
+  in the Contact header before forwarding the REGISTER to FreeSWITCH.
+</div></div>
+
+<div class="step"><div class="step-num">2</div><div>
+  <strong>Outbound INVITE (Caller Side)</strong><br>
+  1001 dials 1002. Browser sends <code>INVITE sip:1002@fusion.jedapps.com</code>
+  via WebSocket → nginx → Kamailio.<br>
+  Kamailio dispatches to FreeSWITCH (<code>ds_select_dst</code>, port 5160),
+  adds a Record-Route header, and relays.
+</div></div>
+
+<div class="step"><div class="step-num">3</div><div>
+  <strong>Dialplan Execution (FreeSWITCH)</strong><br>
+  FS matches the <code>Local_Extension</code> dialplan pattern <code>^(10[0-9][0-9])$</code>
+  and executes:
+  <pre><code>bridge({media_webrtc=true}sofia/internal/sip:1002@172.17.0.4:5060)</code></pre>
+  FS creates a new B2BUA leg and sends a fresh INVITE to Kamailio for extension 1002.
+  The <code>media_webrtc=true</code> variable enables DTLS-SRTP and ICE on this leg.
+</div></div>
+
+<div class="step"><div class="step-num">4</div><div>
+  <strong>htable Lookup and WS Routing (Kamailio)</strong><br>
+  Kamailio receives the FS INVITE with R-URI <code>sip:1002@172.17.0.4:5060</code>,
+  detects <code>src_ip == "172.17.0.4"</code>, looks up <code>ws_conn[1002]</code>
+  in the htable, gets the TCP alias, rewrites the R-URI to embed the alias, and
+  calls <code>handle_ruri_alias()</code> to set <code>$du</code> to the specific
+  WebSocket TCP connection.
+</div></div>
+
+<div class="step"><div class="step-num">5</div><div>
+  <strong>SDP Rewrite (Kamailio branch_route)</strong><br>
+  Before the INVITE is sent to 1002's browser, <code>branch_route[BRANCH_ONE]</code>
+  fires. <code>subst_body()</code> replaces all occurrences of <code>172.17.0.4</code>
+  with <code>52.188.199.139</code> in the SDP body. The browser now receives ICE
+  candidates pointing to the public IP.
+</div></div>
+
+<div class="step"><div class="step-num">6</div><div>
+  <strong>Callee Ringing</strong><br>
+  1002's browser receives the INVITE via its WebSocket connection.
+  The dialer shows "Incoming call from 1001" and rings. A 180 Ringing is sent back
+  through Kamailio → FS → Kamailio → 1001's browser.
+</div></div>
+
+<div class="step"><div class="step-num">7</div><div>
+  <strong>Call Answered — SDP Exchange</strong><br>
+  1002 answers. A 200 OK with 1002's SDP is sent → FS → Kamailio.
+  <code>onreply_route[REPLY_ONE]</code> fires for each reply from FS and rewrites
+  <code>172.17.0.4</code> → <code>52.188.199.139</code> in FS's SDP answer before
+  it reaches 1001's browser.
+</div></div>
+
+<div class="step"><div class="step-num">8</div><div>
+  <strong>ICE + DTLS Handshake</strong><br>
+  Both browsers perform ICE connectivity checks to <code>52.188.199.139:&lt;rtp-port&gt;</code>.
+  Azure NAT forwards the UDP to <code>172.17.0.4:&lt;rtp-port&gt;</code> (FreeSWITCH).
+  ICE succeeds, DTLS handshake completes (<code>OFF → HANDSHAKE → SETUP → READY</code>),
+  and SRTP audio flows bidirectionally via G722 codec.
+</div></div>
+
+<hr>
+
+<h2 id="s8">8. Maintenance Reference</h2>
+
+<h3>After Any Dialplan DB Change</h3>
+<pre><code>sudo rm -f /var/cache/fusionpbx/dialplan.* /var/cache/fusionpbx/directory.*</code></pre>
+
+<h3>Kamailio Restart</h3>
+<pre><code>sudo systemctl restart kamailio</code></pre>
+<p>
+  The <code>ws_conn</code> htable is in-memory and is cleared on restart.
+  Browser clients re-register automatically via SIP registration refresh (typically
+  within 30–60 seconds), restoring the htable entries. No manual intervention is needed.
+</p>
+
+<h3>Adding a New User with SIP Extension</h3>
+<ol>
+  <li>Open the Users page in the Workspace application</li>
+  <li>Click <strong>Add User</strong> — the SIP extension field auto-populates with the next available 10xx number</li>
+  <li>Fill in the user details and save — the extension is provisioned in FreeSWITCH automatically</li>
+  <li>The new user can log in and the dialer will register immediately</li>
+</ol>
+
+<h3>Key File Locations</h3>
+<table>
+  <tr><th>File</th><th>Purpose</th></tr>
+  <tr><td><code>/etc/kamailio/kamailio.cfg</code></td><td>Kamailio SIP proxy configuration</td></tr>
+  <tr><td><code>/etc/kamailio/dispatcher.list</code></td><td>FreeSWITCH destination: <code>1 sip:172.17.0.4:5160 0 0</code></td></tr>
+  <tr><td><code>/var/cache/fusionpbx/</code></td><td>FusionPBX Lua XML handler cache — clear after DB changes</td></tr>
+  <tr><td><code>/var/log/freeswitch/freeswitch.log</code></td><td>FreeSWITCH call logs and dialplan trace</td></tr>
+  <tr><td><code>/etc/freeswitch/tls/dtls-srtp.pem</code></td><td>FreeSWITCH DTLS certificate for WebRTC</td></tr>
+  <tr><td><code>/var/www/fusionpbx/app/workspace/user_api.php</code></td><td>Workspace SIP provisioning API</td></tr>
+</table>
+
+<h3>Diagnostic Commands</h3>
+<pre><code># Check active SIP registrations in FreeSWITCH
+sudo fs_cli -x "show registrations"
+
+# View real-time call logs (dialplan + bridge actions)
+sudo tail -f /var/log/freeswitch/freeswitch.log | grep -E "bridge|Local_Extension"
+
+# View Kamailio routing logs (htable, SDP rewrite)
+sudo journalctl -u kamailio -f | grep -E "FS-&gt;WS|SDP rewrite|REGISTER"
+
+# Reload dispatcher after list changes
+sudo kamcmd dispatcher.reload
+
+# Verify Kamailio config syntax before restart
+sudo kamailio -c /etc/kamailio/kamailio.cfg</code></pre>
+
+</body>
+</html>

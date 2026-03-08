@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Installation Overview</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      max-width: 860px;
+      margin: 40px auto;
+      padding: 0 24px;
+      color: #1a1a2e;
+      line-height: 1.7;
+    }
+    h1 {
+      font-size: 2rem;
+      border-bottom: 3px solid #4f46e5;
+      padding-bottom: 10px;
+      color: #1e1b4b;
+    }
+    h2 {
+      font-size: 1.3rem;
+      color: #3730a3;
+      margin-top: 36px;
+      border-left: 4px solid #4f46e5;
+      padding-left: 12px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0;
+    }
+    th {
+      background-color: #4f46e5;
+      color: #fff;
+      padding: 10px 14px;
+      text-align: left;
+    }
+    td {
+      padding: 9px 14px;
+      border-bottom: 1px solid #e0e0e0;
+    }
+    tr:nth-child(even) td {
+      background-color: #f5f5ff;
+    }
+    code {
+      background: #eef2ff;
+      color: #3730a3;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.9em;
+    }
+    .meta {
+      color: #6b7280;
+      font-size: 0.9rem;
+      margin-bottom: 32px;
+    }
+    ul {
+      padding-left: 20px;
+    }
+    li {
+      margin: 6px 0;
+    }
+    .note {
+      background: #fef9c3;
+      border-left: 4px solid #eab308;
+      padding: 10px 16px;
+      border-radius: 4px;
+      margin-top: 24px;
+      font-size: 0.95rem;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Project Installation Overview</h1>
+  <p class="meta">
+    Project: workspace &nbsp;|&nbsp;
+    Platform: Ubuntu 24.04 LTS &nbsp;|&nbsp;
+    Date: 2026-03-06
+  </p>
+
+  <h2>1. Runtime &amp; Package Manager</h2>
+  <table>
+    <thead>
+      <tr><th>Tool</th><th>Version</th><th>Notes</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Node.js</td><td>22.22.1</td><td>Installed via NodeSource repository</td></tr>
+      <tr><td>npm</td><td>10.9.4</td><td>Bundled with Node.js</td></tr>
+    </tbody>
+  </table>
+
+  <h2>2. Frontend Framework</h2>
+  <table>
+    <thead>
+      <tr><th>Package</th><th>Version</th><th>Role</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>React</td><td>^19.2.0</td><td>UI library</td></tr>
+      <tr><td>React DOM</td><td>^19.2.0</td><td>React renderer for the browser</td></tr>
+    </tbody>
+  </table>
+
+  <h2>3. Build Tool</h2>
+  <table>
+    <thead>
+      <tr><th>Package</th><th>Version</th><th>Role</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Vite</td><td>^7.3.1</td><td>Development server &amp; production bundler</td></tr>
+      <tr><td>@vitejs/plugin-react</td><td>^5.1.1</td><td>React fast-refresh &amp; JSX transform</td></tr>
+    </tbody>
+  </table>
+
+  <h2>4. Styling</h2>
+  <table>
+    <thead>
+      <tr><th>Package</th><th>Version</th><th>Role</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Tailwind CSS</td><td>^4.2.1</td><td>Utility-first CSS framework</td></tr>
+      <tr><td>@tailwindcss/vite</td><td>^4.2.1</td><td>Tailwind v4 Vite plugin (replaces postcss config)</td></tr>
+    </tbody>
+  </table>
+
+  <h2>5. Progressive Web App (PWA)</h2>
+  <table>
+    <thead>
+      <tr><th>Package</th><th>Version</th><th>Role</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>vite-plugin-pwa</td><td>^1.2.0</td><td>Auto-generates service worker &amp; web manifest</td></tr>
+      <tr><td>workbox-window</td><td>^7.4.0</td><td>Service worker lifecycle management</td></tr>
+    </tbody>
+  </table>
+
+  <h2>6. Native Mobile (Capacitor)</h2>
+  <table>
+    <thead>
+      <tr><th>Package</th><th>Version</th><th>Role</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>@capacitor/core</td><td>^8.2.0</td><td>Cross-platform native runtime bridge</td></tr>
+      <tr><td>@capacitor/cli</td><td>^8.2.0</td><td>CLI for Capacitor commands</td></tr>
+      <tr><td>@capacitor/ios</td><td>^8.2.0</td><td>iOS native platform support</td></tr>
+      <tr><td>@capacitor/android</td><td>^8.2.0</td><td>Android native platform support</td></tr>
+    </tbody>
+  </table>
+  <p>Capacitor configuration: <code>appId: com.example.myapp</code>, <code>webDir: dist</code></p>
+
+  <h2>7. Native Language</h2>
+  <table>
+    <thead>
+      <tr><th>Tool</th><th>Version</th><th>Notes</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Swift</td><td>6.1 RELEASE</td><td>Installed system-wide at <code>/usr/local/bin/swift</code>. Used for iOS native development via Capacitor or server-side Swift on Linux.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>8. Configuration Files</h2>
+  <ul>
+    <li><code>vite.config.js</code> — Registers React, Tailwind CSS, and PWA plugins</li>
+    <li><code>src/index.css</code> — Contains <code>@import "tailwindcss"</code> entry point</li>
+    <li><code>capacitor.config.json</code> — Capacitor app config pointing to <code>dist/</code></li>
+  </ul>
+
+  <h2>9. Project Structure</h2>
+  <ul>
+    <li><code>/home/jmallari/workspace</code> — Project root</li>
+    <li><code>workspace/src</code> — React source files</li>
+    <li><code>workspace/dist</code> — Production build output</li>
+    <li><code>workspace/docs/html</code> — HTML documentation</li>
+    <li><code>workspace/docs/word</code> — Word documentation</li>
+  </ul>
+
+  <div class="note">
+    <strong>Note:</strong> Swift on Linux shows a <code>libc</code> warning — this is expected behaviour on Linux. The compiler is fully functional for CLI and server-side Swift projects. Full iOS/macOS native development requires Xcode running on macOS.
+  </div>
+
+</body>
+</html>

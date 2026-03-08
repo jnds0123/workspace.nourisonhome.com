@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Workspace Hub</title>
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
+    crossorigin="anonymous"
+    referrerpolicy="no-referrer"
+  />
+  <style>
+    /* ── Theme Variables ── */
+    :root,
+    [data-theme="dark"] {
+      --bg-base:    #0c0c1a;
+      --bg-sidebar: #10101e;
+      --bg-card:    #171727;
+      --bg-card2:   #1c1c2e;
+      --bg-hover:   #1e1e32;
+      --bg-input:   #1a1a2c;
+      --border:     #252540;
+      --text-1:     #e2e2f0;
+      --text-2:     #8888b0;
+      --text-3:     #50507a;
+      --accent:     #6366f1;
+      --accent-hov: #4f46e5;
+      --accent-dim: rgba(99,102,241,0.14);
+      --scrollbar:  #2a2a44;
+    }
+    [data-theme="light"] {
+      --bg-base:    #f0f2f8;
+      --bg-sidebar: #ffffff;
+      --bg-card:    #ffffff;
+      --bg-card2:   #f7f8ff;
+      --bg-hover:   #eef0ff;
+      --bg-input:   #f4f5ff;
+      --border:     #e4e6f0;
+      --text-1:     #1a1835;
+      --text-2:     #64748b;
+      --text-3:     #94a3b8;
+      --accent:     #4f46e5;
+      --accent-hov: #4338ca;
+      --accent-dim: rgba(79,70,229,0.10);
+      --scrollbar:  #d4d7f0;
+    }
+
+    /* ── Reset ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    button { cursor: pointer; border: none; background: none; font-family: inherit; }
+    input  { font-family: inherit; }
+    b      { font-weight: 600; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      font-size: 14px;
+      background: var(--bg-base);
+      color: var(--text-1);
+      height: 100vh;
+      overflow: hidden;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    /* ── App Shell ── */
+    .app-shell { display: flex; height: 100vh; overflow: hidden; }
+
+    /* ── Sidebar ── */
+    .sidebar {
+      width: 220px; min-width: 220px;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      display: flex; flex-direction: column;
+      transition: width 0.22s ease, min-width 0.22s ease;
+      overflow: hidden;
+    }
+    .sidebar.collapsed { width: 58px; min-width: 58px; }
+
+    .sidebar-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px 12px 16px;
+      border-bottom: 1px solid var(--border);
+      min-height: 64px;
+    }
+    .logo { display: flex; flex-direction: column; line-height: 1.15; }
+    .logo-main { font-size: 15px; font-weight: 700; color: var(--text-1); }
+    .logo-sub  { font-size: 11px; font-weight: 600; color: var(--accent); }
+
+    .collapse-btn {
+      width: 28px; height: 28px; border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--text-2); font-size: 11px; flex-shrink: 0;
+      transition: background 0.15s, color 0.15s;
+    }
+    .collapse-btn:hover { background: var(--bg-hover); color: var(--text-1); }
+
+    .sidebar-nav {
+      flex: 1; padding: 10px 8px;
+      display: flex; flex-direction: column; gap: 2px;
+      overflow-y: auto; scrollbar-width: none;
+    }
+    .sidebar-nav::-webkit-scrollbar { display: none; }
+
+    .nav-item {
+      display: flex; align-items: center; gap: 11px;
+      padding: 9px 10px; border-radius: 8px;
+      color: var(--text-2); font-size: 13.5px; font-weight: 500;
+      white-space: nowrap; width: 100%; text-align: left;
+      transition: background 0.15s, color 0.15s;
+    }
+    .nav-item i       { width: 16px; text-align: center; flex-shrink: 0; font-size: 13px; }
+    .nav-item:hover   { background: var(--bg-hover); color: var(--text-1); }
+    .nav-item.active  { background: var(--accent-dim); color: var(--accent); }
+    .nav-item.active i{ color: var(--accent); }
+
+    .sidebar-footer {
+      padding: 12px 8px; border-top: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .sidebar-user { display: flex; align-items: center; gap: 9px; padding: 4px; }
+    .sidebar-user-info { display: flex; flex-direction: column; overflow: hidden; }
+    .sidebar-user-name { font-size: 12.5px; font-weight: 600; color: var(--text-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sidebar-user-role { font-size: 11px; color: var(--text-2); }
+    .footer-label { font-size: 11px; color: var(--text-3); padding: 0 6px; }
+
+    /* ── Avatars ── */
+    .avatar {
+      width: 34px; height: 34px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 700; color: #fff;
+      flex-shrink: 0; letter-spacing: 0.3px; user-select: none;
+    }
+    .avatar-sm { width: 30px; height: 30px; font-size: 11px; }
+    .avatar-xs { width: 26px; height: 26px; font-size: 10px; }
+
+    /* ── Main Wrap ── */
+    .main-wrap { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
+
+    /* ── Topbar ── */
+    .topbar {
+      height: 60px; min-height: 60px;
+      background: var(--bg-sidebar); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 20px; gap: 14px;
+    }
+    .search-wrap { position: relative; flex: 1; max-width: 340px; }
+    .search-icon {
+      position: absolute; left: 11px; top: 50%; transform: translateY(-50%);
+      color: var(--text-3); font-size: 12px; pointer-events: none;
+    }
+    .search-input {
+      width: 100%; background: var(--bg-input);
+      border: 1px solid var(--border); border-radius: 8px;
+      padding: 8px 12px 8px 34px; color: var(--text-1); font-size: 13px; outline: none;
+      transition: border-color 0.15s;
+    }
+    .search-input::placeholder { color: var(--text-3); }
+    .search-input:focus { border-color: var(--accent); }
+
+    .topbar-right { display: flex; align-items: center; gap: 8px; }
+    .btn-new-ticket {
+      display: flex; align-items: center; gap: 7px;
+      background: var(--accent); color: #fff;
+      border-radius: 8px; padding: 8px 16px;
+      font-size: 13px; font-weight: 600; transition: background 0.15s;
+    }
+    .btn-new-ticket:hover { background: var(--accent-hov); }
+    .icon-btn {
+      width: 34px; height: 34px; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--text-2); font-size: 15px; transition: background 0.15s, color 0.15s;
+    }
+    .icon-btn:hover { background: var(--bg-hover); color: var(--text-1); }
+
+    /* ── Content ── */
+    .content {
+      flex: 1; overflow-y: auto; padding: 28px 28px 48px;
+      scrollbar-width: thin; scrollbar-color: var(--scrollbar) transparent;
+    }
+    .content::-webkit-scrollbar       { width: 6px; }
+    .content::-webkit-scrollbar-thumb { background: var(--scrollbar); border-radius: 3px; }
+    .content::-webkit-scrollbar-track { background: transparent; }
+
+    .page-heading       { margin-bottom: 24px; }
+    .page-heading h1    { font-size: 22px; font-weight: 700; color: var(--text-1); margin-bottom: 4px; }
+    .page-heading p     { font-size: 13px; color: var(--text-2); }
+
+    /* ── Stats Grid ── */
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(4,1fr);
+      gap: 16px; margin-bottom: 18px;
+    }
+    .stat-card {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 18px 20px; display: flex; align-items: center; gap: 16px;
+      transition: background 0.15s;
+    }
+    .stat-card:hover { background: var(--bg-hover); }
+    .stat-icon-box {
+      width: 46px; height: 46px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 17px; color: #fff; flex-shrink: 0;
+    }
+    .stat-icon-box.blue   { background: #3b82f6; }
+    .stat-icon-box.purple { background: #8b5cf6; }
+    .stat-icon-box.green  { background: #22c55e; }
+    .stat-icon-box.orange { background: #f97316; }
+    .stat-val   { font-size: 28px; font-weight: 700; line-height: 1; color: var(--text-1); }
+    .stat-label { font-size: 12px; color: var(--text-2); margin-top: 3px; }
+
+    /* ── Mid Grid ── */
+    .mid-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 18px; }
+
+    /* ── Card ── */
+    .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+    .card-heading {
+      font-size: 14px; font-weight: 600; color: var(--text-1);
+      margin-bottom: 16px; display: flex; align-items: center; gap: 8px;
+    }
+    .card-heading i { color: var(--text-2); font-size: 13px; }
+
+    .pill-list  { display: flex; flex-direction: column; gap: 13px; }
+    .pill-row   { display: flex; align-items: center; gap: 10px; }
+    .dot        { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+    .pill-label { flex: 1; color: var(--text-2); font-size: 13px; }
+    .pill-count { font-size: 13px; font-weight: 600; color: var(--text-1); }
+
+    .team-list   { display: flex; flex-direction: column; gap: 11px; }
+    .team-row    { display: flex; align-items: center; gap: 10px; }
+    .team-info   { display: flex; flex-direction: column; }
+    .team-name   { font-size: 13px; font-weight: 500; color: var(--text-1); }
+    .team-status { font-size: 11px; color: var(--text-2); display: flex; align-items: center; gap: 5px; margin-top: 2px; }
+    .status-online { color: #22c55e; font-size: 8px; }
+
+    /* ── Live Status ── */
+    .live-top {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 10px; margin-bottom: 14px;
+    }
+    .live-title { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--text-1); }
+    .live-title i { color: var(--accent); }
+    .version { font-size: 11px; color: var(--text-3); font-weight: 400; }
+    .live-badges { display: flex; gap: 7px; flex-wrap: wrap; }
+    .lbadge {
+      display: flex; align-items: center; gap: 5px; font-size: 12px;
+      color: var(--text-2); background: var(--bg-card2);
+      border: 1px solid var(--border); border-radius: 20px; padding: 4px 11px;
+    }
+    .lbadge.green { color: #22c55e; border-color: rgba(34,197,94,.30); background: rgba(34,197,94,.08); }
+
+    .live-meta {
+      display: flex; flex-wrap: wrap; gap: 18px;
+      padding: 12px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+      margin-bottom: 16px; font-size: 12.5px; color: var(--text-2);
+    }
+    .live-meta i { color: var(--text-3); margin-right: 4px; }
+    .live-meta b { color: var(--text-1); font-weight: 600; }
+    .warn { color: #f59e0b !important; }
+
+    .live-grid {
+      display: grid; grid-template-columns: repeat(4,1fr);
+      gap: 1px; background: var(--border); border-radius: 8px; overflow: hidden;
+    }
+    .live-panel { background: var(--bg-card2); padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+    .live-panel-title { font-size: 11px; font-weight: 700; color: var(--text-3); letter-spacing: 0.6px; margin-bottom: 4px; }
+    .live-row { display: flex; align-items: center; gap: 9px; }
+    .live-row-info { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .live-row-name { font-size: 13px; font-weight: 500; color: var(--text-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .live-row-sub  { font-size: 11px; color: var(--text-2); }
+    .live-empty    { font-size: 12.5px; color: var(--text-3); }
+    .trunk-online  { color: #22c55e; font-size: 9px; flex-shrink: 0; }
+
+    .badge-avail,
+    .badge-online {
+      font-size: 11px; font-weight: 600; color: #22c55e;
+      background: rgba(34,197,94,.10); border: 1px solid rgba(34,197,94,.25);
+      border-radius: 20px; padding: 2px 9px; white-space: nowrap; flex-shrink: 0;
+    }
+    .badge-idle {
+      font-size: 11px; font-weight: 600; color: var(--text-2);
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 20px; padding: 2px 9px; white-space: nowrap; flex-shrink: 0;
+    }
+
+    /* ── FAB ── */
+    .fab {
+      position: fixed; bottom: 24px; right: 24px;
+      width: 48px; height: 48px; background: var(--accent); color: #fff;
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-size: 18px; box-shadow: 0 4px 16px rgba(99,102,241,.45);
+      transition: background 0.15s, transform 0.15s; z-index: 100;
+    }
+    .fab:hover { background: var(--accent-hov); transform: scale(1.08); }
+
+    /* ── Responsive ── */
+    @media (max-width: 1100px) {
+      .stats-grid { grid-template-columns: repeat(2,1fr); }
+      .mid-grid   { grid-template-columns: 1fr 1fr; }
+      .live-grid  { grid-template-columns: repeat(2,1fr); }
+    }
+    @media (max-width: 720px) {
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+      .mid-grid   { grid-template-columns: 1fr; }
+      .live-grid  { grid-template-columns: 1fr 1fr; }
+      .sidebar    { display: none; }
+      .content    { padding: 16px 16px 60px; }
+      .topbar     { padding: 0 14px; }
+      .btn-new-ticket span { display: none; }
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="logo" id="logo-block">
+        <span class="logo-main">Workspace</span>
+        <span class="logo-sub">Hub</span>
+      </div>
+      <button class="collapse-btn" onclick="toggleSidebar()">
+        <i class="fa-solid fa-chevron-left" id="collapse-icon"></i>
+      </button>
+    </div>
+    <nav class="sidebar-nav">
+      <button class="nav-item active"   onclick="setNav(this)"><i class="fa-solid fa-gauge"></i>      <span>Dashboard</span></button>
+      <button class="nav-item"          onclick="setNav(this)"><i class="fa-solid fa-video"></i>      <span>CAMS</span></button>
+      <button class="nav-item"          onclick="setNav(this)"><i class="fa-solid fa-ticket"></i>     <span>All Tickets</span></button>
+      <button class="nav-item"          onclick="setNav(this)"><i class="fa-solid fa-bookmark"></i>   <span>My Tickets</span></button>
+      <button class="nav-item"          onclick="setNav(this)"><i class="fa-solid fa-phone"></i>      <span>Calls</span></button>
+      <button class="nav-item"          onclick="setNav(this)"><i class="fa-solid fa-square-check"></i><span>Tasks</span></button>
+      <button class="nav-item"          onclick="setNav(this)"><i class="fa-solid fa-book"></i>       <span>Knowledge Base</span></button>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="avatar" style="background:#4f46e5">WA</div>
+        <div class="sidebar-user-info" id="user-info">
+          <span class="sidebar-user-name">Workspace Agent</span>
+          <span class="sidebar-user-role">Agent</span>
+        </div>
+      </div>
+      <span class="footer-label" id="footer-label">IT Support</span>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <div class="main-wrap">
+
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="search-wrap">
+        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+        <input class="search-input" type="text" placeholder="Search tickets..." />
+      </div>
+      <div class="topbar-right">
+        <button class="btn-new-ticket">
+          <i class="fa-solid fa-plus"></i>
+          <span>New Ticket</span>
+        </button>
+        <button class="icon-btn"><i class="fa-regular fa-bell"></i></button>
+        <button class="icon-btn" onclick="toggleTheme()" id="theme-btn">
+          <i class="fa-solid fa-sun"></i>
+        </button>
+        <div class="avatar" style="background:#4f46e5;cursor:pointer">WA</div>
+      </div>
+    </header>
+
+    <!-- Content -->
+    <main class="content">
+
+      <div class="page-heading">
+        <h1>Good morning, Workspace</h1>
+        <p>Here's what's happening in IT Support today.</p>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon-box blue"><i class="fa-solid fa-ticket"></i></div>
+          <div><div class="stat-val">3</div><div class="stat-label">Open Tickets</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon-box purple"><i class="fa-solid fa-chart-line"></i></div>
+          <div><div class="stat-val">3</div><div class="stat-label">Created Today</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon-box green"><i class="fa-solid fa-circle-check"></i></div>
+          <div><div class="stat-val">0</div><div class="stat-label">Resolved Today</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon-box orange"><i class="fa-solid fa-clock"></i></div>
+          <div><div class="stat-val">0</div><div class="stat-label">Unassigned</div></div>
+        </div>
+      </div>
+
+      <!-- Mid row -->
+      <div class="mid-grid">
+        <div class="card">
+          <div class="card-heading">Tickets by Status</div>
+          <div class="pill-list">
+            <div class="pill-row"><span class="dot" style="background:#3b82f6"></span><span class="pill-label">Open</span><span class="pill-count">3</span></div>
+            <div class="pill-row"><span class="dot" style="background:#8b5cf6"></span><span class="pill-label">Awaiting User</span><span class="pill-count">0</span></div>
+            <div class="pill-row"><span class="dot" style="background:#f97316"></span><span class="pill-label">Waiting for Parts</span><span class="pill-count">0</span></div>
+            <div class="pill-row"><span class="dot" style="background:#14b8a6"></span><span class="pill-label">Waiting for PO Approval</span><span class="pill-count">0</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-heading">Open by Urgency</div>
+          <div class="pill-list">
+            <div class="pill-row"><span class="dot" style="background:#ef4444"></span><span class="pill-label">Critical</span><span class="pill-count">0</span></div>
+            <div class="pill-row"><span class="dot" style="background:#f97316"></span><span class="pill-label">High</span><span class="pill-count">0</span></div>
+            <div class="pill-row"><span class="dot" style="background:#eab308"></span><span class="pill-label">Medium</span><span class="pill-count">3</span></div>
+            <div class="pill-row"><span class="dot" style="background:#22c55e"></span><span class="pill-label">Low</span><span class="pill-count">0</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-heading"><i class="fa-solid fa-users"></i> My Team (5)</div>
+          <div class="team-list">
+            <div class="team-row"><div class="avatar avatar-sm" style="background:#6366f1">CL</div><div class="team-info"><span class="team-name">Chris Lampkin</span><span class="team-status"><i class="fa-solid fa-circle status-online"></i> Online</span></div></div>
+            <div class="team-row"><div class="avatar avatar-sm" style="background:#8b5cf6">MG</div><div class="team-info"><span class="team-name">Mar Gorospe</span><span class="team-status"><i class="fa-solid fa-circle status-online"></i> Online</span></div></div>
+            <div class="team-row"><div class="avatar avatar-sm" style="background:#06b6d4">NM</div><div class="team-info"><span class="team-name">Nhell Manalac</span><span class="team-status"><i class="fa-solid fa-circle status-online"></i> Online</span></div></div>
+            <div class="team-row"><div class="avatar avatar-sm" style="background:#10b981">S</div><div class="team-info"><span class="team-name">Sysadmin</span><span class="team-status"><i class="fa-solid fa-circle status-online"></i> Online</span></div></div>
+            <div class="team-row"><div class="avatar avatar-sm" style="background:#4f46e5">WA</div><div class="team-info"><span class="team-name">Workspace Agent</span><span class="team-status"><i class="fa-solid fa-circle status-online"></i> Online</span></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Status -->
+      <div class="card">
+        <div class="live-top">
+          <div class="live-title">
+            <i class="fa-solid fa-phone-volume"></i>
+            <span>Live Status</span>
+            <span class="version">v20.0.8.1109</span>
+          </div>
+          <div class="live-badges">
+            <span class="lbadge green"><i class="fa-solid fa-headset"></i> 2 Online</span>
+            <span class="lbadge"><i class="fa-solid fa-phone"></i> 0 Active</span>
+            <span class="lbadge"><i class="fa-solid fa-layer-group"></i> 0 Queued</span>
+          </div>
+        </div>
+        <div class="live-meta">
+          <span><i class="fa-solid fa-network-wired"></i> Trunks: <b>3/3</b></span>
+          <span><i class="fa-solid fa-phone-volume"></i> Extensions: <b>2/7</b></span>
+          <span><i class="fa-solid fa-headset"></i> Max Calls: <b>4</b></span>
+          <span><i class="fa-solid fa-hard-drive"></i> Disk: <b>7%</b></span>
+          <span><i class="fa-solid fa-id-card"></i> License: <b class="warn">6/9/2026</b></span>
+          <span><i class="fa-solid fa-calendar-days"></i> Backup: <b>3/1/2026</b></span>
+        </div>
+        <div class="live-grid">
+          <div class="live-panel">
+            <div class="live-panel-title">LOGGED IN (2)</div>
+            <div class="live-row">
+              <div class="avatar avatar-xs" style="background:#f59e0b">EF</div>
+              <div class="live-row-info"><span class="live-row-name">Ernesto Fuentes</span><span class="live-row-sub">Ext 1003</span></div>
+              <span class="badge-avail">Available</span>
+            </div>
+            <div class="live-row">
+              <div class="avatar avatar-xs" style="background:#8b5cf6">MG</div>
+              <div class="live-row-info"><span class="live-row-name">Mar Gorospe</span><span class="live-row-sub">Ext 1004</span></div>
+              <span class="badge-avail">Available</span>
+            </div>
+          </div>
+          <div class="live-panel">
+            <div class="live-panel-title">ACTIVE CALLS (0)</div>
+            <span class="live-empty">No active calls</span>
+          </div>
+          <div class="live-panel">
+            <div class="live-panel-title">QUEUES (2)</div>
+            <div class="live-row">
+              <div class="live-row-info"><span class="live-row-name">Area Rugs</span><span class="live-row-sub">Ext 8001 - Hunt</span></div>
+              <span class="badge-idle">Idle</span>
+            </div>
+            <div class="live-row">
+              <div class="live-row-info"><span class="live-row-name">Broadloom</span><span class="live-row-sub">Ext 8002 - Hunt</span></div>
+              <span class="badge-idle">Idle</span>
+            </div>
+          </div>
+          <div class="live-panel">
+            <div class="live-panel-title">SIP TRUNKS (3/3)</div>
+            <div class="live-row">
+              <i class="fa-solid fa-circle trunk-online"></i>
+              <div class="live-row-info"><span class="live-row-name">WebMeeting bridge</span><span class="live-row-sub">Max 50 calls</span></div>
+              <span class="badge-online">Online</span>
+            </div>
+            <div class="live-row">
+              <i class="fa-solid fa-circle trunk-online"></i>
+              <div class="live-row-info"><span class="live-row-name">17778990133</span><span class="live-row-sub">Max 10 calls</span></div>
+              <span class="badge-online">Online</span>
+            </div>
+            <div class="live-row">
+              <i class="fa-solid fa-circle trunk-online"></i>
+              <div class="live-row-info"><span class="live-row-name">5164842926</span><span class="live-row-sub">Max 10 calls</span></div>
+              <span class="badge-online">Online</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- FAB -->
+  <button class="fab" title="Call"><i class="fa-solid fa-phone"></i></button>
+
+</div>
+<script>
+  let sidebarCollapsed = false;
+
+  function toggleSidebar() {
+    sidebarCollapsed = !sidebarCollapsed;
+    const sb   = document.getElementById('sidebar');
+    const icon = document.getElementById('collapse-icon');
+    const logo = document.getElementById('logo-block');
+    const ui   = document.getElementById('user-info');
+    const fl   = document.getElementById('footer-label');
+    const spans = sb.querySelectorAll('.nav-item span');
+
+    sb.classList.toggle('collapsed', sidebarCollapsed);
+    icon.className = sidebarCollapsed ? 'fa-solid fa-chevron-right' : 'fa-solid fa-chevron-left';
+    logo.style.display = sidebarCollapsed ? 'none' : '';
+    if (ui) ui.style.display = sidebarCollapsed ? 'none' : '';
+    if (fl) fl.style.display = sidebarCollapsed ? 'none' : '';
+    spans.forEach(s => s.style.display = sidebarCollapsed ? 'none' : '');
+  }
+
+  function setNav(el) {
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  function toggleTheme() {
+    const html = document.documentElement;
+    const btn  = document.getElementById('theme-btn');
+    const isDark = html.getAttribute('data-theme') === 'dark';
+    html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+    btn.innerHTML = isDark
+      ? '<i class="fa-solid fa-moon"></i>'
+      : '<i class="fa-solid fa-sun"></i>';
+  }
+</script>
+</body>
+</html>

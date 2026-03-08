@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>User Management Module — Workspace Management System</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      max-width: 920px;
+      margin: 40px auto;
+      padding: 0 24px 60px;
+      color: #1a1a2e;
+      line-height: 1.7;
+    }
+    h1 {
+      font-size: 2rem;
+      border-bottom: 3px solid #4f46e5;
+      padding-bottom: 10px;
+      color: #1e1b4b;
+    }
+    h2 {
+      font-size: 1.3rem;
+      color: #3730a3;
+      margin-top: 40px;
+      border-left: 4px solid #4f46e5;
+      padding-left: 12px;
+    }
+    h3 {
+      font-size: 1.05rem;
+      color: #1e1b4b;
+      margin-top: 28px;
+      margin-bottom: 8px;
+    }
+    p { margin: 10px 0; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0;
+      font-size: 0.93rem;
+    }
+    th {
+      background-color: #4f46e5;
+      color: #fff;
+      padding: 10px 14px;
+      text-align: left;
+    }
+    td {
+      padding: 9px 14px;
+      border-bottom: 1px solid #e0e0e0;
+      vertical-align: top;
+    }
+    tr:nth-child(even) td { background-color: #f5f5ff; }
+    code {
+      background: #eef2ff;
+      color: #3730a3;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.88em;
+      font-family: 'Consolas', 'Courier New', monospace;
+    }
+    pre {
+      background: #1e1b4b;
+      color: #e0e7ff;
+      padding: 16px 20px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.88rem;
+      line-height: 1.6;
+      margin: 14px 0;
+    }
+    pre code {
+      background: none;
+      color: inherit;
+      padding: 0;
+      font-size: inherit;
+    }
+    .meta {
+      color: #6b7280;
+      font-size: 0.9rem;
+      margin-bottom: 32px;
+    }
+    ul, ol { padding-left: 22px; }
+    li { margin: 6px 0; }
+    .note {
+      background: #fef9c3;
+      border-left: 4px solid #eab308;
+      padding: 12px 16px;
+      border-radius: 4px;
+      margin: 20px 0;
+      font-size: 0.94rem;
+    }
+    .info {
+      background: #eff6ff;
+      border-left: 4px solid #3b82f6;
+      padding: 12px 16px;
+      border-radius: 4px;
+      margin: 20px 0;
+      font-size: 0.94rem;
+    }
+    .warn {
+      background: #fef2f2;
+      border-left: 4px solid #ef4444;
+      padding: 12px 16px;
+      border-radius: 4px;
+      margin: 20px 0;
+      font-size: 0.94rem;
+    }
+    .step {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      margin: 14px 0;
+    }
+    .step-num {
+      min-width: 28px;
+      height: 28px;
+      background: #4f46e5;
+      color: #fff;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border-radius: 20px;
+      padding: 2px 10px;
+      margin-right: 4px;
+    }
+    .badge-purple { background: #ede9fe; color: #6d28d9; }
+    .badge-blue   { background: #dbeafe; color: #1d4ed8; }
+    .badge-green  { background: #dcfce7; color: #15803d; }
+    .badge-orange { background: #ffedd5; color: #c2410c; }
+    .badge-teal   { background: #ccfbf1; color: #0f766e; }
+    .badge-gray   { background: #f1f5f9; color: #475569; }
+    .toc { background: #f5f5ff; border: 1px solid #c7d2fe; border-radius: 8px; padding: 16px 24px; margin: 24px 0; }
+    .toc a { color: #4f46e5; text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+    .toc ol { margin: 0; }
+    .toc li { margin: 5px 0; font-size: 0.93rem; }
+    .divider { border: none; border-top: 1px solid #e0e0f0; margin: 36px 0; }
+  </style>
+</head>
+<body>
+
+  <h1>User Management Module</h1>
+  <p class="meta">
+    Project: Workspace Management System &nbsp;|&nbsp;
+    Module version: 1.1 &nbsp;|&nbsp;
+    Date: 2026-03-07 &nbsp;|&nbsp;
+    Author: Jim Mallari
+  </p>
+
+  <div class="toc">
+    <strong>Table of Contents</strong>
+    <ol>
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#architecture">Architecture &amp; Data Flow</a></li>
+      <li><a href="#sso-bypass">SSO Bypass — How It Works</a></li>
+      <li><a href="#files">Files &amp; File Paths</a></li>
+      <li><a href="#roles">User Roles &amp; Permissions</a></li>
+      <li><a href="#create-user">Step-by-Step: Create a User</a></li>
+      <li><a href="#edit-user">Step-by-Step: Edit a User</a></li>
+      <li><a href="#delete-user">Step-by-Step: Delete a User</a></li>
+      <li><a href="#fusionpbx-sync">FusionPBX Sync — How It Works</a></li>
+      <li><a href="#role-mapping">Role Mapping — Workspace to FusionPBX</a></li>
+      <li><a href="#api">FusionPBX Sync API Reference</a></li>
+      <li><a href="#storage">Local Storage Schema</a></li>
+      <li><a href="#password-policy">Password Policy</a></li>
+      <li><a href="#2fa">Two-Factor Authentication (2FA)</a></li>
+      <li><a href="#existing-users">Pre-existing Bypass Accounts</a></li>
+      <li><a href="#registration-polling">Live Extension Registration Polling</a></li>
+      <li><a href="#admin-protection">Admin Account Protection</a></li>
+      <li><a href="#ui-changes">UI Changes (v1.1)</a></li>
+    </ol>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <h2 id="overview">1. Overview</h2>
+
+  <p>
+    The <strong>User Management</strong> module provides a dedicated interface inside the Workspace Management System
+    (workspace.jedapps.com) for creating and managing <em>adhoc accounts</em> — local accounts that can log in
+    directly without going through any configured SSO provider (Microsoft M365, Google, Yahoo, Apple, etc.).
+  </p>
+  <p>
+    These accounts live exclusively in the browser's <code>localStorage</code> under the key
+    <code>ws_local_users</code> and are validated at login time by <code>AuthContext.loginLocal()</code>.
+    Optionally, each account can be <strong>synced to FusionPBX</strong> at the same time it is created,
+    giving the user access to both the workspace portal and the FusionPBX telephony administration panel.
+  </p>
+
+  <div class="info">
+    <strong>Navigation:</strong> The Users module is accessible from the sidebar — it appears directly below
+    <em>Dashboard</em> (second item), using the icon <code>fa-users</code>.
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <h2 id="architecture">2. Architecture &amp; Data Flow</h2>
+
+  <pre><code>Browser (workspace.jedapps.com)
+  │
+  ├── Login page
+  │     └── loginLocal(email, password)
+  │           └── reads localStorage["ws_local_users"]
+  │                 → matches email + password + enabled === true
+  │                 → sets sessionStorage["ws_auth_user"]
+  │
+  └── User Management page  (src/pages/UserManagement.jsx)
+        ├── reads / writes localStorage["ws_local_users"]
+        │
+        └── [if syncFusion = true]
+              └── POST /pbx/app/workspace/user_api.php
+                    └── FusionPBX PHP + PostgreSQL
+                          ├── INSERT / UPDATE v_users
+                          └── INSERT v_user_groups  (role-mapped groups)</code></pre>
+
+  <p>
+    The two systems — workspace portal and FusionPBX — are kept <strong>intentionally decoupled</strong>.
+    Workspace auth reads only from localStorage; FusionPBX has its own PostgreSQL database.
+    The sync is a one-way push triggered at save time; it is not real-time or bi-directional.
+  </p>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <h2 id="sso-bypass">3. SSO Bypass — How It Works</h2>
+
+  <p>
+    When a user logs in at <code>workspace.jedapps.com</code>, the login page calls each provider in sequence
+    based on which button was clicked (Microsoft, Google, Yahoo, Apple). The <em>local login</em> path is a
+    separate username/password form that calls <code>loginLocal(email, password)</code>.
+  </p>
+
+  <h3>Authentication flow for a local account</h3>
+
+  <div class="step"><div class="step-num">1</div><div>
+    User types email and password on the login screen and clicks <strong>Sign In</strong>.
+  </div></div>
+  <div class="step"><div class="step-num">2</div><div>
+    <code>loginLocal()</code> in <code>AuthContext.jsx</code> calls <code>getLocalAccounts()</code>
+    which reads <code>localStorage["ws_local_users"]</code>.
+    If the key does not exist it is seeded with the default admin account automatically.
+  </div></div>
+  <div class="step"><div class="step-num">3</div><div>
+    The function searches for a user whose <code>email</code> matches (case-insensitive),
+    <code>password</code> matches exactly (plain-text comparison), and <code>enabled !== false</code>.
+  </div></div>
+  <div class="step"><div class="step-num">4</div><div>
+    On a match, <code>saveUser()</code> writes a session object to <code>sessionStorage["ws_auth_user"]</code>
+    with <code>provider: "local"</code> and the user's <code>role</code>, <code>name</code>, and <code>email</code>.
+  </div></div>
+  <div class="step"><div class="step-num">5</div><div>
+    React re-renders and the user enters the dashboard. No SSO redirect occurs.
+    The session is tied to the browser tab — closing the browser clears it.
+  </div></div>
+
+  <div class="warn">
+    <strong>Security note:</strong> Passwords are stored in plain text in <code>localStorage</code>.
+    This is intentional for a small set of internal adhoc accounts on a private, SSL-terminated
+    internal application. Do not reuse production credentials for these accounts.
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <h2 id="files">4. Files &amp; File Paths</h2>
+
+  <table>
+    <thead>
+      <tr><th>File</th><th>Purpose</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>src/pages/UserManagement.jsx</code></td>
+        <td>Main UI component — list, add, edit, delete users. Handles FusionPBX sync call.</td>
+      </tr>
+      <tr>
+        <td><code>src/pages/UserManagement.css</code></td>
+        <td>All styles for the module — dark/light mode via CSS variables, table, modal, toggles, badges.</td>
+      </tr>
+      <tr>
+        <td><code>src/auth/AuthContext.jsx</code></td>
+        <td>
+          Provides <code>loginLocal()</code> that reads <code>localStorage["ws_local_users"]</code>.
+          Seeds the default admin account on first run.
+        </td>
+      </tr>
+      <tr>
+        <td><code>src/App.jsx</code></td>
+        <td>Registers the <em>Users</em> nav item (position 2, below Dashboard) and renders <code>&lt;UserManagement /&gt;</code>.</td>
+      </tr>
+      <tr>
+        <td><code>/var/www/fusionpbx/app/workspace/user_api.php</code></td>
+        <td>Token-protected PHP endpoint. Called by the UI when <em>Sync to FusionPBX</em> is enabled. Creates/updates/deletes users in the FusionPBX PostgreSQL database.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>localStorage keys used</h3>
+  <table>
+    <thead><tr><th>Key</th><th>Storage</th><th>Contents</th></tr></thead>
+    <tbody>
+      <tr><td><code>ws_local_users</code></td><td>localStorage (persistent)</td><td>JSON array of user objects — see <a href="#storage">Storage Schema</a>.</td></tr>
+      <tr><td><code>ws_auth_user</code></td><td>sessionStorage (tab-scoped)</td><td>Currently logged-in user session (name, email, provider, role).</td></tr>
+    </tbody>
+  </table>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <h2 id="roles">5. User Roles &amp; Permissions</h2>
+
+  <p>
+    Roles control what the user can access inside FusionPBX when synced. Inside the workspace portal,
+    the role is stored on the session and displayed in the sidebar — it does not currently gate
+    workspace features beyond login.
+  </p>
+
+  <table>
+    <thead>
+      <tr><th>Role</th><th>FusionPBX Level</th><th>FusionPBX Groups Assigned</th><th>Description</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="badge badge-purple">Super Admin</span></td>
+        <td>80</td>
+        <td><code>superadmin</code>, <code>user</code></td>
+        <td>Full unrestricted access to all FusionPBX features across all domains. Mirrors the built-in <em>admin</em> account.</td>
+      </tr>
+      <tr>
+        <td><span class="badge badge-blue">Admin</span></td>
+        <td>50</td>
+        <td><code>admin</code>, <code>user</code></td>
+        <td>Domain administrator. Can manage extensions, users, call routing within their domain. 456 permissions.</td>
+      </tr>
+      <tr>
+        <td><span class="badge badge-green">User</span></td>
+        <td>30</td>
+        <td><code>user</code></td>
+        <td>Standard user. Access to their own extension, voicemail, and basic features. 104 permissions.</td>
+      </tr>
+      <tr>
+        <td><span class="badge badge-orange">Agent</span></td>
+        <td>20</td>
+        <td><code>agent</code>, <code>user</code></td>
+        <td>Call center agent. Access to queue management, call recordings, and agent-specific features. 28 permissions.</td>
+      </tr>
+      <tr>
+        <td><span class="badge badge-teal">Fax</span></td>
+        <td>20</td>
+        <td><code>fax</code>, <code>user</code></td>
+        <td>Fax-only user. Access limited to fax send/receive and fax server features. 28 permissions.</td>
+      </tr>
+      <tr>
+        <td><span class="badge badge-gray">Public</span></td>
+        <td>10</td>
+        <td><code>public</code></td>
+        <td>Minimal public access. No FusionPBX admin features. Used for unauthenticated/read-only scenarios.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <h2 id="create-user">6. Step-by-Step: Create a User</h2>
+
+  <div class="step"><div class="step-num">1</div><div>
+    Log in to <strong>workspace.jedapps.com</strong> with any local or SSO account.
+  </div></div>
+  <div class="step"><div class="step-num">2</div><div>
+    In the left sidebar, click <strong>Users</strong> (second item, below Dashboard).
+  </div></div>
+  <div class="step"><div class="step-num">3</div><div>
+    Click the <strong>+ Add User</strong> button in the top-right of the page.
+    A modal dialog opens.
+  </div></div>
+  <div class="step"><div class="step-num">4</div><div>
+    Fill in the required fields:
+    <ul>
+      <li><strong>Full Name</strong> — the user's display name (e.g., <em>Jane Doe</em>).</li>
+      <li><strong>Email Address</strong> — used as the login username. Must be unique.
+          Typically <code>user@workspace.jedapps.com</code> for internal accounts.</li>
+    </ul>
+  </div></div>
+  <div class="step"><div class="step-num">5</div><div>
+    Optionally fill in:
+    <ul>
+      <li><strong>Mobile</strong> — must be in E.164 format: <code>+</code> followed by country code and number,
+          no spaces or dashes. Example: <code>+15551234567</code>.
+          The field validates on input and shows an error if the format is wrong.</li>
+    </ul>
+  </div></div>
+  <div class="step"><div class="step-num">6</div><div>
+    Select a <strong>Role</strong> from the dropdown. See the <a href="#roles">Roles table</a> above for
+    what each role grants in FusionPBX.
+  </div></div>
+  <div class="step"><div class="step-num">7</div><div>
+    Enter a <strong>Password</strong> or click <strong>Generate</strong> to auto-create a secure 12-character
+    password (uppercase, lowercase, digit, special character). Use the eye icon to reveal/hide the password.
+    Copy the generated password before saving if the user will need it.
+  </div></div>
+  <div class="step"><div class="step-num">8</div><div>
+    Configure the three toggles:
+    <ul>
+      <li><strong>Enable Two-Factor Authentication (2FA)</strong> — flags the account for 2FA (enforcement
+          is a future feature; the flag is stored and visible in the user list).</li>
+      <li><strong>Sync account to FusionPBX</strong> — when enabled, the save action will also create
+          this user in FusionPBX with the matching role groups.
+          See <a href="#fusionpbx-sync">FusionPBX Sync</a> for details.</li>
+      <li><strong>Account Enabled</strong> — disabled accounts cannot log in even if the password is correct.</li>
+    </ul>
+  </div></div>
+  <div class="step"><div class="step-num">9</div><div>
+    Click <strong>Create User</strong>. The user is saved to <code>localStorage</code> immediately.
+    If <em>Sync to FusionPBX</em> was on, a sync status message will appear (green = success, red = error).
+  </div></div>
+  <div class="step"><div class="step-num">10</div><div>
+    The modal shows a <strong>Close</strong> button after a sync attempt (so you can read the result).
+    Click Close to dismiss. The new user appears in the table.
+  </div></div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <h2 id="edit-user">7. Step-by-Step: Edit a User</h2>
+
+  <div class="step"><div class="step-num">1</div><div>
+    On the Users page, locate the user row in the table.
+  </div></div>
+  <div class="step"><div class="step-num">2</div><div>
+    Click the <strong>pen icon</strong> on the far right of the row. The Edit User modal opens
+    pre-populated with all current values.
+  </div></div>
+  <div class="step"><div class="step-num">3</div><div>
+    Modify any fields as needed. The password field shows the stored value — you can change it
+    or click <strong>Generate</strong> for a new one.
+  </div></div>
+  <div class="step"><div class="step-num">4</div><div>
+    If you want to push changes to FusionPBX as well, ensure <strong>Sync to FusionPBX</strong>
+    is toggled on before saving. This will update the FusionPBX user's password and re-assign
+    their groups based on the (possibly changed) role.
+  </div></div>
+  <div class="step"><div class="step-num">5</div><div>
+    Click <strong>Update User</strong>. Changes are saved to <code>localStorage</code> and,
+    if sync was on, pushed to FusionPBX.
+  </div></div>
+
+  <div class="note">
+    <strong>Note:</strong> Changing a user's email in the workspace does not automatically rename them
+    in FusionPBX. If you change the email, ensure the old FusionPBX account is cleaned up manually
+    or re-sync with the new email to create a fresh FusionPBX record.
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <h2 id="delete-user">8. Step-by-Step: Delete a User</h2>
+
+  <div class="step"><div class="step-num">1</div><div>
+    On the Users page, click the <strong>trash icon</strong> on the user's row.
+    A confirmation dialog appears.
+  </div></div>
+  <div class="step"><div class="step-num">2</div><div>
+    Confirm by clicking <strong>Delete</strong> (red button). The user is removed from
+    <code>localStorage</code>. They will no longer be able to log in to the workspace portal.
+  </div></div>
+  <div class="warn">
+    <strong>Important:</strong> Deleting a user here does <em>not</em> automatically remove them from
+    FusionPBX. If the account was previously synced, you must delete it in FusionPBX separately
+    (via the Telephony Services panel &gt; Accounts &gt; Users) or via the API endpoint with
+    <code>"action": "delete"</code>.
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <h2 id="fusionpbx-sync">9. FusionPBX Sync — How It Works</h2>
+
+  <p>
+    When a user is saved with <em>Sync to FusionPBX</em> enabled, the UI makes a
+    <code>POST</code> request to the following endpoint:
+  </p>
+
+  <pre><code>POST /pbx/app/workspace/user_api.php</code></pre>
+
+  <p>The PHP script at <code>/var/www/fusionpbx/app/workspace/user_api.php</code> performs these steps:</p>
+
+  <div class="step"><div class="step-num">1</div><div>
+    <strong>Token validation</strong> — the request must include <code>"token": "ws-fusion-2026-token"</code>
+    in the JSON body. Any request without a valid token receives HTTP 403.
+  </div></div>
+  <div class="step"><div class="step-num">2</div><div>
+    <strong>FusionPBX bootstrap</strong> — the script calls <code>require /resources/require.php</code>
+    to initialize the FusionPBX database connection and helper functions.
+  </div></div>
+  <div class="step"><div class="step-num">3</div><div>
+    <strong>Domain lookup</strong> — operations are scoped to domain UUID
+    <code>b49098b9-507e-4c9e-a10e-03db70076c03</code> (<code>fusion.jedapps.com</code>).
+  </div></div>
+  <div class="step"><div class="step-num">4</div><div>
+    <strong>User lookup</strong> — the script checks <code>v_users</code> for an existing record
+    matching the email (<code>username</code>) and domain UUID.
+  </div></div>
+  <div class="step"><div class="step-num">5a</div><div>
+    <strong>Create (new user):</strong>
+    <ul>
+      <li>Generates a new UUID for <code>user_uuid</code>.</li>
+      <li>Bcrypt-hashes the password using <code>PASSWORD_BCRYPT</code>.</li>
+      <li>Inserts into <code>v_users</code> with <code>user_type = 'default'</code>, <code>user_enabled = true</code>.</li>
+      <li>Inserts one or more rows into <code>v_user_groups</code> based on the role mapping.</li>
+    </ul>
+  </div></div>
+  <div class="step"><div class="step-num">5b</div><div>
+    <strong>Update (existing user):</strong>
+    <ul>
+      <li>Updates the password hash and display name in <code>v_users</code>.</li>
+      <li>Deletes all existing rows from <code>v_user_groups</code> for this user.</li>
+      <li>Re-inserts the correct groups for the (possibly changed) role.</li>
+    </ul>
+  </div></div>
+  <div class="step"><div class="step-num">6</div><div>
+    Returns a JSON response: <code>{"ok": true, "message": "User created in FusionPBX.", "user_uuid": "..."}</code>
+    or an error object with <code>"ok": false</code>.
+  </div></div>
+  <div class="step"><div class="step-num">7</div><div>
+    The UI displays the response message in a green (success) or red (error) banner at the bottom of the modal.
+  </div></div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <h2 id="role-mapping">10. Role Mapping — Workspace to FusionPBX</h2>
+
+  <p>
+    The PHP sync endpoint maps the workspace role to one or more FusionPBX group names before inserting
+    into <code>v_user_groups</code>. Group UUIDs are looked up live from the <code>v_groups</code> table.
+  </p>
+
+  <table>
+    <thead>
+      <tr><th>Workspace Role</th><th>FusionPBX Groups</th><th>Group Level(s)</th><th>Reason</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>superadmin</code></td>
+        <td><code>superadmin</code>, <code>user</code></td>
+        <td>80, 30</td>
+        <td>Full system access plus base user permissions.</td>
+      </tr>
+      <tr>
+        <td><code>admin</code></td>
+        <td><code>admin</code>, <code>user</code></td>
+        <td>50, 30</td>
+        <td>Domain admin access plus base user permissions.</td>
+      </tr>
+      <tr>
+        <td><code>user</code></td>
+        <td><code>user</code></td>
+        <td>30</td>
+        <td>Standard end-user access only.</td>
+      </tr>
+      <tr>
+        <td><code>agent</code></td>
+        <td><code>agent</code>, <code>user</code></td>
+        <td>20, 30</td>
+        <td>Call center features plus base user permissions.</td>
+      </tr>
+      <tr>
+        <td><code>fax</code></td>
+        <td><code>fax</code>, <code>user</code></td>
+        <td>20, 30</td>
+        <td>Fax features plus base user permissions.</td>
+      </tr>
+      <tr>
+        <td><code>public</code></td>
+        <td><code>public</code></td>
+        <td>10</td>
+        <td>Minimal read-only public access.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <h2 id="api">11. FusionPBX Sync API Reference</h2>
+
+  <p><strong>Endpoint:</strong> <code>POST /pbx/app/workspace/user_api.php</code></p>
+  <p><strong>Content-Type:</strong> <code>application/json</code></p>
+  <p><strong>Authentication:</strong> Token in JSON body (<code>token</code> field)</p>
+
+  <h3>Request Body Fields</h3>
+  <table>
+    <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td><code>token</code></td><td>string</td><td>Yes</td><td>Must equal <code>ws-fusion-2026-token</code>.</td></tr>
+      <tr><td><code>action</code></td><td>string</td><td>Yes</td><td><code>create</code>, <code>update</code>, or <code>delete</code>.</td></tr>
+      <tr><td><code>email</code></td><td>string</td><td>Yes</td><td>User's email address, used as FusionPBX username.</td></tr>
+      <tr><td><code>password</code></td><td>string</td><td>create / update</td><td>Plain-text password — bcrypt-hashed server-side before storage.</td></tr>
+      <tr><td><code>name</code></td><td>string</td><td>create / update</td><td>Full display name, stored in <code>add_user</code> field.</td></tr>
+      <tr><td><code>role</code></td><td>string</td><td>create / update</td><td>One of: <code>superadmin</code>, <code>admin</code>, <code>user</code>, <code>agent</code>, <code>fax</code>, <code>public</code>.</td></tr>
+      <tr><td><code>mobile</code></td><td>string</td><td>No</td><td>E.164 mobile number — stored for reference, not currently used by FusionPBX.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Example — Create</h3>
+  <pre><code>{
+  "token":    "ws-fusion-2026-token",
+  "action":   "create",
+  "email":    "dlegion@j2network.com",
+  "password": "Test!234",
+  "name":     "D. Legion",
+  "role":     "superadmin",
+  "mobile":   "+15551234567"
+}</code></pre>
+
+  <h3>Example — Delete</h3>
+  <pre><code>{
+  "token":  "ws-fusion-2026-token",
+  "action": "delete",
+  "email":  "dlegion@j2network.com"
+}</code></pre>
+
+  <h3>Response</h3>
+  <table>
+    <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td><code>ok</code></td><td>boolean</td><td><code>true</code> on success, <code>false</code> on failure.</td></tr>
+      <tr><td><code>message</code></td><td>string</td><td>Human-readable result or error description.</td></tr>
+      <tr><td><code>user_uuid</code></td><td>string</td><td>FusionPBX UUID of the created/updated user (create/update only).</td></tr>
+    </tbody>
+  </table>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <h2 id="storage">12. Local Storage Schema</h2>
+
+  <p>
+    Users are stored in <code>localStorage["ws_local_users"]</code> as a JSON array.
+    Each element has the following shape:
+  </p>
+
+  <pre><code>{
+  "id":          "550e8400-e29b-41d4-a716-446655440000",  // crypto.randomUUID()
+  "name":        "Jane Doe",
+  "email":       "jane@workspace.jedapps.com",
+  "mobile":      "+15551234567",                          // E.164 or empty string
+  "password":    "Xy!k9Qm3pR@z",                         // plain text
+  "role":        "admin",                                 // superadmin|admin|user|agent|fax|public
+  "twofa":       false,
+  "syncFusion":  true,
+  "enabled":     true,
+  "createdAt":   "2026-03-07T14:30:00.000Z"
+}</code></pre>
+
+  <div class="info">
+    The default admin account is seeded automatically on first load with <code>id: "1"</code>
+    if <code>ws_local_users</code> does not yet exist in localStorage. This ensures the built-in
+    admin can always log in even before any users are added via the module.
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <h2 id="password-policy">13. Password Policy</h2>
+
+  <p>The <strong>Generate Password</strong> button creates a 12-character password guaranteed to contain:</p>
+  <ul>
+    <li>At least 1 uppercase letter (A–Z)</li>
+    <li>At least 1 lowercase letter (a–z)</li>
+    <li>At least 1 digit (0–9)</li>
+    <li>At least 1 special character (<code>!@#$%^&amp;*</code>)</li>
+    <li>Remaining 8 characters drawn randomly from all of the above sets</li>
+    <li>Final string is shuffled using <code>crypto.getRandomValues()</code> for unpredictability</li>
+  </ul>
+  <p>
+    The password field does not enforce a minimum length in the UI (beyond being non-empty),
+    but the Generate function always produces a compliant 12-character password.
+    The field shows/hides via the eye icon toggle.
+  </p>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <h2 id="2fa">14. Two-Factor Authentication (2FA)</h2>
+
+  <p>
+    The 2FA toggle stores a <code>twofa: true/false</code> flag on the user object and displays a
+    shield icon in the user table. As of v1.0, the flag is informational — enforcement
+    (TOTP / OTP challenge at login) is a planned future enhancement.
+    The field is in place to avoid a schema migration when 2FA enforcement is implemented.
+  </p>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <h2 id="existing-users">15. Pre-existing Bypass Accounts</h2>
+
+  <p>
+    The following accounts existed <em>before</em> the User Management module was built.
+    They are not automatically imported into the module's UI (they would need to be re-added manually
+    if you want them visible in the table). Their FusionPBX records are already in place.
+  </p>
+
+  <table>
+    <thead>
+      <tr><th>System</th><th>Username / Email</th><th>Role / Group</th><th>Notes</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Workspace portal</td>
+        <td><code>admin@workspace.jedapps.com</code></td>
+        <td>superadmin</td>
+        <td>Default seed account in <code>AuthContext.jsx</code>. Auto-created in localStorage on first load.</td>
+      </tr>
+      <tr>
+        <td>FusionPBX</td>
+        <td><code>admin</code></td>
+        <td>superadmin, user</td>
+        <td>Primary FusionPBX administrator. Domain: <code>fusion.jedapps.com</code>.</td>
+      </tr>
+      <tr>
+        <td>FusionPBX</td>
+        <td><code>mlong</code></td>
+        <td>superadmin</td>
+        <td>Pre-existing FusionPBX account. No linked workspace portal account.</td>
+      </tr>
+      <tr>
+        <td>Both</td>
+        <td><code>dlegion@j2network.com</code></td>
+        <td>superadmin, user</td>
+        <td>Created via the session CLI session on 2026-03-06. FusionPBX record exists; add manually to the module UI to manage via the portal.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <h2 id="registration-polling">Live Extension Registration Polling</h2>
+
+  <p>
+    The User Management table displays a real-time <strong>registration status indicator</strong> (green/red dot) next to each user's SIP extension.
+    This status is polled from FreeSWITCH every <strong>2 seconds</strong> via the <code>sip_registrations</code> API action.
+  </p>
+
+  <h3>How It Works</h3>
+  <div class="step">
+    <div class="step-num">1</div>
+    <div>A <code>setInterval</code> fires every 2,000 ms in the React component.</div>
+  </div>
+  <div class="step">
+    <div class="step-num">2</div>
+    <div>It calls <code>POST /pbx/app/workspace/user_api.php</code> with action <code>sip_registrations</code>.</div>
+  </div>
+  <div class="step">
+    <div class="step-num">3</div>
+    <div>The API runs <code>fs_cli -x "show registrations as json"</code> — a lightweight in-memory FreeSWITCH query (no database hit).</div>
+  </div>
+  <div class="step">
+    <div class="step-num">4</div>
+    <div>Returns a list of currently registered extension numbers. The UI updates the green/red dot for each user row.</div>
+  </div>
+
+  <div class="info">
+    <strong>Performance:</strong> The FreeSWITCH registration query is sub-millisecond (in-memory lookup, no SQL). The JSON payload is typically under 1 KB.
+    Even with 10 concurrent users, the server handles ~5 requests/second with negligible overhead.
+  </div>
+
+  <h3>Visual Indicators</h3>
+  <table>
+    <tr><th>Dot Color</th><th>Meaning</th></tr>
+    <tr><td><span style="color:#22c55e; font-weight:bold;">Green</span></td><td>Extension is registered — the user's softphone or WebRTC client is connected and can receive calls</td></tr>
+    <tr><td><span style="color:#ef4444; font-weight:bold;">Red</span></td><td>Extension is not registered — the user's client is offline or disconnected</td></tr>
+  </table>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <h2 id="admin-protection">Admin Account Protection</h2>
+
+  <p>
+    The admin account (<code>admin@workspace.jedapps.com</code>, extension <strong>1001</strong>) is <strong>permanently hidden</strong> from all UI elements across the application:
+  </p>
+  <ul>
+    <li>User Management table — admin row is filtered out</li>
+    <li>Extension dropdowns — extension 1001 excluded from all <code>extensions_list</code> API responses</li>
+    <li>Call Handling member lists — 1001 never appears in ring group or queue agent selectors</li>
+    <li>Extension sync — admin extension is protected from orphan cleanup</li>
+  </ul>
+  <div class="warn">
+    <strong>Important:</strong> The admin account can only be managed directly through FusionPBX. It cannot be edited, deleted, or reassigned via the Workspace UI.
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <h2 id="ui-changes">UI Changes (v1.1)</h2>
+
+  <ul>
+    <li><strong>Page width</strong> increased from 1200px to 1440px for better use of widescreen monitors</li>
+    <li><strong>"Import from FusionPBX" button</strong> removed — no longer needed as sync is automatic</li>
+    <li><strong>FUSIONPBX column label</strong> removed — the column still displays sync status (checkmark) and registration dot, but without the header text</li>
+    <li><strong>Registration polling</strong> increased from every 10 seconds to every 2 seconds for near-real-time status updates</li>
+    <li><strong>Call Handling section</strong> added below the user table with tabs for Digital Receptionist (IVR), Ring Groups, and Queues (see <a href="call-handling.html">Call Handling documentation</a>)</li>
+  </ul>
+
+  <hr class="divider" />
+  <p class="meta">
+    Workspace Management System — User Management Module v1.1 &nbsp;|&nbsp;
+    Last updated: 2026-03-07
+  </p>
+
+</body>
+</html>

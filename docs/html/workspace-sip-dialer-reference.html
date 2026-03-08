@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Workspace SIP Dialer &mdash; Product &amp; Technical Reference</title>
+  <style>
+    :root { --bg: #ffffff; --fg: #1e293b; --muted: #64748b; --accent: #4f46e5; --border: #e2e8f0; --code-bg: #f1f5f9; --card-bg: #f8fafc; --green: #16a34a; --blue: #2563eb; --orange: #ea580c; }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--fg); line-height: 1.7; padding: 40px 24px; max-width: 960px; margin: 0 auto; }
+    h1 { font-size: 2rem; margin-bottom: 4px; }
+    .subtitle { font-size: 1.1rem; color: var(--muted); margin-bottom: 4px; }
+    .meta { color: var(--muted); font-size: 0.9rem; margin-bottom: 36px; }
+    h2 { font-size: 1.35rem; margin: 36px 0 14px; padding-bottom: 6px; border-bottom: 2px solid var(--accent); }
+    h3 { font-size: 1.05rem; margin: 18px 0 8px; }
+    h4 { font-size: 0.95rem; margin: 12px 0 6px; color: var(--accent); }
+    p { margin: 8px 0; }
+    ul, ol { margin: 8px 0 8px 24px; }
+    li { margin: 4px 0; }
+    code { background: var(--code-bg); padding: 2px 6px; border-radius: 4px; font-size: 0.9em; }
+    pre { background: var(--code-bg); padding: 16px; border-radius: 8px; overflow-x: auto; margin: 12px 0; font-size: 0.85em; line-height: 1.5; }
+    pre code { background: none; padding: 0; }
+    .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 10px; padding: 20px 24px; margin: 16px 0; }
+    .label { display: inline-block; font-size: 0.72rem; font-weight: 600; padding: 2px 10px; border-radius: 12px; margin-right: 6px; }
+    .label-core { background: #f0fdf4; color: #16a34a; }
+    .label-ui { background: #eff6ff; color: #2563eb; }
+    .label-sip { background: #fef3c7; color: #b45309; }
+    .label-compat { background: #fae8ff; color: #9333ea; }
+    table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.92em; }
+    th, td { text-align: left; padding: 10px 14px; border: 1px solid var(--border); }
+    th { background: var(--code-bg); font-weight: 600; }
+    .check { color: var(--green); }
+    .warn { color: var(--orange); }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 12px 0; }
+    .grid2 .card { margin: 0; }
+    footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.85rem; }
+    @media (max-width: 700px) { .grid2 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+<h1>Workspace SIP Dialer</h1>
+<p class="subtitle">Product &amp; Technical Reference</p>
+<p class="meta">Author: Jim Mallari &nbsp;|&nbsp; Version: 1.2 &nbsp;|&nbsp; Date: 2026-03-07 &nbsp;|&nbsp; workspace.jedapps.com</p>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<h2>1. Product Identity</h2>
+<!-- ═══════════════════════════════════════════════════════════ -->
+
+<table>
+  <tr><th style="width:200px">Property</th><th>Value</th></tr>
+  <tr><td>Product Name</td><td><strong>Workspace SIP Dialer</strong></td></tr>
+  <tr><td>Type</td><td>Browser-based WebRTC softphone (SIP over WebSocket)</td></tr>
+  <tr><td>Vendor / Developer</td><td>JedApps (Jim Mallari) &mdash; jedapps.com</td></tr>
+  <tr><td>Platform</td><td>Web application (React SPA), runs in any modern browser</td></tr>
+  <tr><td>Deployment</td><td>Embedded component within the Workspace Management System</td></tr>
+  <tr><td>License</td><td>Proprietary (internal use)</td></tr>
+  <tr><td>URL</td><td><code>https://workspace.jedapps.com</code></td></tr>
+</table>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<h2>2. Technology Stack</h2>
+<!-- ═══════════════════════════════════════════════════════════ -->
+
+<h3>Frontend (Dialer Client)</h3>
+<table>
+  <tr><th>Component</th><th>Version</th><th>Role</th></tr>
+  <tr><td><strong>sip.js</strong></td><td>0.21.2</td><td>Core SIP/WebRTC library &mdash; handles SIP signaling (REGISTER, INVITE, BYE, REFER), WebSocket transport, ICE/DTLS negotiation, and media streams</td></tr>
+  <tr><td><strong>React</strong></td><td>19.2</td><td>UI framework &mdash; component rendering, state management, hooks</td></tr>
+  <tr><td><strong>Vite</strong></td><td>7.3</td><td>Build tool &mdash; HMR dev server, production bundling</td></tr>
+  <tr><td><strong>Font Awesome</strong></td><td>6.7.2 Free</td><td>Icon library &mdash; all dialer icons (phone, keypad, bell, volume, etc.)</td></tr>
+  <tr><td><strong>Tailwind CSS</strong></td><td>4.x</td><td>Global app styles (dialer uses scoped custom CSS)</td></tr>
+  <tr><td><strong>Web APIs</strong></td><td>&mdash;</td><td>WebSocket, WebRTC (RTCPeerConnection), getUserMedia, HTMLAudioElement, localStorage</td></tr>
+</table>
+
+<h3>Backend (SIP Infrastructure)</h3>
+<table>
+  <tr><th>Component</th><th>Version</th><th>Role</th></tr>
+  <tr><td><strong>Kamailio</strong></td><td>5.8</td><td>SIP proxy &amp; WebSocket gateway &mdash; terminates WSS connections from browsers, routes SIP messages, rewrites SDP for NAT traversal</td></tr>
+  <tr><td><strong>FreeSWITCH</strong></td><td>1.10</td><td>Media server &amp; PBX engine &mdash; call routing (dialplan), DTLS-SRTP media, voicemail, conferencing, IVR</td></tr>
+  <tr><td><strong>FusionPBX</strong></td><td>5.x</td><td>PBX web admin &mdash; extension management, dialplan editor, CDR, tenant management</td></tr>
+  <tr><td><strong>PostgreSQL</strong></td><td>16</td><td>Database &mdash; stores extensions, passwords, SIP config, call detail records</td></tr>
+  <tr><td><strong>nginx</strong></td><td>1.x</td><td>Reverse proxy &mdash; TLS termination, routes <code>/wss</code> to Kamailio:8088, serves Vite app</td></tr>
+</table>
+
+<h3>About sip.js</h3>
+<div class="card">
+  <p><strong>sip.js</strong> is an open-source JavaScript library that implements the SIP (Session Initiation Protocol) stack for web browsers. It is the most widely used SIP library for WebRTC-based browser phones.</p>
+  <ul>
+    <li><strong>Website:</strong> sipjs.com</li>
+    <li><strong>License:</strong> MIT (free for commercial use)</li>
+    <li><strong>Repository:</strong> github.com/onsip/SIP.js</li>
+    <li><strong>Maintainer:</strong> OnSIP (Junction Networks)</li>
+    <li><strong>Transport:</strong> SIP over WebSocket (RFC 7118)</li>
+    <li><strong>Media:</strong> WebRTC with ICE, DTLS-SRTP, STUN/TURN</li>
+    <li><strong>Key classes used:</strong> <code>UserAgent</code>, <code>Registerer</code>, <code>Inviter</code>, <code>SessionState</code></li>
+  </ul>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<h2>3. Dialer Type &amp; Architecture</h2>
+<!-- ═══════════════════════════════════════════════════════════ -->
+
+<div class="card">
+  <h3>What type of dialer is this?</h3>
+  <p>The Workspace SIP Dialer is a <strong>WebRTC-based SIP softphone</strong> that runs entirely in the browser. Unlike traditional desktop softphones (Zoiper, MicroSIP, Linphone), it requires no installation &mdash; it operates as a React component within a web application.</p>
+
+  <h4>Classification</h4>
+  <table>
+    <tr><th>Category</th><th>Classification</th></tr>
+    <tr><td>Dialer Type</td><td>WebRTC SIP Softphone (browser-embedded)</td></tr>
+    <tr><td>Signaling Protocol</td><td>SIP over WebSocket (WSS) per RFC 7118</td></tr>
+    <tr><td>Media Protocol</td><td>WebRTC (ICE + DTLS-SRTP + RTP/RTCP)</td></tr>
+    <tr><td>Audio Codecs</td><td>Opus (preferred), G.711 (PCMU/PCMA), negotiated via SDP</td></tr>
+    <tr><td>Transport Security</td><td>WSS (TLS-encrypted WebSocket) + DTLS-SRTP (encrypted media)</td></tr>
+    <tr><td>NAT Traversal</td><td>ICE candidates, Kamailio SDP rewrite (private &rarr; public IP)</td></tr>
+    <tr><td>Authentication</td><td>SIP Digest (username + password per extension)</td></tr>
+  </table>
+</div>
+
+<h3>Call Flow Architecture</h3>
+<div class="card">
+<pre><code>Browser (Dialer)           Kamailio 5.8           FreeSWITCH 1.10
+     |                          |                        |
+     |---WSS Connect----------->| (port 8088)            |
+     |---REGISTER-------------->|---REGISTER------------>|
+     |<--200 OK-----------------|<--200 OK---------------|
+     |                          |                        |
+     |---INVITE (call)--------->|---INVITE-------------->|
+     |                          |  (SDP rewrite:         |
+     |                          |   172.17.0.4 -> 52.188.199.139)
+     |                          |                        |
+     |                          |<--INVITE (to callee)---|
+     |<--INVITE (SDP rewritten)-|  ({media_webrtc=true}) |
+     |                          |                        |
+     |---200 OK---------------->|---200 OK-------------->|
+     |<===========RTP/DTLS-SRTP (peer-to-peer via ICE)==>|
+     |                          |                        |
+     |---BYE------------------->|---BYE----------------->|
+     |<--200 OK-----------------|<--200 OK---------------|</code></pre>
+  <p><strong>Key architectural decisions:</strong></p>
+  <ul>
+    <li>Kamailio acts as the WebSocket-to-SIP gateway &mdash; browsers cannot connect directly to FreeSWITCH via WebSocket in this setup</li>
+    <li>Kamailio stores WebSocket connection mappings in an htable (<code>ws_conn</code>) to route incoming calls to the correct browser tab</li>
+    <li>Kamailio rewrites SDP body to replace private IP (172.17.0.4) with public IP (52.188.199.139) so ICE candidates work across NAT</li>
+    <li>FreeSWITCH handles media with <code>{media_webrtc=true}</code> bridge flag for DTLS/ICE negotiation</li>
+    <li>SIP credentials are fetched at runtime from PostgreSQL via a PHP API &mdash; never hardcoded or stored in .env</li>
+  </ul>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<h2>4. Complete Feature List</h2>
+<!-- ═══════════════════════════════════════════════════════════ -->
+
+<h3>Core SIP Features</h3>
+<div class="card">
+  <table>
+    <tr><th>Feature</th><th>SIP Method</th><th>Description</th></tr>
+    <tr><td><span class="label label-sip">SIP</span> Registration</td><td>REGISTER</td><td>Registers extension with SIP server. Auto-refreshes every ~5 min. Expires: 600s.</td></tr>
+    <tr><td><span class="label label-sip">SIP</span> Outbound Calls</td><td>INVITE</td><td>Places calls via <code>new Inviter(ua, targetURI)</code>. SDP offer/answer with WebRTC.</td></tr>
+    <tr><td><span class="label label-sip">SIP</span> Inbound Calls</td><td>INVITE</td><td>Receives calls via <code>UserAgent.delegate.onInvite</code>. Shows banner + ringtone.</td></tr>
+    <tr><td><span class="label label-sip">SIP</span> Call Hangup</td><td>BYE</td><td>Terminates active call. Cleans up media streams and timers.</td></tr>
+    <tr><td><span class="label label-sip">SIP</span> Call Hold</td><td>re-INVITE</td><td>Puts call on hold (SDP sendonly) / resumes (sendrecv).</td></tr>
+    <tr><td><span class="label label-sip">SIP</span> Mute</td><td>&mdash;</td><td>Local-only: disables microphone track. No SIP signaling needed.</td></tr>
+    <tr><td><span class="label label-sip">SIP</span> DTMF</td><td>INFO / RFC 2833</td><td>Sends touch-tone digits during active calls (keypad input).</td></tr>
+    <tr><td><span class="label label-sip">SIP</span> Blind Transfer</td><td>REFER</td><td>Transfers call immediately to target. Uses <code>session.refer(targetURI)</code>.</td></tr>
+    <tr><td><span class="label label-sip">SIP</span> Attended Transfer</td><td>REFER + INVITE</td><td>Consultation call first, then transfer. Hold &rarr; consult &rarr; <code>session.refer(inviter)</code>.</td></tr>
+  </table>
+</div>
+
+<h3>Connection &amp; Reliability</h3>
+<div class="card">
+  <table>
+    <tr><th>Feature</th><th>Description</th></tr>
+    <tr><td><span class="label label-core">Core</span> WebSocket Auto-Reconnect</td><td>Detects transport disconnect via <code>ua.transport.stateChange</code>. Exponential backoff: 2s &rarr; 4s &rarr; 8s &rarr; 16s &rarr; 30s max. Resets on success. Duplicate guard prevents storm.</td></tr>
+    <tr><td><span class="label label-core">Core</span> Registration Monitoring</td><td>Listens for <code>Registered</code>, <code>Unregistered</code>, <code>Terminated</code> states. Only <code>Terminated</code> triggers reconnect. Yellow dot during reconnect.</td></tr>
+    <tr><td><span class="label label-core">Core</span> Auto Re-Registration</td><td>sip.js Registerer auto-refreshes at ~50% of expires (300s). No manual timer needed.</td></tr>
+    <tr><td><span class="label label-core">Core</span> Intentional Disconnect Guard</td><td><code>intentionalRef</code> flag prevents reconnect when user closes dialer deliberately.</td></tr>
+    <tr><td><span class="label label-core">Core</span> Auto-Register on Login</td><td>SIP registration starts automatically when user logs in or refreshes the page. No manual FAB click required. FAB shows green immediately.</td></tr>
+    <tr><td><span class="label label-core">Core</span> Credential Fetch</td><td>SIP credentials loaded from PostgreSQL via API on registration. Never cached in browser storage.</td></tr>
+  </table>
+</div>
+
+<h3>User Interface</h3>
+<div class="card">
+  <table>
+    <tr><th>Feature</th><th>Description</th></tr>
+    <tr><td><span class="label label-ui">UI</span> Floating Panel</td><td>300px wide panel anchored bottom-right. FAB icon shows green (registered) or red (unregistered). Minimize hides panel but keeps SIP active. Auto-minimizes after 2 min idle. Close confirmation prevents accidental unregistration.</td></tr>
+    <tr><td><span class="label label-ui">UI</span> Minimize/Expand</td><td>Collapse to header-only bar. Expand to full panel. Chevron toggle.</td></tr>
+    <tr><td><span class="label label-ui">UI</span> Tab Navigation</td><td>5 tabs: Keypad, History, Contacts, Log, Transfer (contextual). Icon-based tab bar.</td></tr>
+    <tr><td><span class="label label-ui">UI</span> Keypad</td><td>4x3 grid: digits 0-9, *, #. Click to append to dial string.</td></tr>
+    <tr><td><span class="label label-ui">UI</span> Digit Display</td><td>Shows dialed digits, caller ID during calls, backspace button to delete.</td></tr>
+    <tr><td><span class="label label-ui">UI</span> Call Timer</td><td>MM:SS duration counter during active calls.</td></tr>
+    <tr><td><span class="label label-ui">UI</span> Status Indicators</td><td>Green dot = registered. Yellow = connecting/reconnecting. Red = error/unregistered. Header shows "Ext 1008" when registered.</td></tr>
+    <tr><td><span class="label label-ui">UI</span> Incoming Call Banner</td><td>Pulsing green overlay with caller ID (resolved to contact name). Answer + Decline buttons.</td></tr>
+    <tr><td><span class="label label-ui">UI</span> In-Call Controls</td><td>Mute (microphone toggle), Hold (pause/play), Hangup (red phone). Visible during active calls.</td></tr>
+    <tr><td><span class="label label-ui">UI</span> Dark/Light Theme</td><td>Scoped CSS variables (<code>--d-*</code>) with <code>[data-theme]</code> overrides. Proper contrast in both modes.</td></tr>
+    <tr><td><span class="label label-ui">UI</span> Font Awesome Icons</td><td>All icons from FA 6.7.2 Free: phone, keypad, bell, volume, clock, address book, etc.</td></tr>
+  </table>
+</div>
+
+<h3>Phonebook &amp; History</h3>
+<div class="card">
+  <table>
+    <tr><th>Feature</th><th>Description</th></tr>
+    <tr><td><span class="label label-core">Core</span> Contact Phonebook</td><td>Full CRUD: add, edit, delete contacts. Fields: name, number. Avatar with initial. Stored in <code>localStorage</code> (<code>ws_dialer_contacts</code>).</td></tr>
+    <tr><td><span class="label label-core">Core</span> Click-to-Call from Contacts</td><td>Click contact name to populate digits. Click phone icon to call directly.</td></tr>
+    <tr><td><span class="label label-core">Core</span> Contact Name Resolution</td><td>Contact names appear in: call history, incoming banner, active call display.</td></tr>
+    <tr><td><span class="label label-core">Core</span> Quick Transfer from Contacts</td><td>Contacts appear as one-click transfer targets in the Transfer tab.</td></tr>
+    <tr><td><span class="label label-core">Core</span> Persistent Call History</td><td>Last 100 calls. Types: outgoing (purple), incoming (green), missed (red). Stored in <code>localStorage</code> (<code>ws_call_history</code>).</td></tr>
+    <tr><td><span class="label label-core">Core</span> History Entry Data</td><td>Each entry: <code>id</code>, <code>type</code>, <code>number</code>, <code>duration</code> (seconds), <code>timestamp</code>.</td></tr>
+    <tr><td><span class="label label-core">Core</span> Click-to-Call from History</td><td>Click row to populate digits. Click phone icon to redial.</td></tr>
+    <tr><td><span class="label label-core">Core</span> Clear History</td><td>One-click button to delete all history entries.</td></tr>
+  </table>
+</div>
+
+<h3>Audio Controls</h3>
+<div class="card">
+  <table>
+    <tr><th>Feature</th><th>Description</th></tr>
+    <tr><td><span class="label label-core">Core</span> Volume Control</td><td>Slider 0&ndash;100%. Controls <code>HTMLAudioElement.volume</code> on remote stream. Dynamic icon (muted/low/high). Default: 80%.</td></tr>
+    <tr><td><span class="label label-core">Core</span> Ringtone</td><td>440Hz + 480Hz dual-tone WAV (North American standard). Loops on incoming call. Stops on answer/decline.</td></tr>
+    <tr><td><span class="label label-core">Core</span> Ringtone Toggle</td><td>Bell icon button next to volume. Green = ON, grey slashed = OFF. When OFF, calls are silent but visual banner still shows.</td></tr>
+    <tr><td><span class="label label-core">Core</span> Custom Ringtone</td><td>Replace <code>public/ringtone.wav</code> with any WAV file to customize.</td></tr>
+  </table>
+</div>
+
+<h3>Developer &amp; Debug</h3>
+<div class="card">
+  <table>
+    <tr><th>Feature</th><th>Description</th></tr>
+    <tr><td><span class="label label-core">Core</span> Event Log Tab</td><td>Real-time log of all SIP events: transport state, registerer state, call state, errors. Last 50 entries.</td></tr>
+    <tr><td><span class="label label-core">Core</span> Debug Logging</td><td>Verbose output: "Starting UserAgent...", "UA started", "Registerer state: Registered", etc. For development use.</td></tr>
+    <tr><td><span class="label label-core">Core</span> Error Reporting</td><td>Connection failures, registration errors, transfer failures all logged with timestamps.</td></tr>
+  </table>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<h2>5. SIP Server Compatibility</h2>
+<!-- ═══════════════════════════════════════════════════════════ -->
+
+<p>The Workspace SIP Dialer uses <strong>standard SIP over WebSocket (RFC 7118)</strong> and <strong>WebRTC media</strong>. It is compatible with any SIP server or PBX that supports WebSocket transport and WebRTC (DTLS-SRTP). Below is a compatibility matrix of major SIP platforms.</p>
+
+<h3>Currently Deployed With</h3>
+<div class="card">
+  <table>
+    <tr><th>Server</th><th>Role</th><th>Status</th></tr>
+    <tr><td><strong>Kamailio 5.8</strong> + <strong>FreeSWITCH 1.10</strong> + <strong>FusionPBX 5.x</strong></td><td>SIP proxy (WS gateway) + Media server + PBX admin</td><td><span class="check">&#10004; Production</span></td></tr>
+  </table>
+</div>
+
+<h3>Compatible SIP Servers / PBX Platforms</h3>
+<table>
+  <tr><th>Platform</th><th>Type</th><th>WebSocket</th><th>WebRTC</th><th>Compatibility</th><th>Notes</th></tr>
+  <tr>
+    <td><strong>Kamailio</strong></td>
+    <td>SIP Proxy</td>
+    <td><span class="check">&#10004;</span></td>
+    <td><span class="check">&#10004;</span></td>
+    <td><span class="check">&#10004; Full</span></td>
+    <td>Native WebSocket module. Our production setup. Best for WS gateway + SIP routing.</td>
+  </tr>
+  <tr>
+    <td><strong>FreeSWITCH</strong></td>
+    <td>PBX / Media Server</td>
+    <td><span class="check">&#10004;</span></td>
+    <td><span class="check">&#10004;</span></td>
+    <td><span class="check">&#10004; Full</span></td>
+    <td>Native <code>mod_verto</code> or SIP-over-WS via <code>mod_sofia</code>. Can work standalone or behind Kamailio.</td>
+  </tr>
+  <tr>
+    <td><strong>Asterisk</strong></td>
+    <td>PBX</td>
+    <td><span class="check">&#10004;</span></td>
+    <td><span class="check">&#10004;</span></td>
+    <td><span class="check">&#10004; Full</span></td>
+    <td>WebSocket support since v11. WebRTC since v13 (PJSIP). Configure <code>transport=wss</code> in pjsip.conf. Widely used with sip.js.</td>
+  </tr>
+  <tr>
+    <td><strong>OpenSIPS</strong></td>
+    <td>SIP Proxy</td>
+    <td><span class="check">&#10004;</span></td>
+    <td><span class="check">&#10004;</span></td>
+    <td><span class="check">&#10004; Full</span></td>
+    <td>Similar to Kamailio. Native WebSocket module. Can act as WS gateway to any backend PBX.</td>
+  </tr>
+  <tr>
+    <td><strong>3CX</strong></td>
+    <td>PBX (Commercial)</td>
+    <td><span class="check">&#10004;</span></td>
+    <td><span class="check">&#10004;</span></td>
+    <td><span class="check">&#10004; Full</span></td>
+    <td>Built-in WebRTC support. Supports SIP-over-WS for browser-based clients.</td>
+  </tr>
+  <tr>
+    <td><strong>Twilio</strong></td>
+    <td>CPaaS / SIP Trunking</td>
+    <td><span class="check">&#10004;</span></td>
+    <td><span class="check">&#10004;</span></td>
+    <td><span class="warn">&#9888; Partial</span></td>
+    <td>Twilio has its own JS SDK (twilio-client). sip.js can connect via SIP Interface, but Twilio prefers its proprietary SDK.</td>
+  </tr>
+  <tr>
+    <td><strong>Ooma / RingCentral / Vonage</strong></td>
+    <td>UCaaS</td>
+    <td><span class="warn">&#9888;</span></td>
+    <td><span class="warn">&#9888;</span></td>
+    <td><span class="warn">&#9888; Limited</span></td>
+    <td>These platforms generally expose proprietary WebRTC endpoints. sip.js may work if they expose standard SIP-over-WS. Check vendor docs.</td>
+  </tr>
+  <tr>
+    <td><strong>Oasis (Oasis PBX)</strong></td>
+    <td>PBX</td>
+    <td><span class="check">&#10004;</span></td>
+    <td><span class="check">&#10004;</span></td>
+    <td><span class="check">&#10004; Full</span></td>
+    <td>Based on Asterisk/FreeSWITCH. Standard SIP-over-WS support.</td>
+  </tr>
+  <tr>
+    <td><strong>Yealink / Grandstream (IP Phones)</strong></td>
+    <td>SIP Endpoints</td>
+    <td>&mdash;</td>
+    <td>&mdash;</td>
+    <td><span class="check">&#10004; Interop</span></td>
+    <td>Not WS servers, but the dialer can call/receive from these devices when both register to the same PBX.</td>
+  </tr>
+  <tr>
+    <td><strong>SIP.js Demo Server</strong></td>
+    <td>Test Server</td>
+    <td><span class="check">&#10004;</span></td>
+    <td><span class="check">&#10004;</span></td>
+    <td><span class="check">&#10004; Full</span></td>
+    <td>OnSIP's test infrastructure. Useful for development and testing.</td>
+  </tr>
+</table>
+
+<h3>Compatibility Requirements</h3>
+<div class="card">
+  <p>For full compatibility, the SIP server must support:</p>
+  <ol>
+    <li><strong>SIP over WebSocket (RFC 7118)</strong> &mdash; the server must accept <code>wss://</code> connections with SIP subprotocol</li>
+    <li><strong>WebRTC media (DTLS-SRTP)</strong> &mdash; the server must handle DTLS key exchange and SRTP-encrypted RTP</li>
+    <li><strong>ICE candidates in SDP</strong> &mdash; the server must process or pass through ICE candidate information</li>
+    <li><strong>SIP Digest authentication</strong> &mdash; standard SIP auth with username/password (realm/nonce/response)</li>
+    <li><strong>SIP REFER (RFC 3515)</strong> &mdash; required for call transfer (blind and attended)</li>
+  </ol>
+  <p><strong>Optional but recommended:</strong></p>
+  <ul>
+    <li>STUN/TURN server for NAT traversal in complex network topologies</li>
+    <li>SIP SUBSCRIBE/NOTIFY for presence (not currently implemented but future-ready)</li>
+    <li>TLS certificates for WSS (Let's Encrypt or similar)</li>
+  </ul>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<h2>6. Browser Compatibility</h2>
+<!-- ═══════════════════════════════════════════════════════════ -->
+
+<table>
+  <tr><th>Browser</th><th>WebRTC</th><th>WebSocket</th><th>getUserMedia</th><th>Status</th></tr>
+  <tr><td>Google Chrome 80+</td><td><span class="check">&#10004;</span></td><td><span class="check">&#10004;</span></td><td><span class="check">&#10004;</span></td><td><span class="check">&#10004; Full support</span></td></tr>
+  <tr><td>Microsoft Edge 80+ (Chromium)</td><td><span class="check">&#10004;</span></td><td><span class="check">&#10004;</span></td><td><span class="check">&#10004;</span></td><td><span class="check">&#10004; Full support</span></td></tr>
+  <tr><td>Mozilla Firefox 78+</td><td><span class="check">&#10004;</span></td><td><span class="check">&#10004;</span></td><td><span class="check">&#10004;</span></td><td><span class="check">&#10004; Full support</span></td></tr>
+  <tr><td>Safari 14.1+ (macOS/iOS)</td><td><span class="check">&#10004;</span></td><td><span class="check">&#10004;</span></td><td><span class="check">&#10004;</span></td><td><span class="check">&#10004; Full support</span> (requires user gesture for audio)</td></tr>
+  <tr><td>Opera 67+</td><td><span class="check">&#10004;</span></td><td><span class="check">&#10004;</span></td><td><span class="check">&#10004;</span></td><td><span class="check">&#10004; Full support</span></td></tr>
+  <tr><td>Internet Explorer</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td><span class="warn">&#10008; Not supported</span></td></tr>
+</table>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<h2>7. Network Ports &amp; Protocols</h2>
+<!-- ═══════════════════════════════════════════════════════════ -->
+
+<table>
+  <tr><th>Port</th><th>Protocol</th><th>Direction</th><th>Service</th></tr>
+  <tr><td>443</td><td>WSS (TLS)</td><td>Browser &rarr; nginx &rarr; Kamailio</td><td>SIP signaling over WebSocket</td></tr>
+  <tr><td>8088</td><td>WS</td><td>nginx &rarr; Kamailio</td><td>Internal WebSocket proxy target</td></tr>
+  <tr><td>5060</td><td>UDP/TCP</td><td>Kamailio &harr; FreeSWITCH</td><td>SIP signaling (internal)</td></tr>
+  <tr><td>5160</td><td>UDP/TCP</td><td>Kamailio &rarr; FreeSWITCH</td><td>FreeSWITCH internal SIP profile</td></tr>
+  <tr><td>10000&ndash;20000</td><td>UDP</td><td>FreeSWITCH &harr; Browser</td><td>RTP/SRTP media streams</td></tr>
+  <tr><td>3478</td><td>UDP</td><td>Browser &harr; STUN</td><td>ICE candidate gathering (if STUN configured)</td></tr>
+</table>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<h2>8. Source Files</h2>
+<!-- ═══════════════════════════════════════════════════════════ -->
+
+<table>
+  <tr><th>File</th><th>Lines</th><th>Description</th></tr>
+  <tr><td><code>src/components/Dialer.jsx</code></td><td>833+</td><td>Complete dialer React component &mdash; SIP logic, UI rendering, all features</td></tr>
+  <tr><td><code>src/components/Dialer.css</code></td><td>650+</td><td>Scoped styles with dark/light theme variables</td></tr>
+  <tr><td><code>public/ringtone.wav</code></td><td>&mdash;</td><td>32KB WAV ringtone (440/480Hz dual-tone, 2 seconds)</td></tr>
+</table>
+
+<h3>localStorage Keys</h3>
+<table>
+  <tr><th>Key</th><th>Purpose</th><th>Format</th><th>Limit</th></tr>
+  <tr><td><code>ws_call_history</code></td><td>Call history</td><td><code>[{id, type, number, duration, timestamp}]</code></td><td>100 entries</td></tr>
+  <tr><td><code>ws_dialer_contacts</code></td><td>Phonebook contacts</td><td><code>[{id, name, number}]</code></td><td>Unlimited</td></tr>
+</table>
+
+<h3>API Endpoint</h3>
+<table>
+  <tr><th>Endpoint</th><th>Method</th><th>Action</th><th>Returns</th></tr>
+  <tr><td><code>/pbx/app/workspace/user_api.php</code></td><td>POST</td><td><code>sip_init</code></td><td><code>wss_url</code>, <code>sip_domain</code>, <code>extension</code>, <code>sip_password</code></td></tr>
+  <tr><td><code>/pbx/app/workspace/user_api.php</code></td><td>POST</td><td><code>sip_assign</code></td><td>Assigns extension to user email</td></tr>
+</table>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<h2>9. Comparison with Other WebRTC Dialers</h2>
+<!-- ═══════════════════════════════════════════════════════════ -->
+
+<table>
+  <tr><th>Feature</th><th>Workspace Dialer</th><th>JsSIP WebPhone</th><th>sipML5</th><th>Ooma Web Client</th></tr>
+  <tr><td>SIP Library</td><td>sip.js 0.21</td><td>JsSIP</td><td>sipML5</td><td>Proprietary</td></tr>
+  <tr><td>Open Source</td><td>Proprietary</td><td>MIT</td><td>BSD</td><td>No</td></tr>
+  <tr><td>Auto-Reconnect</td><td><span class="check">&#10004;</span></td><td><span class="warn">&#9888;</span> Manual</td><td><span class="warn">&#9888;</span> Manual</td><td><span class="check">&#10004;</span></td></tr>
+  <tr><td>Call Transfer</td><td><span class="check">&#10004;</span> Blind + Attended</td><td><span class="check">&#10004;</span> Blind</td><td><span class="warn">&#9888;</span> Limited</td><td><span class="check">&#10004;</span></td></tr>
+  <tr><td>Contact Phonebook</td><td><span class="check">&#10004;</span></td><td><span class="warn">&#10008;</span></td><td><span class="warn">&#10008;</span></td><td><span class="check">&#10004;</span></td></tr>
+  <tr><td>Persistent Call History</td><td><span class="check">&#10004;</span></td><td><span class="warn">&#10008;</span></td><td><span class="warn">&#10008;</span></td><td><span class="check">&#10004;</span></td></tr>
+  <tr><td>Ringtone + Toggle</td><td><span class="check">&#10004;</span></td><td><span class="warn">&#9888;</span> Basic</td><td><span class="check">&#10004;</span></td><td><span class="check">&#10004;</span></td></tr>
+  <tr><td>Volume Control</td><td><span class="check">&#10004;</span></td><td><span class="warn">&#10008;</span></td><td><span class="warn">&#10008;</span></td><td><span class="check">&#10004;</span></td></tr>
+  <tr><td>Dark/Light Theme</td><td><span class="check">&#10004;</span></td><td><span class="warn">&#10008;</span></td><td><span class="warn">&#10008;</span></td><td><span class="check">&#10004;</span></td></tr>
+  <tr><td>Embedded in App</td><td><span class="check">&#10004;</span> React component</td><td>Standalone</td><td>Standalone</td><td>Standalone</td></tr>
+</table>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<h2>10. Future Roadmap</h2>
+<!-- ═══════════════════════════════════════════════════════════ -->
+
+<div class="card">
+  <p>Potential enhancements for future releases:</p>
+  <ul>
+    <li><strong>Presence / BLF</strong> &mdash; SIP SUBSCRIBE/NOTIFY to show online status of other extensions</li>
+    <li><strong>Conference Calling</strong> &mdash; Multi-party calls via FreeSWITCH conference bridge</li>
+    <li><strong>Voicemail Indicator</strong> &mdash; MWI (Message Waiting Indicator) via SIP NOTIFY</li>
+    <li><strong>Call Recording</strong> &mdash; Server-side recording trigger via SIP header or API</li>
+    <li><strong>SRTP Key Management</strong> &mdash; SRTP/ZRTP for end-to-end encryption verification</li>
+    <li><strong>Push Notifications</strong> &mdash; FCM/APNs push for incoming calls when browser is in background (Capacitor/PWA)</li>
+    <li><strong>Contact Sync</strong> &mdash; Sync contacts from server DB instead of localStorage-only</li>
+    <li><strong>Ringtone Selector</strong> &mdash; UI to choose from multiple ringtones</li>
+    <li><strong>Call Queue Integration</strong> &mdash; Agent login/logout, queue status display</li>
+    <li><strong>Video Calling</strong> &mdash; SIP video with WebRTC (VP8/H.264)</li>
+  </ul>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<h2>v1.1 Updates &mdash; Close/Minimize Behavior &amp; Auto-Minimize</h2>
+
+<div class="card" style="margin-bottom: 16px;">
+  <h3 style="margin-top: 0;">Close Confirmation Dialog</h3>
+  <p>
+    When the user clicks the <strong>X (close)</strong> button on the dialer, a confirmation overlay appears inside the panel
+    with a warning: <em>"Closing will unregister your extension. You will not be able to make or receive calls until you reopen the dialer."</em>
+  </p>
+  <p>Three options are presented:</p>
+  <table>
+    <tr><th>Button</th><th>Action</th><th>SIP State</th></tr>
+    <tr>
+      <td><strong style="color:#22c55e;">Minimize</strong></td>
+      <td>Hides dialer panel, shows floating icon (FAB)</td>
+      <td>Stays registered &mdash; can still receive incoming calls</td>
+    </tr>
+    <tr>
+      <td><strong style="color:#ef4444;">Close &amp; Unregister</strong></td>
+      <td>Hides panel, sends SIP UNREGISTER, disconnects WebSocket</td>
+      <td>Fully unregistered &mdash; cannot make or receive calls</td>
+    </tr>
+    <tr>
+      <td><strong>Cancel</strong></td>
+      <td>Dismisses dialog, dialer stays open</td>
+      <td>No change</td>
+    </tr>
+  </table>
+</div>
+
+<div class="card" style="margin-bottom: 16px;">
+  <h3 style="margin-top: 0;">Minimize to Dialer Icon</h3>
+  <p>
+    The minimize button in the dialer header (phone icon) hides the full panel and shows the <strong>floating action button (FAB)</strong>.
+    The SIP connection remains active &mdash; the extension stays registered and can receive incoming calls.
+    When an incoming call arrives, the panel automatically re-opens.
+  </p>
+</div>
+
+<div class="card" style="margin-bottom: 16px;">
+  <h3 style="margin-top: 0;">FAB Color Indicates Registration</h3>
+  <table>
+    <tr><th>Color</th><th>State</th><th>Meaning</th></tr>
+    <tr><td><strong style="color:#22c55e;">Green</strong></td><td>Registered</td><td>Extension is connected &mdash; ready to make and receive calls</td></tr>
+    <tr><td><strong style="color:#ef4444;">Red</strong></td><td>Unregistered</td><td>Extension is disconnected &mdash; no calling capability</td></tr>
+  </table>
+</div>
+
+<div class="card" style="margin-bottom: 16px;">
+  <h3 style="margin-top: 0;">Auto-Minimize (2-Minute Idle Timer)</h3>
+  <p>
+    If no call is made or received for <strong>2 minutes</strong>, the dialer automatically minimizes to the FAB icon.
+    The SIP connection remains active so the user can still receive calls.
+  </p>
+  <p>The timer behavior:</p>
+  <ul>
+    <li>Starts when the dialer panel is open and SIP is active</li>
+    <li>Resets whenever a call begins (outbound or inbound)</li>
+    <li>Only triggers when status is <code>idle</code> (not during an active call)</li>
+    <li>After auto-minimize, clicking the green FAB immediately reopens the panel</li>
+  </ul>
+</div>
+
+<div class="card" style="margin-bottom: 16px;">
+  <h3 style="margin-top: 0;">Architecture: Separated Panel Visibility from SIP Lifecycle</h3>
+  <p>Two independent state variables control the dialer:</p>
+  <table>
+    <tr><th>State</th><th>Controls</th><th>Description</th></tr>
+    <tr><td><code>open</code></td><td>Panel visibility</td><td><code>true</code> = panel shown, <code>false</code> = FAB shown. Does NOT affect SIP connection.</td></tr>
+    <tr><td><code>sipActive</code></td><td>SIP connection</td><td><code>true</code> = connect &amp; register, <code>false</code> = disconnect &amp; unregister.</td></tr>
+  </table>
+  <p>This separation allows minimize (hide panel, keep SIP) vs. close (hide panel, kill SIP).</p>
+</div>
+
+<div class="card" style="margin-bottom: 16px;">
+  <h3 style="margin-top: 0;">Auto-Register on Login / Page Refresh</h3>
+  <p>
+    The dialer automatically starts SIP registration as soon as the user is logged in. This means:
+  </p>
+  <ul>
+    <li><strong>On login</strong> &mdash; SIP registration begins immediately after successful authentication. No need to click the dialer FAB first.</li>
+    <li><strong>On page refresh</strong> &mdash; If the user's session is still active (stored in <code>sessionStorage</code>), the dialer re-registers automatically when the page loads.</li>
+    <li>The FAB appears <strong>green</strong> (registered) within seconds of login, indicating the user is ready to make and receive calls.</li>
+    <li>The dialer panel remains hidden (minimized to FAB) until the user clicks it &mdash; only the SIP connection is established automatically.</li>
+  </ul>
+  <p><strong>Technical detail:</strong> A <code>useEffect</code> hook watches the <code>user</code> object from <code>AuthContext</code>. When <code>user.email</code> is available and <code>sipActive</code> is false, it sets <code>sipActive = true</code>, which triggers the SIP connection useEffect to fetch credentials and register.</p>
+</div>
+
+<h3>Changelog</h3>
+<table>
+  <tr><th>Version</th><th>Date</th><th>Changes</th></tr>
+  <tr><td><strong>v1.2</strong></td><td>March 7, 2026</td><td>Auto-register SIP on login and page refresh. Dialer connects and registers automatically when user is authenticated — no manual FAB click required.</td></tr>
+  <tr><td><strong>v1.1</strong></td><td>March 7, 2026</td><td>Close confirmation dialog with Minimize/Unregister options. FAB color reflects registration (green/red). Auto-minimize after 2 min idle. Separated open/sipActive states.</td></tr>
+  <tr><td><strong>v1.0</strong></td><td>March 7, 2026</td><td>Initial release. Full WebRTC SIP dialer with keypad, call log, history, contacts, transfer, volume, ringtone, auto-reconnect.</td></tr>
+</table>
+
+<footer>
+  Workspace Management System &mdash; workspace.jedapps.com &mdash; JedApps &mdash; Updated 2026-03-07
+</footer>
+
+</body>
+</html>

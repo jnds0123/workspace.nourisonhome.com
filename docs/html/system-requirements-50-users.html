@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>System Requirements — 500+ Users Capacity Planning</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, sans-serif; line-height: 1.7; color: #1e293b; background: #f8fafc; padding: 2rem 1rem; }
+  .container { max-width: 1020px; margin: 0 auto; background: #fff; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.08); padding: 3rem; }
+  h1 { font-size: 2rem; color: #0f172a; margin-bottom: .25rem; }
+  .subtitle { color: #64748b; font-size: .95rem; margin-bottom: 2rem; border-bottom: 2px solid #e2e8f0; padding-bottom: 1rem; }
+  h2 { font-size: 1.4rem; color: #0f172a; margin: 2.5rem 0 1rem; padding-bottom: .5rem; border-bottom: 1px solid #e2e8f0; }
+  h3 { font-size: 1.1rem; color: #334155; margin: 1.5rem 0 .75rem; }
+  p, li { font-size: .95rem; color: #334155; }
+  p { margin-bottom: .75rem; }
+  ul, ol { margin: .5rem 0 1rem 1.5rem; }
+  li { margin-bottom: .35rem; }
+  code { background: #f1f5f9; color: #be185d; padding: 2px 6px; border-radius: 4px; font-size: .88rem; font-family: 'Fira Code', 'Consolas', monospace; }
+  pre { background: #1e293b; color: #e2e8f0; padding: 1rem 1.25rem; border-radius: 8px; overflow-x: auto; margin: 1rem 0; font-size: .85rem; line-height: 1.6; }
+  pre code { background: none; color: inherit; padding: 0; }
+  table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: .88rem; }
+  th, td { padding: .55rem .65rem; border: 1px solid #e2e8f0; text-align: left; }
+  th { background: #f1f5f9; font-weight: 600; color: #0f172a; }
+  .callout { background: #eff6ff; border-left: 4px solid #3b82f6; padding: 1rem 1.25rem; border-radius: 0 8px 8px 0; margin: 1rem 0; }
+  .callout i { color: #3b82f6; margin-right: .5rem; }
+  .callout-warn { background: #fef3c7; border-left: 4px solid #f59e0b; padding: 1rem 1.25rem; border-radius: 0 8px 8px 0; margin: 1rem 0; }
+  .callout-warn i { color: #f59e0b; margin-right: .5rem; }
+  .callout-green { background: #dcfce7; border-left: 4px solid #22c55e; padding: 1rem 1.25rem; border-radius: 0 8px 8px 0; margin: 1rem 0; }
+  .callout-green i { color: #22c55e; margin-right: .5rem; }
+  .callout-red { background: #fee2e2; border-left: 4px solid #ef4444; padding: 1rem 1.25rem; border-radius: 0 8px 8px 0; margin: 1rem 0; }
+  .callout-red i { color: #ef4444; margin-right: .5rem; }
+  .badge { display: inline-block; padding: 2px 10px; border-radius: 12px; font-size: .8rem; font-weight: 600; }
+  .badge-green { background: #dcfce7; color: #166534; }
+  .badge-blue { background: #dbeafe; color: #1e40af; }
+  .badge-red { background: #fee2e2; color: #991b1b; }
+  .badge-amber { background: #fef3c7; color: #92400e; }
+  .tier-50 { background: #f0fdf4; }
+  .tier-100 { background: #ecfdf5; }
+  .tier-200 { background: #fefce8; }
+  .tier-300 { background: #fff7ed; }
+  .tier-400 { background: #fef2f2; }
+  .tier-500 { background: #faf5ff; }
+  .tier-600 { background: #f0f9ff; }
+  .highlight-row { background: #dbeafe !important; font-weight: 600; }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 2px solid #e2e8f0; text-align: center; color: #94a3b8; font-size: .85rem; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1><i class="fa-solid fa-server"></i> System Requirements &amp; Capacity Planning</h1>
+<p class="subtitle">Scaling from 50 to 600 Simultaneous Users &mdash; Version 1.0 | March 7, 2026</p>
+
+<!-- ── 1. EXECUTIVE SUMMARY ── -->
+<h2><i class="fa-solid fa-clipboard-list"></i> 1. Executive Summary</h2>
+<p>This document provides detailed hardware, software, and network specifications for deploying the Workspace Management System at scale. It covers capacity planning from <strong>50 to 600 simultaneous users</strong> across six scaling tiers, with specific CPU, memory, storage, and network recommendations for each tier.</p>
+
+<div class="callout">
+<i class="fa-solid fa-lightbulb"></i>
+<strong>Target deployment:</strong> 500+ total registered users with simultaneous login capacity scaling from 50 to 600 concurrent sessions. Each tier includes estimated concurrent calls (assuming ~40-50% of logged-in users are on a call at any given time).
+</div>
+
+<!-- ── 2. CURRENT SERVER ── -->
+<h2><i class="fa-solid fa-desktop"></i> 2. Current Server Specifications</h2>
+
+<table>
+<thead><tr><th>Component</th><th>Current Spec</th><th>Details</th></tr></thead>
+<tbody>
+<tr><td><i class="fa-solid fa-microchip"></i> <strong>CPU</strong></td><td>2 vCPU</td><td>Intel Xeon Platinum 8370C @ 2.80GHz (1 core, 2 threads HT)</td></tr>
+<tr><td><i class="fa-solid fa-memory"></i> <strong>RAM</strong></td><td>8 GB</td><td>7.7 GiB total, ~3.4 GiB used, ~4.3 GiB available</td></tr>
+<tr><td><i class="fa-solid fa-hard-drive"></i> <strong>Storage</strong></td><td>30 GB SSD</td><td>29 GB root volume, 44% used (13 GB), 16 GB free</td></tr>
+<tr><td><i class="fa-solid fa-network-wired"></i> <strong>Network</strong></td><td>Azure VNet</td><td>Public IP: 52.188.199.139, Internal: 172.17.0.4</td></tr>
+<tr><td><i class="fa-solid fa-cloud"></i> <strong>Platform</strong></td><td>Azure VM</td><td>Standard_D2s_v3 equivalent (Ubuntu Linux)</td></tr>
+<tr><td><i class="fa-solid fa-arrows-up-down"></i> <strong>Swap</strong></td><td>0 GB</td><td>No swap configured</td></tr>
+</tbody>
+</table>
+
+<div class="callout-warn">
+<i class="fa-solid fa-triangle-exclamation"></i>
+<strong>Current capacity:</strong> With 2 vCPUs and 8 GB RAM, the server comfortably handles ~10 simultaneous users and ~5 concurrent calls. It will <strong>not</strong> scale to 50+ without upgrading.
+</div>
+
+<!-- ── 3. CAPACITY TIERS ── -->
+<h2><i class="fa-solid fa-layer-group"></i> 3. Capacity Tiers &mdash; Hardware Specifications</h2>
+
+<p>The table below shows recommended hardware for each user tier. "Total Users" is the number of registered accounts. "Simultaneous Login" is the max concurrent browser sessions. "Concurrent Calls" assumes ~40-50% of logged-in users are on a call at peak.</p>
+
+<table>
+<thead>
+<tr>
+<th>Tier</th>
+<th>Total Users</th>
+<th>Simultaneous Login</th>
+<th>Concurrent Calls</th>
+<th>vCPU</th>
+<th>RAM</th>
+<th>Storage (SSD)</th>
+<th>Swap</th>
+</tr>
+</thead>
+<tbody>
+<tr class="tier-50">
+<td><span class="badge badge-green">Tier 1</span></td>
+<td>50-100</td>
+<td><strong>50</strong></td>
+<td>20-25</td>
+<td><strong>4</strong></td>
+<td><strong>16 GB</strong></td>
+<td><strong>100 GB</strong></td>
+<td>4 GB</td>
+</tr>
+<tr class="tier-100">
+<td><span class="badge badge-green">Tier 2</span></td>
+<td>100-200</td>
+<td><strong>100</strong></td>
+<td>40-50</td>
+<td><strong>8</strong></td>
+<td><strong>32 GB</strong></td>
+<td><strong>200 GB</strong></td>
+<td>8 GB</td>
+</tr>
+<tr class="tier-200">
+<td><span class="badge badge-blue">Tier 3</span></td>
+<td>200-350</td>
+<td><strong>200</strong></td>
+<td>80-100</td>
+<td><strong>16</strong></td>
+<td><strong>64 GB</strong></td>
+<td><strong>500 GB</strong></td>
+<td>8 GB</td>
+</tr>
+<tr class="tier-300">
+<td><span class="badge badge-blue">Tier 4</span></td>
+<td>350-500</td>
+<td><strong>300</strong></td>
+<td>120-150</td>
+<td><strong>16</strong></td>
+<td><strong>64 GB</strong></td>
+<td><strong>500 GB</strong></td>
+<td>16 GB</td>
+</tr>
+<tr class="tier-400">
+<td><span class="badge badge-amber">Tier 5</span></td>
+<td>500-700</td>
+<td><strong>400</strong></td>
+<td>160-200</td>
+<td><strong>24</strong></td>
+<td><strong>96 GB</strong></td>
+<td><strong>1 TB</strong></td>
+<td>16 GB</td>
+</tr>
+<tr class="tier-500 highlight-row">
+<td><span class="badge badge-amber">Tier 6</span></td>
+<td>700-1000</td>
+<td><strong>500-600</strong></td>
+<td>200-300</td>
+<td><strong>32</strong></td>
+<td><strong>128 GB</strong></td>
+<td><strong>2 TB</strong></td>
+<td>16 GB</td>
+</tr>
+</tbody>
+</table>
+
+<div class="callout-green">
+<i class="fa-solid fa-check-circle"></i>
+<strong>First deployment target (Tier 1):</strong> 50 simultaneous logins requires <strong>4 vCPU / 16 GB RAM / 100 GB SSD</strong>. This is the minimum recommended production spec for the initial rollout.
+</div>
+
+<!-- ── 4. CLOUD VM MAPPING ── -->
+<h2><i class="fa-solid fa-cloud"></i> 4. Cloud VM Mapping</h2>
+
+<h3>4.1 Azure VM Sizes</h3>
+<table>
+<thead><tr><th>Tier</th><th>Simultaneous</th><th>Azure VM Size</th><th>vCPU</th><th>RAM</th><th>Est. Monthly Cost</th></tr></thead>
+<tbody>
+<tr><td>Current</td><td>~10</td><td><code>Standard_D2s_v3</code></td><td>2</td><td>8 GB</td><td>$70-100</td></tr>
+<tr class="tier-50"><td>Tier 1</td><td>50</td><td><code>Standard_D4s_v3</code></td><td>4</td><td>16 GB</td><td>$140-200</td></tr>
+<tr class="tier-100"><td>Tier 2</td><td>100</td><td><code>Standard_D8s_v3</code></td><td>8</td><td>32 GB</td><td>$280-400</td></tr>
+<tr class="tier-200"><td>Tier 3</td><td>200</td><td><code>Standard_D16s_v3</code></td><td>16</td><td>64 GB</td><td>$560-780</td></tr>
+<tr class="tier-300"><td>Tier 4</td><td>300</td><td><code>Standard_D16s_v3</code></td><td>16</td><td>64 GB</td><td>$560-780</td></tr>
+<tr class="tier-400"><td>Tier 5</td><td>400</td><td><code>Standard_E24s_v3</code> *</td><td>24</td><td>96 GB</td><td>$900-1,200</td></tr>
+<tr class="tier-500"><td>Tier 6</td><td>500-600</td><td><code>Standard_E32s_v3</code> *</td><td>32</td><td>128 GB</td><td>$1,200-1,600</td></tr>
+</tbody>
+</table>
+<p>* Tier 5-6: E-series (memory-optimized) recommended for heavy CDR/recording workloads. Alternatively, split into multi-server architecture (see Section 11).</p>
+
+<h3>4.2 AWS EC2 Equivalents</h3>
+<table>
+<thead><tr><th>Tier</th><th>Simultaneous</th><th>AWS Instance</th><th>vCPU</th><th>RAM</th><th>Est. Monthly Cost</th></tr></thead>
+<tbody>
+<tr class="tier-50"><td>Tier 1</td><td>50</td><td><code>m5.xlarge</code></td><td>4</td><td>16 GB</td><td>$140-190</td></tr>
+<tr class="tier-100"><td>Tier 2</td><td>100</td><td><code>m5.2xlarge</code></td><td>8</td><td>32 GB</td><td>$280-380</td></tr>
+<tr class="tier-200"><td>Tier 3</td><td>200</td><td><code>m5.4xlarge</code></td><td>16</td><td>64 GB</td><td>$560-750</td></tr>
+<tr class="tier-300"><td>Tier 4</td><td>300</td><td><code>c5.4xlarge</code></td><td>16</td><td>32 GB</td><td>$490-650</td></tr>
+<tr class="tier-400"><td>Tier 5</td><td>400</td><td><code>m5.8xlarge</code></td><td>32</td><td>128 GB</td><td>$1,100-1,500</td></tr>
+<tr class="tier-500"><td>Tier 6</td><td>500-600</td><td><code>m5.8xlarge</code> or multi-server</td><td>32</td><td>128 GB</td><td>$1,100-1,500</td></tr>
+</tbody>
+</table>
+
+<!-- ── 5. WORKLOAD ANALYSIS ── -->
+<h2><i class="fa-solid fa-chart-bar"></i> 5. Workload Analysis</h2>
+
+<h3>5.1 Running Services (All on Single Server)</h3>
+<table>
+<thead><tr><th>Service</th><th>Base Memory</th><th>CPU Impact</th><th>Per-User Addition</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td><i class="fa-solid fa-phone"></i> FreeSWITCH</td><td>200-500 MB</td><td>High</td><td>5-10 MB per active call</td><td>SIP media server, DTLS/SRTP, codec transcoding</td></tr>
+<tr><td><i class="fa-solid fa-arrows-alt-h"></i> Kamailio</td><td>50-100 MB</td><td>Low-Med</td><td>~2 MB per WS connection</td><td>SIP proxy, WebSocket, SDP rewrite</td></tr>
+<tr><td><i class="fa-solid fa-database"></i> PostgreSQL</td><td>200-500 MB</td><td>Low-Med</td><td>~2 MB per connection</td><td>FusionPBX DB, CDR, configuration</td></tr>
+<tr><td><i class="fa-solid fa-globe"></i> Apache</td><td>100-200 MB</td><td>Low</td><td>~5 MB per request worker</td><td>FusionPBX web, workspace API</td></tr>
+<tr><td><i class="fa-solid fa-shield-halved"></i> nginx</td><td>20-50 MB</td><td>Very Low</td><td>~1 MB per connection</td><td>Reverse proxy, SSL, static files</td></tr>
+</tbody>
+</table>
+
+<h3>5.2 Per-User Resource Consumption</h3>
+<table>
+<thead><tr><th>Activity</th><th>CPU per User</th><th>Memory per User</th><th>Network per User</th></tr></thead>
+<tbody>
+<tr><td>Dashboard polling (live_status every 2s)</td><td>~1% per poll</td><td>Negligible</td><td>~1 KB/s sustained</td></tr>
+<tr><td>SIP WebSocket registration</td><td>&lt;0.1%</td><td>~2 MB</td><td>~500 bytes/30s</td></tr>
+<tr><td>Active WebRTC call (no transcoding)</td><td>~3-5%</td><td>~5-10 MB</td><td>~100 Kbps (G.711)</td></tr>
+<tr><td>Active call with transcoding</td><td>~8-12%</td><td>~10-15 MB</td><td>Varies by codec</td></tr>
+<tr><td>Web app (React SPA in browser)</td><td>0% server</td><td>0 server</td><td>Initial load ~2 MB</td></tr>
+</tbody>
+</table>
+
+<h3>5.3 Memory Estimation per Tier</h3>
+<table>
+<thead><tr><th>Component</th><th>50 Users</th><th>100 Users</th><th>200 Users</th><th>300 Users</th><th>400 Users</th><th>500-600 Users</th></tr></thead>
+<tbody>
+<tr><td>Base services</td><td>1.5 GB</td><td>1.5 GB</td><td>2 GB</td><td>2 GB</td><td>2.5 GB</td><td>3 GB</td></tr>
+<tr><td>WebSocket conns</td><td>100 MB</td><td>200 MB</td><td>400 MB</td><td>600 MB</td><td>800 MB</td><td>1.2 GB</td></tr>
+<tr><td>Active calls</td><td>250 MB</td><td>500 MB</td><td>1 GB</td><td>1.5 GB</td><td>2 GB</td><td>3 GB</td></tr>
+<tr><td>PostgreSQL buffers</td><td>2 GB</td><td>4 GB</td><td>8 GB</td><td>8 GB</td><td>12 GB</td><td>16 GB</td></tr>
+<tr><td>API workers</td><td>200 MB</td><td>400 MB</td><td>800 MB</td><td>1 GB</td><td>1.5 GB</td><td>2 GB</td></tr>
+<tr><td>OS + cache</td><td>2 GB</td><td>3 GB</td><td>4 GB</td><td>5 GB</td><td>6 GB</td><td>8 GB</td></tr>
+<tr style="font-weight:700;background:#f1f5f9"><td>TOTAL</td><td>~6 GB</td><td>~10 GB</td><td>~16 GB</td><td>~18 GB</td><td>~25 GB</td><td>~33 GB</td></tr>
+<tr style="font-weight:700;color:#166534;background:#dcfce7"><td>Recommended RAM</td><td>16 GB</td><td>32 GB</td><td>64 GB</td><td>64 GB</td><td>96 GB</td><td>128 GB</td></tr>
+</tbody>
+</table>
+<p>Recommended RAM includes ~50-100% headroom for burst handling, caching, and preventing swap usage.</p>
+
+<h3>5.4 CPU Estimation per Tier</h3>
+<table>
+<thead><tr><th>Workload</th><th>50 Users</th><th>100 Users</th><th>200 Users</th><th>300 Users</th><th>400 Users</th><th>500-600 Users</th></tr></thead>
+<tbody>
+<tr><td>Concurrent calls (est.)</td><td>20-25</td><td>40-50</td><td>80-100</td><td>120-150</td><td>160-200</td><td>200-300</td></tr>
+<tr><td>Call processing (3-5% ea.)</td><td>75%</td><td>150%</td><td>350%</td><td>525%</td><td>700%</td><td>1050%</td></tr>
+<tr><td>API polling (1% per poll)</td><td>25%</td><td>50%</td><td>100%</td><td>150%</td><td>200%</td><td>300%</td></tr>
+<tr><td>Kamailio + DB + OS</td><td>50%</td><td>75%</td><td>100%</td><td>125%</td><td>150%</td><td>200%</td></tr>
+<tr style="font-weight:700;background:#f1f5f9"><td>TOTAL CPU</td><td>~150%</td><td>~275%</td><td>~550%</td><td>~800%</td><td>~1050%</td><td>~1550%</td></tr>
+<tr style="font-weight:700;color:#166534;background:#dcfce7"><td>Recommended vCPU</td><td>4 (400%)</td><td>8 (800%)</td><td>16 (1600%)</td><td>16 (1600%)</td><td>24 (2400%)</td><td>32 (3200%)</td></tr>
+</tbody>
+</table>
+<p>CPU percentages are per 1 vCPU = 100%. Recommended includes ~50% headroom for bursts and transcoding.</p>
+
+<!-- ── 6. DASHBOARD POLLING IMPACT ── -->
+<h2><i class="fa-solid fa-rotate"></i> 6. Dashboard Polling Impact</h2>
+
+<h3>6.1 How the live_status API Works</h3>
+<p>Each dashboard poll hits <code>user_api.php</code> which:</p>
+<ol>
+<li>Queries PostgreSQL (4 queries: extensions, gateways, queues, tiers)</li>
+<li>Spawns 3-5 <code>fs_cli</code> subprocesses (registrations, channels, gateway status, profile status, queue members)</li>
+<li>Returns ~2-5 KB JSON response</li>
+</ol>
+<p><strong>Measured response time:</strong> ~145ms per request on 2 vCPU.</p>
+
+<h3>6.2 Request Rate per Polling Interval</h3>
+<table>
+<thead><tr><th>Polling Interval</th><th>50 Users</th><th>100 Users</th><th>200 Users</th><th>300 Users</th><th>400 Users</th><th>500-600 Users</th></tr></thead>
+<tbody>
+<tr><td><strong>2 seconds</strong> (testing)</td><td>25 req/s</td><td>50 req/s</td><td>100 req/s</td><td>150 req/s</td><td>200 req/s</td><td>250-300 req/s</td></tr>
+<tr style="background:#dcfce7;font-weight:600"><td><strong>5 seconds</strong> (production)</td><td>10 req/s</td><td>20 req/s</td><td>40 req/s</td><td>60 req/s</td><td>80 req/s</td><td>100-120 req/s</td></tr>
+<tr><td><strong>10 seconds</strong></td><td>5 req/s</td><td>10 req/s</td><td>20 req/s</td><td>30 req/s</td><td>40 req/s</td><td>50-60 req/s</td></tr>
+<tr><td><strong>15 seconds</strong></td><td>3.3 req/s</td><td>6.7 req/s</td><td>13.3 req/s</td><td>20 req/s</td><td>26.7 req/s</td><td>33-40 req/s</td></tr>
+</tbody>
+</table>
+
+<h3>6.3 Polling Recommendations per Tier</h3>
+<table>
+<thead><tr><th>Tier</th><th>Simultaneous</th><th>Recommended Interval</th><th>Required Optimization</th></tr></thead>
+<tbody>
+<tr class="tier-50"><td>Tier 1</td><td>50</td><td>5 seconds</td><td>None &mdash; direct fs_cli is fine</td></tr>
+<tr class="tier-100"><td>Tier 2</td><td>100</td><td>5 seconds</td><td>Add server-side cache (APCu/Redis, 2-3s TTL)</td></tr>
+<tr class="tier-200"><td>Tier 3</td><td>200</td><td>5-10 seconds</td><td>Server-side cache required + connection pooling</td></tr>
+<tr class="tier-300"><td>Tier 4</td><td>300</td><td>5-10 seconds</td><td>Server-side cache + WebSocket push recommended</td></tr>
+<tr class="tier-400"><td>Tier 5</td><td>400</td><td>WebSocket push</td><td>Replace polling with server-initiated updates</td></tr>
+<tr class="tier-500"><td>Tier 6</td><td>500-600</td><td>WebSocket push</td><td>WebSocket push mandatory + load balancer</td></tr>
+</tbody>
+</table>
+
+<div class="callout">
+<i class="fa-solid fa-lightbulb"></i>
+<strong>Current polling setting:</strong> The dashboard is set to <strong>2-second polling for testing</strong>. This is configured in <code>App.jsx</code> line 76:<br>
+<code>// TESTING: 2000ms polling (change to 5000 for production)</code><br>
+<code>setInterval(fetchLive, 2000)</code><br><br>
+<strong>To switch to production (5s):</strong> Change <code>2000</code> to <code>5000</code> in <code>/home/jmallari/workspace/src/App.jsx</code> line 76.
+</div>
+
+<!-- ── 7. NETWORK REQUIREMENTS ── -->
+<h2><i class="fa-solid fa-network-wired"></i> 7. Network Requirements</h2>
+
+<h3>7.1 Required Open Ports</h3>
+<table>
+<thead><tr><th>Port</th><th>Protocol</th><th>Service</th><th>Direction</th></tr></thead>
+<tbody>
+<tr><td>443</td><td>TCP</td><td>HTTPS / WSS (nginx)</td><td>Inbound</td></tr>
+<tr><td>80</td><td>TCP</td><td>HTTP redirect (nginx)</td><td>Inbound</td></tr>
+<tr><td>5060</td><td>UDP/TCP</td><td>SIP (Kamailio)</td><td>Inbound</td></tr>
+<tr><td>5080</td><td>UDP/TCP</td><td>SIP External (FreeSWITCH)</td><td>Inbound</td></tr>
+<tr><td>5160</td><td>UDP/TCP</td><td>SIP Internal (FreeSWITCH)</td><td>Internal only</td></tr>
+<tr><td>8088</td><td>TCP</td><td>WebSocket (Kamailio)</td><td>Internal only</td></tr>
+<tr><td>16384-32768</td><td>UDP</td><td>RTP Media (FreeSWITCH)</td><td>Both</td></tr>
+<tr><td>5432</td><td>TCP</td><td>PostgreSQL</td><td>Internal only (127.0.0.1)</td></tr>
+</tbody>
+</table>
+
+<h3>7.2 Bandwidth per Tier</h3>
+<table>
+<thead><tr><th>Tier</th><th>Simultaneous</th><th>Concurrent Calls</th><th>Call BW (G.711)</th><th>API + WS BW</th><th>Total</th><th>Recommended Link</th></tr></thead>
+<tbody>
+<tr class="tier-50"><td>Tier 1</td><td>50</td><td>25</td><td>4.4 Mbps</td><td>0.5 Mbps</td><td>~5 Mbps</td><td>25 Mbps</td></tr>
+<tr class="tier-100"><td>Tier 2</td><td>100</td><td>50</td><td>8.7 Mbps</td><td>1 Mbps</td><td>~10 Mbps</td><td>50 Mbps</td></tr>
+<tr class="tier-200"><td>Tier 3</td><td>200</td><td>100</td><td>17.4 Mbps</td><td>2 Mbps</td><td>~20 Mbps</td><td>100 Mbps</td></tr>
+<tr class="tier-300"><td>Tier 4</td><td>300</td><td>150</td><td>26 Mbps</td><td>3 Mbps</td><td>~30 Mbps</td><td>100 Mbps</td></tr>
+<tr class="tier-400"><td>Tier 5</td><td>400</td><td>200</td><td>35 Mbps</td><td>4 Mbps</td><td>~40 Mbps</td><td>200 Mbps</td></tr>
+<tr class="tier-500"><td>Tier 6</td><td>500-600</td><td>300</td><td>52 Mbps</td><td>6 Mbps</td><td>~60 Mbps</td><td>500 Mbps+</td></tr>
+</tbody>
+</table>
+
+<h3>7.3 Latency Requirements</h3>
+<ul>
+<li><strong>SIP signaling to trunk provider:</strong> &lt;150ms round-trip</li>
+<li><strong>RTP media one-way:</strong> &lt;150ms (ITU G.114 recommendation for acceptable voice quality)</li>
+<li><strong>WebSocket (browser to server):</strong> &lt;100ms for responsive dialer</li>
+<li><strong>Jitter:</strong> &lt;30ms for clean audio</li>
+<li><strong>Packet loss:</strong> &lt;1% acceptable, &lt;0.1% for toll quality</li>
+</ul>
+
+<!-- ── 8. STORAGE PLANNING ── -->
+<h2><i class="fa-solid fa-hard-drive"></i> 8. Storage Planning</h2>
+
+<table>
+<thead><tr><th>Data Type</th><th>Base Size</th><th>Growth (50 users/day)</th><th>Growth (500 users/day)</th><th>Retention</th></tr></thead>
+<tbody>
+<tr><td>OS + Software</td><td>10-15 GB</td><td>Minimal</td><td>Minimal</td><td>Permanent</td></tr>
+<tr><td>FusionPBX Database (CDR)</td><td>500 MB</td><td>~50 MB/month</td><td>~500 MB/month</td><td>Permanent (archive annually)</td></tr>
+<tr><td>Call Recordings</td><td>0</td><td>~12 GB/day</td><td>~120 GB/day</td><td>30-90 days (rotate)</td></tr>
+<tr><td>Voicemail</td><td>Variable</td><td>~500 MB/month</td><td>~5 GB/month</td><td>User-managed</td></tr>
+<tr><td>FreeSWITCH Logs</td><td>1 GB</td><td>~500 MB/week</td><td>~5 GB/week</td><td>7-14 days (logrotate)</td></tr>
+<tr><td>Web App (React build)</td><td>50 MB</td><td>Minimal</td><td>Minimal</td><td>Permanent</td></tr>
+</tbody>
+</table>
+
+<div class="callout-warn">
+<i class="fa-solid fa-triangle-exclamation"></i>
+<strong>Call recordings are the #1 storage consumer.</strong> At 500 users with recordings enabled, you generate ~120 GB/day. Either use an external storage mount (Azure Blob, AWS S3) or plan for multi-TB storage with automated rotation.
+</div>
+
+<h3>8.1 Storage Recommendations per Tier</h3>
+<table>
+<thead><tr><th>Tier</th><th>Without Recordings</th><th>With 30-Day Recordings</th><th>With 90-Day Recordings</th></tr></thead>
+<tbody>
+<tr class="tier-50"><td>Tier 1 (50)</td><td>50 GB</td><td>400 GB</td><td>1.1 TB</td></tr>
+<tr class="tier-100"><td>Tier 2 (100)</td><td>75 GB</td><td>800 GB</td><td>2.2 TB</td></tr>
+<tr class="tier-200"><td>Tier 3 (200)</td><td>100 GB</td><td>1.5 TB</td><td>4 TB</td></tr>
+<tr class="tier-300"><td>Tier 4 (300)</td><td>150 GB</td><td>2.2 TB</td><td>6 TB</td></tr>
+<tr class="tier-400"><td>Tier 5 (400)</td><td>200 GB</td><td>3 TB</td><td>8 TB</td></tr>
+<tr class="tier-500"><td>Tier 6 (500-600)</td><td>250 GB</td><td>4 TB</td><td>11 TB</td></tr>
+</tbody>
+</table>
+
+<!-- ── 9. SOFTWARE REQUIREMENTS ── -->
+<h2><i class="fa-solid fa-code-branch"></i> 9. Software Requirements</h2>
+
+<table>
+<thead><tr><th>Software</th><th>Current Version</th><th>Required</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td><i class="fa-brands fa-linux"></i> OS</td><td>Ubuntu (Linux 6.14)</td><td>Ubuntu 22.04+ LTS</td><td>LTS for stability</td></tr>
+<tr><td><i class="fa-brands fa-node-js"></i> Node.js</td><td>22.22.1</td><td>22.x LTS</td><td>Vite build server</td></tr>
+<tr><td><i class="fa-solid fa-phone"></i> FreeSWITCH</td><td>1.10.12</td><td>1.10.x</td><td>SIP/media/mod_callcenter</td></tr>
+<tr><td><i class="fa-solid fa-arrows-alt-h"></i> Kamailio</td><td>5.8</td><td>5.7+</td><td>SIP proxy, WS support</td></tr>
+<tr><td><i class="fa-solid fa-database"></i> PostgreSQL</td><td>18</td><td>15+</td><td>FusionPBX database</td></tr>
+<tr><td><i class="fa-solid fa-globe"></i> FusionPBX</td><td>5.5.8</td><td>5.x</td><td>PBX admin, Lua XML handlers</td></tr>
+<tr><td><i class="fa-solid fa-shield-halved"></i> nginx</td><td>Latest</td><td>1.18+</td><td>Reverse proxy, SSL</td></tr>
+<tr><td><i class="fa-brands fa-php"></i> PHP</td><td>8.x</td><td>8.1+</td><td>FusionPBX + workspace API</td></tr>
+<tr><td><i class="fa-solid fa-lock"></i> Let's Encrypt</td><td>Certbot</td><td>Latest</td><td>SSL certificates</td></tr>
+</tbody>
+</table>
+
+<!-- ── 10. DATABASE TUNING ── -->
+<h2><i class="fa-solid fa-database"></i> 10. PostgreSQL Tuning per Tier</h2>
+
+<p>Edit <code>/etc/postgresql/18/main/postgresql.conf</code>:</p>
+
+<table>
+<thead><tr><th>Parameter</th><th>Default</th><th>50 Users</th><th>100 Users</th><th>200+ Users</th><th>500+ Users</th></tr></thead>
+<tbody>
+<tr><td><code>shared_buffers</code></td><td>128 MB</td><td>4 GB</td><td>8 GB</td><td>16 GB</td><td>32 GB</td></tr>
+<tr><td><code>work_mem</code></td><td>4 MB</td><td>16 MB</td><td>32 MB</td><td>64 MB</td><td>128 MB</td></tr>
+<tr><td><code>maintenance_work_mem</code></td><td>64 MB</td><td>512 MB</td><td>1 GB</td><td>2 GB</td><td>4 GB</td></tr>
+<tr><td><code>effective_cache_size</code></td><td>4 GB</td><td>12 GB</td><td>24 GB</td><td>48 GB</td><td>96 GB</td></tr>
+<tr><td><code>max_connections</code></td><td>100</td><td>200</td><td>300</td><td>500</td><td>800</td></tr>
+<tr><td><code>wal_buffers</code></td><td>auto</td><td>64 MB</td><td>128 MB</td><td>256 MB</td><td>512 MB</td></tr>
+<tr><td><code>checkpoint_completion_target</code></td><td>0.5</td><td>0.9</td><td>0.9</td><td>0.9</td><td>0.9</td></tr>
+</tbody>
+</table>
+
+<!-- ── 11. SCALING ARCHITECTURE ── -->
+<h2><i class="fa-solid fa-arrow-up-right-dots"></i> 11. Scaling Architecture</h2>
+
+<h3>11.1 Single Server (Tier 1-3: up to 200 users)</h3>
+<p>All services run on one VM. This is the simplest deployment:</p>
+<pre><code>[Browser] --WSS--> [nginx] --HTTP--> [Apache/PHP] --SQL--> [PostgreSQL]
+                      |                                          ^
+                      +--WS--> [Kamailio] --SIP--> [FreeSWITCH] -+</code></pre>
+
+<h3>11.2 Two-Server Split (Tier 4: 300 users)</h3>
+<table>
+<thead><tr><th>Server</th><th>Services</th><th>Spec</th></tr></thead>
+<tbody>
+<tr><td><strong>Web/App Server</strong></td><td>nginx, Apache/PHP, Node.js, PostgreSQL</td><td>8 vCPU / 32 GB</td></tr>
+<tr><td><strong>Media Server</strong></td><td>FreeSWITCH, Kamailio</td><td>8 vCPU / 16 GB</td></tr>
+</tbody>
+</table>
+
+<h3>11.3 Multi-Server (Tier 5-6: 400-600 users)</h3>
+<table>
+<thead><tr><th>Server</th><th>Services</th><th>Spec</th></tr></thead>
+<tbody>
+<tr><td><strong>Web/App Server</strong></td><td>nginx, Apache/PHP, Node.js</td><td>4 vCPU / 16 GB</td></tr>
+<tr><td><strong>Database Server</strong></td><td>PostgreSQL (dedicated)</td><td>8 vCPU / 32 GB + SSD</td></tr>
+<tr><td><strong>Media Server 1</strong></td><td>FreeSWITCH (primary), Kamailio</td><td>16 vCPU / 32 GB</td></tr>
+<tr><td><strong>Media Server 2</strong></td><td>FreeSWITCH (overflow/failover)</td><td>16 vCPU / 32 GB</td></tr>
+</tbody>
+</table>
+
+<div class="callout">
+<i class="fa-solid fa-lightbulb"></i>
+<strong>Key insight:</strong> FreeSWITCH media processing is the primary CPU consumer. At 300+ concurrent calls, isolating FreeSWITCH on its own server with dedicated CPU gives the biggest performance gain.
+</div>
+
+<!-- ── 12. FREESWITCH TUNING ── -->
+<h2><i class="fa-solid fa-phone"></i> 12. FreeSWITCH Tuning</h2>
+
+<table>
+<thead><tr><th>Parameter</th><th>File</th><th>50 Users</th><th>200 Users</th><th>500+ Users</th></tr></thead>
+<tbody>
+<tr><td><code>max-sessions</code></td><td>switch.conf.xml</td><td>1000</td><td>2000</td><td>5000</td></tr>
+<tr><td><code>sessions-per-second</code></td><td>switch.conf.xml</td><td>60</td><td>120</td><td>300</td></tr>
+<tr><td><code>rtp-start-port</code></td><td>switch.conf.xml</td><td>16384</td><td>16384</td><td>16384</td></tr>
+<tr><td><code>rtp-end-port</code></td><td>switch.conf.xml</td><td>32768</td><td>32768</td><td>49152</td></tr>
+</tbody>
+</table>
+
+<h3>12.1 OS Limits</h3>
+<p>Add to <code>/etc/security/limits.conf</code>:</p>
+<pre><code>freeswitch soft nofile 65536
+freeswitch hard nofile 65536
+freeswitch soft core unlimited
+freeswitch hard core unlimited</code></pre>
+
+<p>For 500+ users, increase to 131072.</p>
+
+<!-- ── 13. SECURITY ── -->
+<h2><i class="fa-solid fa-shield-halved"></i> 13. Security Considerations</h2>
+
+<ul>
+<li><strong>Firewall</strong> &mdash; Azure NSG or <code>ufw</code>. Only expose ports 443, 5060, and 16384-32768 publicly</li>
+<li><strong>SIP brute-force</strong> &mdash; Kamailio built-in pike module + <code>fail2ban</code></li>
+<li><strong>TLS everywhere</strong> &mdash; HTTPS, WSS, DTLS-SRTP, TLS for SIP trunks</li>
+<li><strong>Database</strong> &mdash; PostgreSQL listens only on 127.0.0.1 (or private VNet for multi-server)</li>
+<li><strong>OS patches</strong> &mdash; Monthly security updates, automated with <code>unattended-upgrades</code></li>
+<li><strong>Backups</strong> &mdash; Daily <code>pg_dump</code>, weekly VM snapshots, recording offload to blob storage</li>
+<li><strong>IP ACL</strong> &mdash; Whitelist SIP trunk provider IPs in the IP Whitelist tab</li>
+</ul>
+
+<!-- ── 14. MONITORING ── -->
+<h2><i class="fa-solid fa-chart-line"></i> 14. Monitoring Recommendations</h2>
+
+<table>
+<thead><tr><th>Metric</th><th>Tool</th><th>Warning</th><th>Critical</th></tr></thead>
+<tbody>
+<tr><td>CPU usage</td><td>Azure Monitor / htop</td><td>&gt;70% sustained 5 min</td><td>&gt;90% sustained 5 min</td></tr>
+<tr><td>Memory usage</td><td>Azure Monitor / free</td><td>&gt;80%</td><td>&gt;90%</td></tr>
+<tr><td>Disk usage</td><td>Azure Monitor / df</td><td>&gt;75%</td><td>&gt;90%</td></tr>
+<tr><td>FreeSWITCH status</td><td>Live Status Dashboard</td><td>Any trunk offline</td><td>FreeSWITCH process down</td></tr>
+<tr><td>Registration count</td><td>Live Status Dashboard</td><td>Drop &gt;20% in 5 min</td><td>Drop &gt;50%</td></tr>
+<tr><td>Active calls</td><td>Live Status Dashboard</td><td>&gt;80% capacity</td><td>&gt;95% capacity</td></tr>
+<tr><td>API response time</td><td>Application logs</td><td>&gt;300ms avg</td><td>&gt;1000ms avg</td></tr>
+<tr><td>PostgreSQL connections</td><td>pg_stat_activity</td><td>&gt;70% max_connections</td><td>&gt;90% max_connections</td></tr>
+<tr><td>SSL certificate</td><td>Certbot / cron</td><td>&lt;14 days to expiry</td><td>&lt;3 days to expiry</td></tr>
+</tbody>
+</table>
+
+<!-- ── 15. QUICK REFERENCE ── -->
+<h2><i class="fa-solid fa-bolt"></i> 15. Quick Reference Card</h2>
+
+<div class="callout-green">
+<i class="fa-solid fa-check-circle"></i>
+<strong>FIRST DEPLOYMENT (50 simultaneous users):</strong><br>
+CPU: 4 vCPU &nbsp;|&nbsp; RAM: 16 GB &nbsp;|&nbsp; Disk: 100 GB SSD &nbsp;|&nbsp; Swap: 4 GB<br>
+Azure: Standard_D4s_v3 (~$140-200/mo) &nbsp;|&nbsp; AWS: m5.xlarge (~$140-190/mo)<br>
+Dashboard polling: 5 seconds &nbsp;|&nbsp; Max concurrent calls: ~25
+</div>
+
+<div class="callout">
+<i class="fa-solid fa-star"></i>
+<strong>TARGET DEPLOYMENT (500-600 simultaneous users):</strong><br>
+CPU: 32 vCPU &nbsp;|&nbsp; RAM: 128 GB &nbsp;|&nbsp; Disk: 2 TB SSD &nbsp;|&nbsp; Swap: 16 GB<br>
+Azure: Standard_E32s_v3 (~$1,200-1,600/mo) &nbsp;|&nbsp; AWS: m5.8xlarge (~$1,100-1,500/mo)<br>
+Architecture: Multi-server (web + DB + 2x media) &nbsp;|&nbsp; Dashboard: WebSocket push<br>
+Max concurrent calls: ~300
+</div>
+
+<div class="callout-warn">
+<i class="fa-solid fa-arrows-rotate"></i>
+<strong>POLLING INTERVAL CHANGE:</strong><br>
+File: <code>/home/jmallari/workspace/src/App.jsx</code>, Line 76<br>
+Current: <code>setInterval(fetchLive, 2000)</code> (2s testing)<br>
+Production: Change to <code>setInterval(fetchLive, 5000)</code> (5s)<br>
+Comment: <code>// TESTING: 2000ms polling (change to 5000 for production)</code>
+</div>
+
+<!-- Changelog -->
+<h2><i class="fa-solid fa-clock-rotate-left"></i> Changelog</h2>
+<table>
+<thead><tr><th>Version</th><th>Date</th><th>Changes</th></tr></thead>
+<tbody>
+<tr>
+<td><span class="badge badge-blue">v1.0</span></td>
+<td>March 7, 2026</td>
+<td>Initial release &mdash; Complete system requirements and capacity planning for 50 to 600 simultaneous users across six scaling tiers. Covers CPU, RAM, storage, network, software, database tuning, FreeSWITCH tuning, multi-server architecture, security, monitoring, and polling interval configuration.</td>
+</tr>
+</tbody>
+</table>
+
+<footer>
+  <i class="fa-solid fa-book"></i> Workspace Management System &mdash; System Requirements &amp; Capacity Planning &mdash; v1.0
+</footer>
+
+</div>
+</body>
+</html>
