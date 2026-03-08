@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import './OutboundRules.css'
 
 const API_URL  = '/pbx/app/workspace/user_api.php'
@@ -21,12 +21,21 @@ const BLANK_FORM = {
   name: '',
   expression: '',
   prefix: '',
-  call_from_ext: '',
+  call_from_ext: [],
   gateways: ['', '', '', '', ''],
   order: 900,
   enabled: true,
   continue: false,
   description: '',
+}
+
+// Parse regex like ^(1002|1007|1008)$ back to array of extensions
+function parseExtList(str) {
+  if (!str) return []
+  const m = str.match(/^\^\(?([\d|]+)\)?\$$/)
+  if (m) return m[1].split('|').filter(Boolean)
+  // Fallback: try splitting by | or comma
+  return str.replace(/[^0-9,|]/g, '').split(/[,|]/).filter(Boolean)
 }
 
 function api(action, extra = {}) {
@@ -47,6 +56,16 @@ export default function OutboundRules() {
   const [showDelete, setShowDelete] = useState(false)
   const [form, setForm] = useState({ ...BLANK_FORM })
   const [saving, setSaving] = useState(false)
+  const [extensions, setExtensions] = useState([])
+  const [extSearch, setExtSearch] = useState('')
+  const [extSearchOpen, setExtSearchOpen] = useState(false)
+  const extSearchRef = useRef(null)
+
+  const fetchExtensions = useCallback(() => {
+    api('extensions_list').then(d => {
+      if (d.ok) setExtensions(d.extensions || [])
+    })
+  }, [])
 
   const fetchRoutes = useCallback(() => {
     setLoading(true)
@@ -62,7 +81,7 @@ export default function OutboundRules() {
     })
   }, [])
 
-  useEffect(() => { fetchRoutes(); fetchGateways() }, [fetchRoutes, fetchGateways])
+  useEffect(() => { fetchRoutes(); fetchGateways(); fetchExtensions() }, [fetchRoutes, fetchGateways, fetchExtensions])
 
   const filtered = routes.filter(r =>
     (r.dialplan_name || '').toLowerCase().includes(search.toLowerCase())
@@ -87,7 +106,7 @@ export default function OutboundRules() {
       name: r.dialplan_name || '',
       expression: r.expression || '',
       prefix: r.prefix || '',
-      call_from_ext: r.call_from_ext || '',
+      call_from_ext: Array.isArray(r.call_from_ext) ? r.call_from_ext : parseExtList(r.call_from_ext),
       gateways: gwArr,
       order: r.dialplan_order || 100,
       enabled: r.dialplan_enabled !== false,
@@ -263,8 +282,25 @@ export default function OutboundRules() {
                     <td className="or-name">{r.dialplan_name}</td>
                     <td className="or-expression">{r.expression}</td>
                     <td>{r.prefix || '-'}</td>
-                    <td>{r.call_from_ext || '-'}</td>
-                    <td>{r.length || '-'}</td>
+                    <td>{(() => {
+                      const exts = Array.isArray(r.call_from_ext) ? r.call_from_ext : parseExtList(r.call_from_ext)
+                      if (!exts.length) return <span className="or-all-ext">All</span>
+                      return <div className="or-ext-chips">{exts.map(e => <span key={e} className="or-ext-chip">{e}</span>)}</div>
+                    })()}</td>
+                    <td>
+                      <div className="or-length-wrap">
+                        {r.length || '-'}
+                        <div className="or-length-tip">
+                          <div className="or-length-tip-row"><span className="or-length-tip-label">Rule Name</span><span className="or-length-tip-value">{r.dialplan_name}</span></div>
+                          <div className="or-length-tip-row"><span className="or-length-tip-label">Expression</span><span className="or-length-tip-value">{r.expression || '-'}</span></div>
+                          <div className="or-length-tip-row"><span className="or-length-tip-label">Digit Length</span><span className="or-length-tip-value">{r.length || 'Variable'}</span></div>
+                          <div className="or-length-tip-row"><span className="or-length-tip-label">Prefix</span><span className="or-length-tip-value">{r.prefix || 'None'}</span></div>
+                          <div className="or-length-tip-row"><span className="or-length-tip-label">Gateways</span><span className="or-length-tip-value">{(r.gateways || []).length}</span></div>
+                          <div className="or-length-tip-row"><span className="or-length-tip-label">Order</span><span className="or-length-tip-value">{r.dialplan_order}</span></div>
+                          <div className="or-length-tip-row"><span className="or-length-tip-label">Enabled</span><span className="or-length-tip-value">{r.dialplan_enabled ? 'Yes' : 'No'}</span></div>
+                        </div>
+                      </div>
+                    </td>
                     {gwSlots.map((gw, gi) => (
                       <td key={gi}>
                         {gw ? (
@@ -325,18 +361,69 @@ export default function OutboundRules() {
                 </div>
               </div>
 
-              <div className="or-form-row-3">
+              <div className="or-form-row-2">
                 <div className="or-form-group">
                   <label>Prefix</label>
                   <input type="text" value={form.prefix} onChange={e => setField('prefix', e.target.value)} placeholder="e.g. 1" />
                 </div>
                 <div className="or-form-group">
-                  <label>Call From Extension</label>
-                  <input type="text" value={form.call_from_ext} onChange={e => setField('call_from_ext', e.target.value)} placeholder="Optional regex" />
-                </div>
-                <div className="or-form-group">
                   <label>Order</label>
                   <input type="number" value={form.order} onChange={e => setField('order', parseInt(e.target.value) || 0)} />
+                </div>
+              </div>
+
+              <div className="or-ext-section">
+                <div className="or-ext-section-title">
+                  Allowed Extensions
+                  <span className="or-ext-hint">{form.call_from_ext.length === 0 ? '(All extensions can use this route)' : `(${form.call_from_ext.length} selected)`}</span>
+                </div>
+                <div className="or-ext-tags">
+                  {form.call_from_ext.map(ext => {
+                    const info = extensions.find(e => e.extension === ext)
+                    const name = info?.effective_caller_id_name || info?.directory_first_name || ''
+                    return (
+                      <span key={ext} className="or-ext-tag">
+                        <span className="or-ext-tag-num">{ext}</span>
+                        {name && <span className="or-ext-tag-name">{name}</span>}
+                        <button type="button" onClick={() => setField('call_from_ext', form.call_from_ext.filter(e => e !== ext))}><i className="fa-solid fa-xmark" /></button>
+                      </span>
+                    )
+                  })}
+                </div>
+                <div className="or-ext-search-wrap" ref={extSearchRef}>
+                  <input
+                    type="text"
+                    placeholder="Search extension or name to add..."
+                    value={extSearch}
+                    onChange={e => { setExtSearch(e.target.value); setExtSearchOpen(true) }}
+                    onFocus={() => setExtSearchOpen(true)}
+                    onBlur={() => setTimeout(() => setExtSearchOpen(false), 150)}
+                  />
+                  {extSearchOpen && (() => {
+                    const q = extSearch.toLowerCase()
+                    const filtered = extensions
+                      .filter(e => !form.call_from_ext.includes(e.extension))
+                      .filter(e => {
+                        if (!q) return true
+                        const name = (e.effective_caller_id_name || e.directory_first_name || '').toLowerCase()
+                        return e.extension.includes(q) || name.includes(q)
+                      })
+                      .slice(0, 8)
+                    return filtered.length > 0 ? (
+                      <div className="or-ext-dropdown">
+                        {filtered.map(e => (
+                          <div key={e.extension} className="or-ext-dropdown-item" onMouseDown={() => {
+                            setField('call_from_ext', [...form.call_from_ext, e.extension])
+                            setExtSearch('')
+                            setExtSearchOpen(false)
+                          }}>
+                            <span className="or-ext-dropdown-num">{e.extension}</span>
+                            <span className="or-ext-dropdown-name">{e.effective_caller_id_name || e.directory_first_name || ''}</span>
+                          </div>
+                        ))}
+                      </div>
+                    ) : null
+                  })()}
                 </div>
               </div>
 

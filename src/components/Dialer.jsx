@@ -87,6 +87,59 @@ export default function Dialer() {
   const reconnectRef   = useRef(null)  // { timer, attempt }
   const intentionalRef = useRef(false) // true when user clicked Close
   const ringtoneOnRef  = useRef(true)
+  const ringbackRef    = useRef(null) // { ctx, gainNode, interval }
+
+  // US ringback tone: 440Hz + 480Hz, 2s on / 4s off
+  function startRingback() {
+    stopRingback()
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)()
+      const gain = ctx.createGain()
+      gain.gain.value = 0.15
+      gain.connect(ctx.destination)
+
+      const osc1 = ctx.createOscillator()
+      osc1.frequency.value = 440
+      osc1.type = 'sine'
+      osc1.connect(gain)
+      osc1.start()
+
+      const osc2 = ctx.createOscillator()
+      osc2.frequency.value = 480
+      osc2.type = 'sine'
+      osc2.connect(gain)
+      osc2.start()
+
+      // 2s on, 4s off cycle
+      let on = true
+      gain.gain.value = 0.15
+      const interval = setInterval(() => {
+        on = !on
+        gain.gain.value = on ? 0.15 : 0
+      }, on ? 2000 : 4000)
+
+      // Better timing: use exact cadence
+      clearInterval(interval)
+      let playing = true
+      const cycle = () => {
+        if (!ringbackRef.current) return
+        gain.gain.value = playing ? 0.15 : 0
+        playing = !playing
+        ringbackRef.current._timer = setTimeout(cycle, playing ? 4000 : 2000)
+      }
+      ringbackRef.current = { ctx, osc1, osc2, gain, _timer: setTimeout(cycle, 2000) }
+    } catch { /* Web Audio not available */ }
+  }
+
+  function stopRingback() {
+    if (ringbackRef.current) {
+      clearTimeout(ringbackRef.current._timer)
+      try { ringbackRef.current.osc1?.stop() } catch {}
+      try { ringbackRef.current.osc2?.stop() } catch {}
+      try { ringbackRef.current.ctx?.close() } catch {}
+      ringbackRef.current = null
+    }
+  }
 
   const addLog = useCallback((type, text) => {
     setLog(prev => [{ type, text, time: new Date().toLocaleTimeString() }, ...prev].slice(0, 50))
@@ -373,6 +426,7 @@ export default function Dialer() {
     clearReconnect()
     clearInterval(timerRef.current)
     stopRingtone()
+    stopRingback()
     if (sessionRef.current) {
       try { sessionRef.current.bye() } catch { /* ignore */ }
     }
@@ -421,10 +475,13 @@ export default function Dialer() {
   function handleSessionState(state, session, number) {
     if (state === SessionState.Establishing) {
       setStatus('calling')
+      // Start local ringback for outbound calls
+      if (session === sessionRef.current) startRingback()
     } else if (state === SessionState.Established) {
       setStatus('in-call')
       setDuration(0)
       stopRingtone()
+      stopRingback()
       timerRef.current = setInterval(() => setDuration(d => d + 1), 1000)
       // Attach remote audio
       const remoteStream = new MediaStream()
@@ -440,6 +497,7 @@ export default function Dialer() {
     } else if (state === SessionState.Terminated) {
       clearInterval(timerRef.current)
       stopRingtone()
+      stopRingback()
       // Save to history
       const num = number || callerID || digits || 'Unknown'
       const wasIncoming = session === incomingSession
@@ -475,9 +533,29 @@ export default function Dialer() {
     sessionRef.current = inviter
     setCallerID(number)
     inviter.stateChange.addListener(state => handleSessionState(state, inviter, number))
+
+    // Attach early media (ringback tone from carrier via 183 Session Progress)
+    const attachEarlyMedia = () => {
+      const pc = inviter.sessionDescriptionHandler?.peerConnection
+      if (!pc) return
+      pc.ontrack = (event) => {
+        if (audioRef.current && event.streams?.[0]) {
+          audioRef.current.srcObject = event.streams[0]
+          audioRef.current.volume = volume / 100
+          audioRef.current.play().catch(() => {})
+        }
+      }
+    }
+    // SDH may not exist until invite(), so also check after
+    inviter.delegate = {
+      ...inviter.delegate,
+      onSessionDescriptionHandler: () => attachEarlyMedia(),
+    }
+
     inviter.invite().then(() => {
       setStatus('calling')
       addLog('outgoing', `Calling ${number}`)
+      attachEarlyMedia()
     }).catch(e => {
       addLog('error', `Call failed: ${e.message}`)
       setStatus('idle')
