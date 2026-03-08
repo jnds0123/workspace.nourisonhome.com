@@ -6,6 +6,7 @@ import Dialer from './components/Dialer'
 import FusionAdmin from './pages/FusionAdmin'
 import UserManagement from './pages/UserManagement'
 import CallHistory from './pages/CallHistory'
+import OutboundRules from './pages/OutboundRules'
 import UserProfile from './components/UserProfile'
 import { KB_ARTICLES, KB_CATEGORIES } from './data/kbArticles'
 import './App.css'
@@ -16,6 +17,7 @@ const NAV_ITEMS = [
   { name: 'Dashboard',          icon: 'fa-gauge' },
   { name: 'Telephony',          icon: 'fa-users' },
   { name: 'Call History',       icon: 'fa-clock-rotate-left' },
+  { name: 'Outbound Rules',    icon: 'fa-route' },
   { name: 'Telephony Mockup', icon: 'fa-phone-volume' },
   { name: 'Knowledge Base',     icon: 'fa-book-open' },
 ]
@@ -295,6 +297,7 @@ function Dashboard() {
           {activeNav === 'Dashboard'          && <DashboardHome user={user} />}
           {activeNav === 'Telephony'          && <UserManagement />}
           {activeNav === 'Call History'       && <CallHistory />}
+          {activeNav === 'Outbound Rules'    && <OutboundRules />}
           {activeNav === 'Telephony Mockup' && <FusionAdmin theme={theme} />}
           {activeNav === 'Knowledge Base'     && <KnowledgeBase theme={theme} />}
 
