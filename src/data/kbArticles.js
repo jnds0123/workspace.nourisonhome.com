@@ -336,6 +336,18 @@ export const KB_ARTICLES = [
     featured:    true,
   },
   {
+    id:          'team-development-workflow-guide',
+    title:       'Team Development Workflow Guide',
+    excerpt:     'Comprehensive guide for a small team collaborating on shared code with Git, GitHub, and CI/CD. Covers branching strategy, commit standards, PR workflow, semantic versioning, release process, rollback procedures, issue tracking, onboarding checklist, and protected branch rules.',
+    category:    'setup',
+    file:        'team-development-workflow-guide.html',
+    author:      'Jim Mallari',
+    date:        '2026-03-08',
+    readTime:    25,
+    tags:        ['Git', 'GitHub', 'Branching', 'PR', 'Versioning', 'Workflow', 'Onboarding', 'Team'],
+    featured:    true,
+  },
+  {
     id:          'system-requirements-50-users',
     title:       'System Requirements & Capacity Planning (50-600 Users)',
     excerpt:     'Complete hardware, software, and network specifications for scaling from 50 to 600 simultaneous users. Covers six capacity tiers, Azure/AWS VM mapping, CPU/RAM/storage estimates, PostgreSQL tuning, FreeSWITCH tuning, multi-server architecture, and polling interval configuration.',

@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Team Development Workflow Guide</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+  :root {
+    --bg: #ffffff;
+    --bg-alt: #f8f9fa;
+    --bg-code: #f1f3f5;
+    --text: #212529;
+    --text-muted: #6c757d;
+    --border: #dee2e6;
+    --accent: #2563eb;
+    --accent-light: #dbeafe;
+    --green: #16a34a;
+    --green-light: #dcfce7;
+    --orange: #ea580c;
+    --orange-light: #fff7ed;
+    --red: #dc2626;
+    --red-light: #fef2f2;
+    --purple: #7c3aed;
+    --purple-light: #f3e8ff;
+    --teal: #0d9488;
+    --teal-light: #ccfbf1;
+    --yellow: #ca8a04;
+    --yellow-light: #fefce8;
+    --section-1: #2563eb;
+    --section-2: #7c3aed;
+    --section-3: #0d9488;
+    --section-4: #ea580c;
+    --section-5: #dc2626;
+    --section-6: #16a34a;
+    --section-7: #ca8a04;
+    --section-8: #6366f1;
+    --section-9: #be185d;
+    --section-10: #0891b2;
+    --section-11: #4f46e5;
+    --section-12: #059669;
+    --section-13: #b91c1c;
+    --section-14: #7c3aed;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1a1a2e;
+      --bg-alt: #16213e;
+      --bg-code: #0f3460;
+      --text: #e2e8f0;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --accent-light: #1e3a5f;
+      --green-light: #14532d;
+      --orange-light: #431407;
+      --red-light: #450a0a;
+      --purple-light: #2e1065;
+      --teal-light: #042f2e;
+      --yellow-light: #422006;
+    }
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    padding: 0;
+  }
+
+  .container { max-width: 960px; margin: 0 auto; padding: 2rem 1.5rem; }
+
+  /* Header */
+  .doc-header {
+    background: linear-gradient(135deg, #1e3a5f 0%, #2563eb 50%, #7c3aed 100%);
+    color: #fff;
+    padding: 3rem 2rem;
+    text-align: center;
+  }
+  .doc-header h1 { font-size: 2.2rem; margin-bottom: 0.5rem; font-weight: 800; }
+  .doc-header .subtitle { font-size: 1.1rem; opacity: 0.9; }
+  .doc-header .meta { margin-top: 1rem; font-size: 0.9rem; opacity: 0.75; }
+  .doc-header .meta span { margin: 0 0.75rem; }
+
+  /* Table of Contents */
+  .toc {
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.5rem 2rem;
+    margin: 2rem 0;
+  }
+  .toc h2 { font-size: 1.3rem; margin-bottom: 1rem; color: var(--accent); }
+  .toc ol { padding-left: 1.5rem; }
+  .toc li { margin: 0.4rem 0; }
+  .toc a { color: var(--accent); text-decoration: none; }
+  .toc a:hover { text-decoration: underline; }
+
+  /* Sections */
+  .section { margin: 2.5rem 0; }
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    border-radius: 8px 8px 0 0;
+    color: #fff;
+    font-size: 1.4rem;
+    font-weight: 700;
+  }
+  .section-header i { font-size: 1.2rem; }
+  .section-body {
+    border: 1px solid var(--border);
+    border-top: none;
+    border-radius: 0 0 8px 8px;
+    padding: 1.5rem;
+    background: var(--bg);
+  }
+
+  h3 { font-size: 1.15rem; margin: 1.5rem 0 0.75rem; color: var(--text); border-bottom: 2px solid var(--border); padding-bottom: 0.3rem; }
+  h4 { font-size: 1rem; margin: 1rem 0 0.5rem; }
+
+  p { margin: 0.5rem 0; }
+  ul, ol { margin: 0.5rem 0 0.5rem 1.5rem; }
+  li { margin: 0.3rem 0; }
+
+  /* Code */
+  code {
+    font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+    background: var(--bg-code);
+    padding: 0.15rem 0.4rem;
+    border-radius: 4px;
+    font-size: 0.88rem;
+  }
+  pre {
+    background: var(--bg-code);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1rem;
+    overflow-x: auto;
+    margin: 0.75rem 0;
+    font-size: 0.85rem;
+    line-height: 1.6;
+  }
+  pre code { background: none; padding: 0; }
+
+  /* Callout boxes */
+  .callout {
+    border-left: 4px solid;
+    border-radius: 0 6px 6px 0;
+    padding: 0.75rem 1rem;
+    margin: 1rem 0;
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+  }
+  .callout i { margin-top: 0.15rem; font-size: 1.1rem; flex-shrink: 0; }
+  .callout-tip { border-color: var(--green); background: var(--green-light); }
+  .callout-tip i { color: var(--green); }
+  .callout-warning { border-color: var(--orange); background: var(--orange-light); }
+  .callout-warning i { color: var(--orange); }
+  .callout-danger { border-color: var(--red); background: var(--red-light); }
+  .callout-danger i { color: var(--red); }
+  .callout-info { border-color: var(--accent); background: var(--accent-light); }
+  .callout-info i { color: var(--accent); }
+  .callout-note { border-color: var(--purple); background: var(--purple-light); }
+  .callout-note i { color: var(--purple); }
+
+  /* Tables */
+  table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.9rem; }
+  th { background: var(--bg-alt); text-align: left; font-weight: 600; }
+  th, td { padding: 0.6rem 0.75rem; border: 1px solid var(--border); }
+  tr:nth-child(even) { background: var(--bg-alt); }
+
+  /* ASCII diagram */
+  .diagram {
+    background: var(--bg-code);
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin: 1rem 0;
+    font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+    font-size: 0.82rem;
+    line-height: 1.4;
+    white-space: pre;
+    overflow-x: auto;
+  }
+
+  /* Badge */
+  .badge {
+    display: inline-block;
+    padding: 0.15rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #fff;
+  }
+
+  /* Quick-ref card */
+  .quick-ref { background: var(--bg-alt); border: 2px solid var(--accent); border-radius: 8px; padding: 1.5rem; margin: 1rem 0; }
+
+  /* Print */
+  @media print {
+    .doc-header { background: #333 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .section-header { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .callout { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    body { font-size: 11pt; }
+    .container { max-width: 100%; }
+    .section { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════ HEADER ═══ -->
+<div class="doc-header">
+  <h1><i class="fa-solid fa-code-branch"></i> Team Development Workflow Guide</h1>
+  <div class="subtitle">A practical guide for small teams collaborating on shared code with Git, GitHub, and CI/CD</div>
+  <div class="meta">
+    <span><i class="fa-solid fa-user"></i> Jim Mallari</span>
+    <span><i class="fa-solid fa-calendar"></i> March 8, 2026</span>
+    <span><i class="fa-solid fa-clock"></i> 25 min read</span>
+    <span><i class="fa-solid fa-users"></i> 3-Person Team</span>
+  </div>
+</div>
+
+<div class="container">
+
+<!-- ═══════════════════════════════════════════════ TOC ═══ -->
+<nav class="toc">
+  <h2><i class="fa-solid fa-list"></i> Table of Contents</h2>
+  <ol>
+    <li><a href="#s1">Git Fundamentals for Teams</a></li>
+    <li><a href="#s2">Recommended Branching Strategy (Simplified Git Flow)</a></li>
+    <li><a href="#s3">Branch Naming Conventions</a></li>
+    <li><a href="#s4">Commit Message Standards</a></li>
+    <li><a href="#s5">Pull Request (PR) Workflow</a></li>
+    <li><a href="#s6">Daily Workflow for Team Members</a></li>
+    <li><a href="#s7">Versioning Strategy (Semantic Versioning)</a></li>
+    <li><a href="#s8">Release Process</a></li>
+    <li><a href="#s9">Rollback Procedures</a></li>
+    <li><a href="#s10">Issue Tracking &amp; Documentation Standards</a></li>
+    <li><a href="#s11">Documentation Standards</a></li>
+    <li><a href="#s12">Team Onboarding Checklist</a></li>
+    <li><a href="#s13">Protected Branch Rules (GitHub Settings)</a></li>
+    <li><a href="#s14">Quick Reference Card</a></li>
+  </ol>
+</nav>
+
+<!-- ═══════════════════════════════════════════════ INTRO ═══ -->
+<div class="callout callout-info">
+  <i class="fa-solid fa-circle-info"></i>
+  <div><strong>Who is this for?</strong> This guide is written for our 3-developer team working on the Workspace Management System &mdash; a React 19 + Vite 7 project hosted on GitHub at <code>git@github.com:jnds0123/jedapps.workspace.git</code> and deployed to an Azure VM at <code>https://workspace.jedapps.com</code>. If you've only ever coded directly on a server, this guide will walk you through everything you need to work safely as a team.</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ SECTION 1 ═══ -->
+<div class="section" id="s1">
+  <div class="section-header" style="background:var(--section-1);">
+    <i class="fa-solid fa-graduation-cap"></i> 1. Git Fundamentals for Teams
+  </div>
+  <div class="section-body">
+
+    <h3>What is Git?</h3>
+    <p>Git is a <strong>version control system</strong> &mdash; think of it as an "undo history" for your entire project. Every change is recorded, so you can go back to any point in time. When multiple people work on the same code, Git tracks who changed what and helps merge everyone's work together.</p>
+
+    <h3>Clone vs Pull vs Push</h3>
+    <table>
+      <tr><th>Command</th><th>What It Does</th><th>When to Use</th></tr>
+      <tr>
+        <td><code>git clone</code></td>
+        <td>Downloads the <strong>entire</strong> project from GitHub to your computer for the first time</td>
+        <td>Only once &mdash; when you first join the project</td>
+      </tr>
+      <tr>
+        <td><code>git pull</code></td>
+        <td>Downloads the <strong>latest changes</strong> other people have pushed since your last pull</td>
+        <td>Every morning, and before starting new work</td>
+      </tr>
+      <tr>
+        <td><code>git push</code></td>
+        <td>Uploads <strong>your commits</strong> from your computer to GitHub so others can see them</td>
+        <td>After you've committed your work and are ready to share</td>
+      </tr>
+    </table>
+
+    <h3>What is a Branch?</h3>
+    <p>A branch is a <strong>separate copy of the code</strong> where you can make changes without affecting anyone else. Think of it like a scratch pad &mdash; you work on your branch, and when your work is ready, you merge it back into the shared code.</p>
+
+    <div class="callout callout-tip">
+      <i class="fa-solid fa-lightbulb"></i>
+      <div><strong>Why branches matter:</strong> Without branches, if you're halfway through a feature and something breaks, the broken code affects everyone. With branches, your half-finished work stays isolated until it's ready.</div>
+    </div>
+
+    <h3>Local vs Remote</h3>
+    <table>
+      <tr><th>Term</th><th>What It Means</th></tr>
+      <tr>
+        <td><strong>Local</strong></td>
+        <td>The code on <em>your machine</em>. Only you can see it until you push.</td>
+      </tr>
+      <tr>
+        <td><strong>Remote (origin)</strong></td>
+        <td>The code on <em>GitHub</em>. This is the shared copy everyone pushes to and pulls from.</td>
+      </tr>
+      <tr>
+        <td><strong>Server</strong></td>
+        <td>The Azure VM (<code>52.188.199.139</code>) where the live app runs. You deploy <em>from</em> GitHub <em>to</em> the server &mdash; <strong>never code directly on it</strong>.</td>
+      </tr>
+    </table>
+
+    <div class="callout callout-danger">
+      <i class="fa-solid fa-triangle-exclamation"></i>
+      <div><strong>Golden rule:</strong> Never edit code directly on the production server. All changes go through Git &rarr; GitHub &rarr; PR &rarr; merge &rarr; deploy.</div>
+    </div>
+
+    <h3>Core Concepts Diagram</h3>
+    <div class="diagram">
+Your Computer              GitHub (Remote)             Azure VM (Server)
++------------------+       +------------------+       +------------------+
+|  Local Repository|       |  GitHub Repo     |       |  Production App  |
+|                  | push  |                  | deploy|                  |
+|  You write code  | ----&gt; | Shared code hub  | ----&gt; | Live website     |
+|  here            | &lt;---- | PRs reviewed here|       | workspace.       |
+|                  | pull  |                  |       | jedapps.com      |
++------------------+       +------------------+       +------------------+</div>
+
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ SECTION 2 ═══ -->
+<div class="section" id="s2">
+  <div class="section-header" style="background:var(--section-2);">
+    <i class="fa-solid fa-code-branch"></i> 2. Recommended Branching Strategy
+  </div>
+  <div class="section-body">
+
+    <h3>Overview: Simplified Git Flow</h3>
+    <p>We use a simplified version of "Git Flow" with two permanent branches and three types of temporary branches:</p>
+
+    <table>
+      <tr><th>Branch</th><th>Purpose</th><th>Who Pushes Here</th></tr>
+      <tr>
+        <td><code>main</code></td>
+        <td>Production code &mdash; what's running on the server right now</td>
+        <td>Nobody directly &mdash; only via PR from <code>develop</code></td>
+      </tr>
+      <tr>
+        <td><code>develop</code></td>
+        <td>Integration branch &mdash; all new work merges here first for testing</td>
+        <td>Nobody directly &mdash; only via PR from feature/bugfix branches</td>
+      </tr>
+      <tr>
+        <td><code>feature/*</code></td>
+        <td>New features &mdash; branched from <code>develop</code></td>
+        <td>The developer working on the feature</td>
+      </tr>
+      <tr>
+        <td><code>bugfix/*</code></td>
+        <td>Bug fixes &mdash; branched from <code>develop</code></td>
+        <td>The developer fixing the bug</td>
+      </tr>
+      <tr>
+        <td><code>hotfix/*</code></td>
+        <td>Emergency fixes &mdash; branched from <code>main</code></td>
+        <td>The developer handling the emergency</td>
+      </tr>
+    </table>
+
+    <h3>Visual Flow Diagram</h3>
+    <div class="diagram">
+main     ----*-----------*-----------------*-----&gt;  (production releases)
+              \         / \               /
+hotfix         \       /   *---*---------*          (emergency fix: branch from main)
+                \     /         \
+develop  --------*---*-----*----*---*---*----------&gt;  (integration)
+                  \       / \     / \ /
+feature/           *--*--*   \   /   *              (feature branches)
+                              \ /
+bugfix/                        *--*                 (bugfix branches)
+
+Legend:  * = commit    / or \ = merge    ----&gt; = time flows right</div>
+
+    <h3>How It Works Step by Step</h3>
+    <ol>
+      <li><strong>New feature:</strong> Create <code>feature/ticket-123-add-cdr-module</code> from <code>develop</code></li>
+      <li><strong>Work on it:</strong> Make commits on your feature branch</li>
+      <li><strong>Ready?</strong> Push your branch, create a Pull Request to <code>develop</code></li>
+      <li><strong>Review:</strong> A teammate reviews your code and approves</li>
+      <li><strong>Merge:</strong> PR gets merged into <code>develop</code></li>
+      <li><strong>Release:</strong> When <code>develop</code> is stable, create a PR from <code>develop</code> &rarr; <code>main</code></li>
+      <li><strong>Deploy:</strong> Pull <code>main</code> on the server, build, done</li>
+    </ol>
+
+    <h3>Hotfix (Emergency) Process</h3>
+    <div class="callout callout-danger">
+      <i class="fa-solid fa-fire"></i>
+      <div><strong>Hotfixes are for emergencies only</strong> &mdash; when production is broken and can't wait for the normal flow. Branch from <code>main</code>, fix it, PR to <code>main</code> AND <code>develop</code> so both branches get the fix.</div>
+    </div>
+    <pre><code># Emergency hotfix
+git checkout main
+git pull origin main
+git checkout -b hotfix/critical-sip-failure
+
+# ... fix the issue, commit ...
+
+git push origin hotfix/critical-sip-failure
+# Create PR to main AND develop</code></pre>
+
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ SECTION 3 ═══ -->
+<div class="section" id="s3">
+  <div class="section-header" style="background:var(--section-3);">
+    <i class="fa-solid fa-tag"></i> 3. Branch Naming Conventions
+  </div>
+  <div class="section-body">
+
+    <h3>Prefixes</h3>
+    <table>
+      <tr><th>Prefix</th><th>Use When</th><th>Example</th></tr>
+      <tr><td><code>feature/</code></td><td>Adding new functionality</td><td><code>feature/ticket-123-add-cdr-module</code></td></tr>
+      <tr><td><code>bugfix/</code></td><td>Fixing a bug in develop</td><td><code>bugfix/ticket-45-ring-group-crash</code></td></tr>
+      <tr><td><code>hotfix/</code></td><td>Emergency fix for production</td><td><code>hotfix/critical-sip-failure</code></td></tr>
+      <tr><td><code>docs/</code></td><td>Documentation changes only</td><td><code>docs/update-api-reference</code></td></tr>
+      <tr><td><code>enhancement/</code></td><td>Improving existing features</td><td><code>enhancement/ticket-78-dialer-ux</code></td></tr>
+    </table>
+
+    <h3>Rules</h3>
+    <ul>
+      <li><i class="fa-solid fa-check" style="color:var(--green);"></i> Always use <strong>kebab-case</strong> (lowercase, words separated by hyphens)</li>
+      <li><i class="fa-solid fa-check" style="color:var(--green);"></i> Include the <strong>ticket/issue number</strong> if one exists</li>
+      <li><i class="fa-solid fa-check" style="color:var(--green);"></i> Keep names <strong>descriptive but short</strong> (3-5 words max after the prefix)</li>
+      <li><i class="fa-solid fa-xmark" style="color:var(--red);"></i> Never use spaces, uppercase, or special characters</li>
+      <li><i class="fa-solid fa-xmark" style="color:var(--red);"></i> Never use vague names like <code>feature/my-stuff</code> or <code>bugfix/fix</code></li>
+    </ul>
+
+    <div class="callout callout-tip">
+      <i class="fa-solid fa-lightbulb"></i>
+      <div><strong>Good examples:</strong><br>
+        <code>feature/ticket-102-voicemail-transcription</code><br>
+        <code>bugfix/ticket-45-ring-group-crash</code><br>
+        <code>enhancement/dialer-contact-search</code><br>
+        <code>docs/update-sip-trunk-guide</code>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ SECTION 4 ═══ -->
+<div class="section" id="s4">
+  <div class="section-header" style="background:var(--section-4);">
+    <i class="fa-solid fa-pen-to-square"></i> 4. Commit Message Standards
+  </div>
+  <div class="section-body">
+
+    <h3>Format</h3>
+    <pre><code>type(scope): short description
+
+Optional longer body explaining WHY the change was made.
+Reference issues with #123.</code></pre>
+
+    <h3>Types</h3>
+    <table>
+      <tr><th>Type</th><th>When to Use</th><th>Example</th></tr>
+      <tr><td><span class="badge" style="background:var(--green);">feat</span></td><td>New feature or capability</td><td><code>feat(dialer): add call transfer to external numbers</code></td></tr>
+      <tr><td><span class="badge" style="background:var(--red);">fix</span></td><td>Bug fix</td><td><code>fix(sip): resolve registration timeout on reconnect</code></td></tr>
+      <tr><td><span class="badge" style="background:var(--accent);">docs</span></td><td>Documentation only</td><td><code>docs(kb): add SIP trunk setup guide</code></td></tr>
+      <tr><td><span class="badge" style="background:var(--purple);">style</span></td><td>Formatting, CSS, no logic change</td><td><code>style(dashboard): fix dark mode card colors</code></td></tr>
+      <tr><td><span class="badge" style="background:var(--teal);">refactor</span></td><td>Code restructuring, no behavior change</td><td><code>refactor(auth): extract SSO logic into separate hooks</code></td></tr>
+      <tr><td><span class="badge" style="background:var(--yellow);">test</span></td><td>Adding or updating tests</td><td><code>test(api): add unit tests for user_api endpoints</code></td></tr>
+      <tr><td><span class="badge" style="background:var(--text-muted);">chore</span></td><td>Build, deps, tooling changes</td><td><code>chore(deps): upgrade sip.js to 0.22.0</code></td></tr>
+    </table>
+
+    <h3>Scopes for Our Project</h3>
+    <p>Use these scopes to indicate which part of the app was changed:</p>
+    <ul>
+      <li><code>dialer</code> &mdash; SIP/WebRTC dialer component</li>
+      <li><code>sip</code> &mdash; SIP registration, Kamailio, FreeSWITCH configs</li>
+      <li><code>auth</code> &mdash; Authentication, SSO, login</li>
+      <li><code>dashboard</code> &mdash; Dashboard and live status</li>
+      <li><code>users</code> &mdash; User management page</li>
+      <li><code>telephony</code> &mdash; Telephony services (IVR, ring groups, queues, trunks)</li>
+      <li><code>kb</code> &mdash; Knowledge base</li>
+      <li><code>api</code> &mdash; Backend PHP API</li>
+      <li><code>deps</code> &mdash; Dependencies and packages</li>
+      <li><code>ui</code> &mdash; General UI/layout changes</li>
+    </ul>
+
+    <h3>Why Good Commit Messages Matter</h3>
+    <div class="callout callout-info">
+      <i class="fa-solid fa-circle-info"></i>
+      <div>When something breaks in production and you need to rollback, you'll search through commit history to find out <em>which commit</em> introduced the problem. Messages like <code>fix stuff</code> or <code>updates</code> make this nearly impossible. Good messages like <code>fix(sip): resolve registration timeout on reconnect</code> tell you exactly what changed and why.</div>
+    </div>
+
+    <h3>Bad vs Good Examples</h3>
+    <table>
+      <tr><th><i class="fa-solid fa-xmark" style="color:var(--red);"></i> Bad</th><th><i class="fa-solid fa-check" style="color:var(--green);"></i> Good</th></tr>
+      <tr><td><code>fixed it</code></td><td><code>fix(dialer): prevent double INVITE on rapid redial</code></td></tr>
+      <tr><td><code>updates</code></td><td><code>feat(telephony): add DID management tab with Callcentric support</code></td></tr>
+      <tr><td><code>wip</code></td><td><code>feat(users): add role-based filtering to user table (WIP)</code></td></tr>
+      <tr><td><code>asdf</code></td><td><code>chore(deps): update Vite to 7.0.2 for HMR fix</code></td></tr>
+    </table>
+
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ SECTION 5 ═══ -->
+<div class="section" id="s5">
+  <div class="section-header" style="background:var(--section-5);">
+    <i class="fa-solid fa-code-pull-request"></i> 5. Pull Request (PR) Workflow
+  </div>
+  <div class="section-body">
+
+    <div class="callout callout-danger">
+      <i class="fa-solid fa-ban"></i>
+      <div><strong>Never push directly to <code>main</code> or <code>develop</code>.</strong> All changes go through a Pull Request. This ensures at least one other person reviews your code before it reaches the shared branches.</div>
+    </div>
+
+    <h3>Creating a Pull Request</h3>
+    <ol>
+      <li>Push your feature branch to GitHub: <code>git push origin feature/ticket-123-add-cdr-module</code></li>
+      <li>Go to GitHub and click <strong>"Compare & pull request"</strong> (or use <code>gh pr create</code>)</li>
+      <li>Set the <strong>base branch</strong> to <code>develop</code> (not <code>main</code>!)</li>
+      <li>Fill in the PR template (see below)</li>
+      <li>Assign a reviewer</li>
+    </ol>
+
+    <h3>PR Template</h3>
+    <pre><code>## Summary
+Brief description of what this PR does and why.
+
+## Changes Made
+- Added CDR module component (src/pages/CDR.jsx)
+- Created API endpoint for call records (user_api.php)
+- Added nav item and route in App.jsx
+
+## Testing Done
+- [ ] Tested locally with npm run dev
+- [ ] Verified dark mode and light mode
+- [ ] Checked mobile responsiveness
+- [ ] Tested with extensions 1002, 1003
+
+## Screenshots
+(paste screenshots of UI changes here)
+
+## Related Issues
+Closes #123</code></pre>
+
+    <h3>Code Review: What to Look For</h3>
+    <ul>
+      <li><i class="fa-solid fa-bug" style="color:var(--red);"></i> <strong>Bugs:</strong> Logic errors, missing error handling, edge cases</li>
+      <li><i class="fa-solid fa-shield-halved" style="color:var(--orange);"></i> <strong>Security:</strong> Hardcoded credentials, SQL injection, XSS vulnerabilities</li>
+      <li><i class="fa-solid fa-broom" style="color:var(--teal);"></i> <strong>Code quality:</strong> Readability, naming, duplication</li>
+      <li><i class="fa-solid fa-palette" style="color:var(--purple);"></i> <strong>UI consistency:</strong> Font Awesome icons (not emojis!), dark/light theme support</li>
+      <li><i class="fa-solid fa-database" style="color:var(--accent);"></i> <strong>FusionPBX rules:</strong> Using native tables only, hiding admin 1001</li>
+    </ul>
+
+    <h3>Merge Strategies</h3>
+    <table>
+      <tr><th>Strategy</th><th>When to Use</th><th>Result</th></tr>
+      <tr>
+        <td><strong>Squash and Merge</strong></td>
+        <td>Most PRs &mdash; keeps history clean</td>
+        <td>All your commits become 1 commit on develop</td>
+      </tr>
+      <tr>
+        <td><strong>Merge Commit</strong></td>
+        <td>Large features where individual commits matter</td>
+        <td>All commits preserved + merge commit added</td>
+      </tr>
+      <tr>
+        <td><strong>Rebase and Merge</strong></td>
+        <td>Rarely &mdash; when you want linear history</td>
+        <td>Your commits replayed on top of develop</td>
+      </tr>
+    </table>
+
+    <div class="callout callout-tip">
+      <i class="fa-solid fa-lightbulb"></i>
+      <div><strong>Recommendation:</strong> Use <strong>Squash and Merge</strong> for most PRs. It keeps the commit history on <code>develop</code> clean &mdash; one commit per feature/fix instead of dozens of "wip" commits.</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ SECTION 6 ═══ -->
+<div class="section" id="s6">
+  <div class="section-header" style="background:var(--section-6);">
+    <i class="fa-solid fa-calendar-day"></i> 6. Daily Workflow for Team Members
+  </div>
+  <div class="section-body">
+
+    <h3>Morning Routine (Every Day)</h3>
+    <pre><code># 1. Navigate to project
+cd ~/workspace
+
+# 2. Switch to develop and get latest changes
+git checkout develop
+git pull origin develop
+
+# 3. Create your branch for today's work
+git checkout -b feature/ticket-55-add-call-history
+
+# You're now on your own branch, safe to code!</code></pre>
+
+    <h3>During the Day: Save Your Work Often</h3>
+    <pre><code># See what you've changed
+git status
+
+# Stage specific files (preferred over "git add .")
+git add src/pages/CallHistory.jsx
+git add src/components/CallHistoryTable.jsx
+
+# Commit with a good message
+git commit -m "feat(telephony): add call history page with date filtering"
+
+# Push to GitHub (creates the branch on GitHub too)
+git push origin feature/ticket-55-add-call-history</code></pre>
+
+    <div class="callout callout-warning">
+      <i class="fa-solid fa-triangle-exclamation"></i>
+      <div><strong>Commit often!</strong> Don't wait until end of day. Commit logical chunks of work &mdash; "added the table layout", "added the API call", "added date filter". If your computer crashes, everything since your last push is lost.</div>
+    </div>
+
+    <h3>End of Day: Push and Create PR</h3>
+    <pre><code># Push all your commits
+git push origin feature/ticket-55-add-call-history
+
+# When the feature is complete, create a PR
+gh pr create --base develop \
+  --title "feat(telephony): add call history page" \
+  --body "Adds call history page with date filtering and CSV export. Closes #55"</code></pre>
+
+    <h3>How to Handle Merge Conflicts</h3>
+    <p>Conflicts happen when two people change the same lines in the same file. Git can't decide which version to keep, so it asks you to resolve it.</p>
+
+    <pre><code># 1. Update your branch with the latest develop
+git checkout develop
+git pull origin develop
+git checkout feature/ticket-55-add-call-history
+git merge develop
+
+# 2. If there are conflicts, Git will tell you which files
+# Open the file -- you'll see markers like this:
+&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
+  your version of the code
+=======
+  the other person's version
+&gt;&gt;&gt;&gt;&gt;&gt;&gt; develop
+
+# 3. Edit the file to keep the correct code (remove the markers)
+# 4. Stage and commit the resolution
+git add src/pages/ConflictedFile.jsx
+git commit -m "fix: resolve merge conflict in ConflictedFile"
+git push origin feature/ticket-55-add-call-history</code></pre>
+
+    <div class="callout callout-tip">
+      <i class="fa-solid fa-lightbulb"></i>
+      <div><strong>When to ask for help:</strong>
+        <ul>
+          <li>You see a conflict in a file you didn't write</li>
+          <li>You're not sure which version of the code is correct</li>
+          <li>You accidentally committed to <code>main</code> or <code>develop</code></li>
+          <li>You see "detached HEAD" and don't know what it means</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ SECTION 7 ═══ -->
+<div class="section" id="s7">
+  <div class="section-header" style="background:var(--section-7);">
+    <i class="fa-solid fa-tags"></i> 7. Versioning Strategy (Semantic Versioning)
+  </div>
+  <div class="section-body">
+
+    <h3>Version Format: MAJOR.MINOR.PATCH</h3>
+    <div class="diagram">
+  v 1 . 2 . 3
+    |   |   |
+    |   |   +-- PATCH: bug fixes, minor tweaks (no new features)
+    |   +------ MINOR: new features, backward compatible
+    +---------- MAJOR: breaking changes (things that could break existing setups)</div>
+
+    <h3>When to Bump Each Number</h3>
+    <table>
+      <tr><th>Bump</th><th>When</th><th>Example Change</th><th>Version Change</th></tr>
+      <tr>
+        <td><strong>PATCH</strong></td>
+        <td>Bug fixes, typo corrections, minor CSS tweaks</td>
+        <td>Fix ring group crash when all members offline</td>
+        <td><code>1.2.3</code> &rarr; <code>1.2.4</code></td>
+      </tr>
+      <tr>
+        <td><strong>MINOR</strong></td>
+        <td>New features that don't break existing functionality</td>
+        <td>Add call history page, add voicemail transcription</td>
+        <td><code>1.2.4</code> &rarr; <code>1.3.0</code></td>
+      </tr>
+      <tr>
+        <td><strong>MAJOR</strong></td>
+        <td>Breaking changes &mdash; API changes, DB schema changes, removing features</td>
+        <td>Change auth system from local to SSO-only</td>
+        <td><code>1.3.0</code> &rarr; <code>2.0.0</code></td>
+      </tr>
+    </table>
+
+    <h3>How to Tag a Release</h3>
+    <pre><code># After merging develop into main:
+git checkout main
+git pull origin main
+
+# Create an annotated tag
+git tag -a v1.2.0 -m "Release 1.2.0: Add call history, fix ring group crash"
+
+# Push the tag to GitHub
+git push origin v1.2.0
+
+# You can also push all tags at once
+git push origin --tags</code></pre>
+
+    <h3>Changelog Maintenance</h3>
+    <p>Keep a <code>CHANGELOG.md</code> in the project root. Update it with every release:</p>
+    <pre><code># Changelog
+
+## [1.3.0] - 2026-03-15
+### Added
+- Call history page with date filtering and CSV export (#55)
+- Voicemail transcription using Whisper API (#62)
+
+### Fixed
+- Ring group crash when all members are offline (#45)
+- SIP registration timeout on WebSocket reconnect (#51)
+
+### Changed
+- Dashboard polling interval reduced from 5s to 3s
+
+## [1.2.0] - 2026-03-01
+### Added
+- DID management tab in Telephony Services
+...</code></pre>
+
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ SECTION 8 ═══ -->
+<div class="section" id="s8">
+  <div class="section-header" style="background:var(--section-8);">
+    <i class="fa-solid fa-rocket"></i> 8. Release Process
+  </div>
+  <div class="section-body">
+
+    <h3>Step-by-Step Release</h3>
+    <ol>
+      <li>
+        <strong>Freeze <code>develop</code></strong> &mdash; announce to the team: "No more merges to develop until release is done"
+      </li>
+      <li>
+        <strong>Test on develop</strong> &mdash; run the app from the develop branch, verify everything works
+        <pre><code>git checkout develop
+git pull origin develop
+npm run build   # make sure it builds cleanly
+npm run dev     # test locally</code></pre>
+      </li>
+      <li>
+        <strong>Create release PR</strong> &mdash; PR from <code>develop</code> &rarr; <code>main</code>
+        <pre><code>gh pr create --base main --head develop \
+  --title "Release v1.3.0" \
+  --body "## Release v1.3.0\n- Call history page\n- Voicemail transcription\n- 3 bug fixes\n\nSee CHANGELOG.md for details."</code></pre>
+      </li>
+      <li><strong>Review and merge</strong> &mdash; at least 1 team member approves</li>
+      <li>
+        <strong>Tag the release</strong>
+        <pre><code>git checkout main && git pull origin main
+git tag -a v1.3.0 -m "Release 1.3.0"
+git push origin v1.3.0</code></pre>
+      </li>
+      <li>
+        <strong>Deploy to server</strong>
+        <pre><code># SSH into the Azure VM
+ssh jmallari@52.188.199.139
+
+# On the server:
+cd /home/jmallari/workspace
+git pull origin main
+npm run build
+
+# Restart Vite if running in dev mode:
+# (or restart whatever process serves the app)
+sudo systemctl restart workspace  # if using systemd</code></pre>
+      </li>
+      <li>
+        <strong>Verify production</strong> &mdash; open <code>https://workspace.jedapps.com</code> and test key features
+      </li>
+      <li>
+        <strong>Document the release</strong> &mdash; update CHANGELOG.md if not already done, write a doc if major changes
+      </li>
+    </ol>
+
+    <div class="callout callout-note">
+      <i class="fa-solid fa-circle-info"></i>
+      <div><strong>GitHub Releases:</strong> You can also create a Release on GitHub (under the Releases tab) which provides a nice UI for the tag, changelog, and downloadable assets. Use <code>gh release create v1.3.0 --notes "Release notes here"</code>.</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ SECTION 9 ═══ -->
+<div class="section" id="s9">
+  <div class="section-header" style="background:var(--section-9);">
+    <i class="fa-solid fa-rotate-left"></i> 9. Rollback Procedures
+  </div>
+  <div class="section-body">
+
+    <div class="callout callout-danger">
+      <i class="fa-solid fa-triangle-exclamation"></i>
+      <div><strong>Always prefer <code>git revert</code> over <code>git reset</code>.</strong> Revert creates a new commit that undoes the bad commit &mdash; it's safe and preserves history. Reset <em>rewrites</em> history, which is dangerous for shared branches.</div>
+    </div>
+
+    <h3>Option 1: Revert a Specific Commit (Safest)</h3>
+    <pre><code># Find the commit that caused the problem
+git log --oneline -10
+
+# Example output:
+# a1b2c3d feat(telephony): add DID management tab
+# e4f5g6h fix(dialer): prevent double INVITE
+# i7j8k9l feat(dashboard): add queue status widget
+
+# Revert the bad commit (this creates a NEW commit that undoes it)
+git revert a1b2c3d
+git push origin main</code></pre>
+
+    <h3>Option 2: Rollback to a Tagged Version</h3>
+    <pre><code># On the server, if v1.3.0 is broken, go back to v1.2.0:
+git checkout v1.2.0
+
+# This puts you in "detached HEAD" state -- that's OK for emergencies
+npm run build
+# The app is now running the old version
+
+# To properly fix: create a hotfix branch
+git checkout -b hotfix/rollback-to-1.2.0
+git push origin hotfix/rollback-to-1.2.0
+# Then create a PR to main</code></pre>
+
+    <h3>Option 3: Emergency Hotfix</h3>
+    <pre><code># 1. Branch from main (what's currently deployed)
+git checkout main
+git pull origin main
+git checkout -b hotfix/critical-sip-failure
+
+# 2. Fix the issue
+# ... edit files ...
+git add -A
+git commit -m "fix(sip): resolve critical registration failure on FreeSWITCH restart"
+
+# 3. Push and create PR to BOTH main and develop
+git push origin hotfix/critical-sip-failure
+gh pr create --base main --title "hotfix: critical SIP failure fix"
+
+# 4. After merging to main, also merge to develop
+gh pr create --base develop --head hotfix/critical-sip-failure \
+  --title "hotfix: backport critical SIP failure fix to develop"</code></pre>
+
+    <h3>Revert vs Reset: When to Use Each</h3>
+    <table>
+      <tr><th>Command</th><th>What It Does</th><th>Safe for Shared Branches?</th><th>Use When</th></tr>
+      <tr>
+        <td><code>git revert &lt;commit&gt;</code></td>
+        <td>Creates a new commit that undoes the changes</td>
+        <td><i class="fa-solid fa-check" style="color:var(--green);"></i> Yes</td>
+        <td>Always your first choice</td>
+      </tr>
+      <tr>
+        <td><code>git reset --soft</code></td>
+        <td>Moves HEAD back, keeps changes staged</td>
+        <td><i class="fa-solid fa-xmark" style="color:var(--red);"></i> No (rewrites history)</td>
+        <td>Only on your personal branch, only for local unpushed commits</td>
+      </tr>
+      <tr>
+        <td><code>git reset --hard</code></td>
+        <td>Moves HEAD back, <strong>deletes</strong> all changes</td>
+        <td><i class="fa-solid fa-xmark" style="color:var(--red);"></i> No (destroys work)</td>
+        <td>Last resort &mdash; you're sure you want to lose changes</td>
+      </tr>
+    </table>
+
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ SECTION 10 ═══ -->
+<div class="section" id="s10">
+  <div class="section-header" style="background:var(--section-10);">
+    <i class="fa-solid fa-clipboard-list"></i> 10. Issue Tracking &amp; Documentation Standards
+  </div>
+  <div class="section-body">
+
+    <h3>Using GitHub Issues</h3>
+    <p>Every piece of work should start as a <strong>GitHub Issue</strong>. This gives us a ticket number, a place for discussion, and traceability from issue &rarr; branch &rarr; PR &rarr; commit.</p>
+
+    <h3>Issue Templates</h3>
+
+    <h4><i class="fa-solid fa-bug" style="color:var(--red);"></i> Bug Report</h4>
+    <pre><code>## Bug Description
+A clear description of what's broken.
+
+## Steps to Reproduce
+1. Go to Telephony Services
+2. Click on Ring Groups tab
+3. Click "Add Ring Group"
+4. Leave all fields empty and click Save
+
+## Expected Behavior
+Should show validation error.
+
+## Actual Behavior
+Page crashes with white screen.
+
+## Environment
+- Browser: Chrome 122
+- Extension: 1002
+- Time: 2026-03-08 14:30 PST</code></pre>
+
+    <h4><i class="fa-solid fa-star" style="color:var(--yellow);"></i> Feature Request</h4>
+    <pre><code>## Feature Description
+What feature do you want?
+
+## Use Case
+Why is this needed? What problem does it solve?
+
+## Proposed Solution
+How should it work? Include mockups if possible.
+
+## Acceptance Criteria
+- [ ] User can see call history for the last 30 days
+- [ ] Table supports sorting by date, duration, caller
+- [ ] CSV export button works</code></pre>
+
+    <h4><i class="fa-solid fa-wand-magic-sparkles" style="color:var(--purple);"></i> Enhancement</h4>
+    <pre><code>## Current Behavior
+How does it work now?
+
+## Proposed Improvement
+How should it work better?
+
+## Impact
+What does this improve? (Performance, UX, maintainability)</code></pre>
+
+    <h3>Labels</h3>
+    <table>
+      <tr><th>Label</th><th>Color</th><th>Use When</th></tr>
+      <tr><td><span class="badge" style="background:#d73a4a;">bug</span></td><td>Red</td><td>Something is broken</td></tr>
+      <tr><td><span class="badge" style="background:#0075ca;">feature</span></td><td>Blue</td><td>New functionality request</td></tr>
+      <tr><td><span class="badge" style="background:#a2eeef;color:#000;">enhancement</span></td><td>Teal</td><td>Improving existing functionality</td></tr>
+      <tr><td><span class="badge" style="background:#0e8a16;">documentation</span></td><td>Green</td><td>Docs only</td></tr>
+      <tr><td><span class="badge" style="background:#e4e669;color:#000;">urgent</span></td><td>Yellow</td><td>Needs immediate attention</td></tr>
+      <tr><td><span class="badge" style="background:#fbca04;color:#000;">in-progress</span></td><td>Gold</td><td>Someone is actively working on it</td></tr>
+    </table>
+
+    <h3>Milestones</h3>
+    <p>Group issues into <strong>milestones</strong> that correspond to versions:</p>
+    <ul>
+      <li><strong>v1.3.0</strong> &mdash; "Call History & Voicemail Transcription" (due March 15)</li>
+      <li><strong>v1.4.0</strong> &mdash; "CDR Module & Reporting" (due March 30)</li>
+      <li><strong>v2.0.0</strong> &mdash; "Multi-tenant Support" (due April 30)</li>
+    </ul>
+
+    <h3>Linking Commits and PRs to Issues</h3>
+    <pre><code># In your commit message, reference the issue:
+git commit -m "feat(telephony): add call history page
+
+Implements date-range filtering and CSV export.
+Closes #55"
+
+# In your PR description:
+"Closes #55" or "Fixes #55"
+# GitHub will automatically close the issue when the PR is merged!</code></pre>
+
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ SECTION 11 ═══ -->
+<div class="section" id="s11">
+  <div class="section-header" style="background:var(--section-11);">
+    <i class="fa-solid fa-book"></i> 11. Documentation Standards
+  </div>
+  <div class="section-body">
+
+    <h3>When to Write Docs</h3>
+    <ul>
+      <li><i class="fa-solid fa-check" style="color:var(--green);"></i> After every bug fix</li>
+      <li><i class="fa-solid fa-check" style="color:var(--green);"></i> After every new feature</li>
+      <li><i class="fa-solid fa-check" style="color:var(--green);"></i> After every enhancement</li>
+      <li><i class="fa-solid fa-check" style="color:var(--green);"></i> After configuration changes</li>
+      <li><i class="fa-solid fa-check" style="color:var(--green);"></i> After troubleshooting sessions (especially if it took more than 30 minutes to figure out)</li>
+    </ul>
+
+    <h3>Document Naming Convention</h3>
+    <ul>
+      <li>Use <strong>kebab-case</strong>: <code>sip-trunk-management.html</code></li>
+      <li>Be descriptive: <code>inbound-did-routing-fix.html</code> not <code>fix1.html</code></li>
+      <li>Include date for time-specific docs: <code>workspace-bugfixes-march-8-2026.html</code></li>
+    </ul>
+
+    <h3>Our Auto-Doc Workflow</h3>
+    <p>This project has a built-in documentation pipeline:</p>
+    <ol>
+      <li><strong>HTML version</strong> &rarr; saved to <code>/home/jmallari/workspace/docs/html/</code></li>
+      <li><strong>Word (.docx) version</strong> &rarr; saved to <code>/home/jmallari/workspace/docs/word/</code></li>
+      <li><strong>KB auto-sync</strong> &rarr; a cron job (<code>scripts/kb-sync.sh</code>) runs every 3 hours and:
+        <ul>
+          <li>Scans <code>docs/html/</code> for new .html files</li>
+          <li>Copies them to <code>public/kb/</code></li>
+          <li>Adds an entry to <code>src/data/kbArticles.js</code></li>
+        </ul>
+      </li>
+    </ol>
+
+    <div class="callout callout-tip">
+      <i class="fa-solid fa-lightbulb"></i>
+      <div><strong>To add a new doc:</strong> Just drop your .html file in <code>docs/html/</code> and the cron script handles the rest. Or manually add an entry in <code>kbArticles.js</code> for immediate availability.</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ SECTION 12 ═══ -->
+<div class="section" id="s12">
+  <div class="section-header" style="background:var(--section-12);">
+    <i class="fa-solid fa-user-plus"></i> 12. Team Onboarding Checklist
+  </div>
+  <div class="section-body">
+
+    <h3>What New Team Members Need</h3>
+    <table>
+      <tr><th>#</th><th>Item</th><th>Details</th><th>Done?</th></tr>
+      <tr><td>1</td><td>GitHub account</td><td>Free account at github.com</td><td><i class="fa-regular fa-square"></i></td></tr>
+      <tr><td>2</td><td>Added as collaborator</td><td>Repo owner adds them to <code>jnds0123/jedapps.workspace</code></td><td><i class="fa-regular fa-square"></i></td></tr>
+      <tr><td>3</td><td>SSH key set up</td><td>Generate with <code>ssh-keygen</code>, add public key to GitHub</td><td><i class="fa-regular fa-square"></i></td></tr>
+      <tr><td>4</td><td>Clone the repo</td><td><code>git clone git@github.com:jnds0123/jedapps.workspace.git</code></td><td><i class="fa-regular fa-square"></i></td></tr>
+      <tr><td>5</td><td>Install Node.js 22+</td><td><code>curl -fsSL https://deb.nodesource.com/setup_22.x | sudo bash -</code></td><td><i class="fa-regular fa-square"></i></td></tr>
+      <tr><td>6</td><td>Install dependencies</td><td><code>cd jedapps.workspace && npm install</code></td><td><i class="fa-regular fa-square"></i></td></tr>
+      <tr><td>7</td><td>Copy .env file</td><td>Get <code>.env</code> from team lead (never committed to Git!)</td><td><i class="fa-regular fa-square"></i></td></tr>
+      <tr><td>8</td><td>Run the app locally</td><td><code>npm run dev</code> &mdash; verify it works at <code>localhost:5173</code></td><td><i class="fa-regular fa-square"></i></td></tr>
+      <tr><td>9</td><td>Install GitHub CLI</td><td><code>sudo apt install gh</code> then <code>gh auth login</code></td><td><i class="fa-regular fa-square"></i></td></tr>
+      <tr><td>10</td><td>Git config</td><td>Set name and email (see below)</td><td><i class="fa-regular fa-square"></i></td></tr>
+    </table>
+
+    <h3>First-Day Git Setup</h3>
+    <pre><code># Set your identity (use the same email as your GitHub account)
+git config --global user.name "Your Full Name"
+git config --global user.email "your-email@example.com"
+
+# Set default branch name
+git config --global init.defaultBranch main
+
+# Set pull strategy (avoids merge commits on pull)
+git config --global pull.rebase false
+
+# Verify
+git config --list</code></pre>
+
+    <h3>SSH Key Setup (If Not Done)</h3>
+    <pre><code># Generate SSH key
+ssh-keygen -t ed25519 -C "your-email@example.com"
+
+# Start SSH agent
+eval "$(ssh-agent -s)"
+ssh-add ~/.ssh/id_ed25519
+
+# Copy public key
+cat ~/.ssh/id_ed25519.pub
+# Paste this at: github.com > Settings > SSH and GPG keys > New SSH key
+
+# Test connection
+ssh -T git@github.com
+# Should say: "Hi username! You've successfully authenticated"</code></pre>
+
+    <h3>Access Requirements</h3>
+    <table>
+      <tr><th>Access</th><th>Who Grants It</th><th>Required For</th></tr>
+      <tr><td>GitHub collaborator</td><td>Repo owner (Jim)</td><td>Pushing branches, creating PRs</td></tr>
+      <tr><td>Server SSH</td><td>Server admin (Jim)</td><td>Deployments (optional &mdash; can be automated)</td></tr>
+      <tr><td>FusionPBX admin</td><td>PBX admin</td><td>Testing telephony features</td></tr>
+      <tr><td>SIP extension</td><td>PBX admin</td><td>Testing dialer and call features</td></tr>
+    </table>
+
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ SECTION 13 ═══ -->
+<div class="section" id="s13">
+  <div class="section-header" style="background:var(--section-13);">
+    <i class="fa-solid fa-lock"></i> 13. Protected Branch Rules (GitHub Settings)
+  </div>
+  <div class="section-body">
+
+    <h3>Why Protect Branches?</h3>
+    <p>Protected branches prevent accidental pushes to critical branches. Nobody &mdash; not even the repo owner &mdash; can push directly. All changes must go through a Pull Request.</p>
+
+    <h3>Settings for <code>main</code> Branch</h3>
+    <table>
+      <tr><th>Setting</th><th>Value</th><th>Why</th></tr>
+      <tr><td>Require pull request before merging</td><td><i class="fa-solid fa-check" style="color:var(--green);"></i> Enabled</td><td>No direct pushes</td></tr>
+      <tr><td>Required approving reviews</td><td><strong>1</strong></td><td>At least one teammate must approve</td></tr>
+      <tr><td>Dismiss stale reviews</td><td><i class="fa-solid fa-check" style="color:var(--green);"></i> Enabled</td><td>If you push new commits, old approvals are cleared</td></tr>
+      <tr><td>Require status checks</td><td>Optional</td><td>Enable if you have CI/CD tests</td></tr>
+      <tr><td>Include administrators</td><td><i class="fa-solid fa-check" style="color:var(--green);"></i> Enabled</td><td>Rules apply to everyone, no exceptions</td></tr>
+      <tr><td>Allow force pushes</td><td><i class="fa-solid fa-xmark" style="color:var(--red);"></i> Disabled</td><td>Never rewrite history on main</td></tr>
+      <tr><td>Allow deletions</td><td><i class="fa-solid fa-xmark" style="color:var(--red);"></i> Disabled</td><td>Can't accidentally delete main</td></tr>
+    </table>
+
+    <h3>Settings for <code>develop</code> Branch</h3>
+    <table>
+      <tr><th>Setting</th><th>Value</th></tr>
+      <tr><td>Require pull request before merging</td><td><i class="fa-solid fa-check" style="color:var(--green);"></i> Enabled</td></tr>
+      <tr><td>Required approving reviews</td><td><strong>1</strong></td></tr>
+      <tr><td>Allow force pushes</td><td><i class="fa-solid fa-xmark" style="color:var(--red);"></i> Disabled</td></tr>
+    </table>
+
+    <h3>How to Set Up (Step by Step)</h3>
+    <ol>
+      <li>Go to your repo on GitHub: <code>github.com/jnds0123/jedapps.workspace</code></li>
+      <li>Click <strong>Settings</strong> (tab at the top)</li>
+      <li>In the left sidebar, click <strong>Branches</strong></li>
+      <li>Under "Branch protection rules", click <strong>Add rule</strong></li>
+      <li>In "Branch name pattern", type <code>main</code></li>
+      <li>Check the boxes as listed in the table above</li>
+      <li>Click <strong>Create</strong></li>
+      <li>Repeat for <code>develop</code></li>
+    </ol>
+
+    <div class="callout callout-warning">
+      <i class="fa-solid fa-triangle-exclamation"></i>
+      <div><strong>Important:</strong> Make sure to check "Include administrators" &mdash; otherwise the repo owner can bypass the rules, which defeats the purpose.</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ SECTION 14 ═══ -->
+<div class="section" id="s14">
+  <div class="section-header" style="background:var(--section-14);">
+    <i class="fa-solid fa-rectangle-list"></i> 14. Quick Reference Card
+  </div>
+  <div class="section-body">
+
+    <h3><i class="fa-solid fa-terminal"></i> Common Git Commands</h3>
+    <table>
+      <tr><th>Command</th><th>What It Does</th></tr>
+      <tr><td><code>git status</code></td><td>See what files have changed</td></tr>
+      <tr><td><code>git add &lt;file&gt;</code></td><td>Stage a file for commit</td></tr>
+      <tr><td><code>git add .</code></td><td>Stage all changed files</td></tr>
+      <tr><td><code>git commit -m "msg"</code></td><td>Save staged changes with a message</td></tr>
+      <tr><td><code>git push origin &lt;branch&gt;</code></td><td>Upload commits to GitHub</td></tr>
+      <tr><td><code>git pull origin &lt;branch&gt;</code></td><td>Download latest changes from GitHub</td></tr>
+      <tr><td><code>git checkout &lt;branch&gt;</code></td><td>Switch to a different branch</td></tr>
+      <tr><td><code>git checkout -b &lt;name&gt;</code></td><td>Create a new branch and switch to it</td></tr>
+      <tr><td><code>git branch</code></td><td>List all local branches</td></tr>
+      <tr><td><code>git branch -d &lt;name&gt;</code></td><td>Delete a local branch (after merge)</td></tr>
+      <tr><td><code>git log --oneline -10</code></td><td>View last 10 commits (short format)</td></tr>
+      <tr><td><code>git diff</code></td><td>See unstaged changes</td></tr>
+      <tr><td><code>git stash</code></td><td>Temporarily save uncommitted changes</td></tr>
+      <tr><td><code>git stash pop</code></td><td>Restore stashed changes</td></tr>
+      <tr><td><code>git merge &lt;branch&gt;</code></td><td>Merge another branch into current branch</td></tr>
+    </table>
+
+    <h3><i class="fa-solid fa-code-branch"></i> Branch Naming Cheat Sheet</h3>
+    <table>
+      <tr><th>Type</th><th>Pattern</th><th>Example</th></tr>
+      <tr><td>Feature</td><td><code>feature/ticket-{N}-{description}</code></td><td><code>feature/ticket-55-call-history</code></td></tr>
+      <tr><td>Bugfix</td><td><code>bugfix/ticket-{N}-{description}</code></td><td><code>bugfix/ticket-45-ring-group-crash</code></td></tr>
+      <tr><td>Hotfix</td><td><code>hotfix/{description}</code></td><td><code>hotfix/critical-sip-failure</code></td></tr>
+      <tr><td>Docs</td><td><code>docs/{description}</code></td><td><code>docs/update-api-reference</code></td></tr>
+      <tr><td>Enhancement</td><td><code>enhancement/ticket-{N}-{description}</code></td><td><code>enhancement/ticket-78-dialer-ux</code></td></tr>
+    </table>
+
+    <h3><i class="fa-solid fa-pen-to-square"></i> Commit Message Cheat Sheet</h3>
+    <table>
+      <tr><th>Type</th><th>Template</th></tr>
+      <tr><td><code>feat</code></td><td><code>feat(scope): add new capability</code></td></tr>
+      <tr><td><code>fix</code></td><td><code>fix(scope): resolve specific bug</code></td></tr>
+      <tr><td><code>docs</code></td><td><code>docs(scope): update/add documentation</code></td></tr>
+      <tr><td><code>style</code></td><td><code>style(scope): fix formatting/CSS</code></td></tr>
+      <tr><td><code>refactor</code></td><td><code>refactor(scope): restructure without behavior change</code></td></tr>
+      <tr><td><code>test</code></td><td><code>test(scope): add/update tests</code></td></tr>
+      <tr><td><code>chore</code></td><td><code>chore(scope): build/dependency/tooling change</code></td></tr>
+    </table>
+
+    <h3><i class="fa-solid fa-kit-medical"></i> Emergency Commands</h3>
+    <div class="quick-ref">
+      <table>
+        <tr><th>Situation</th><th>Command</th></tr>
+        <tr>
+          <td>Undo the last commit (keep changes)</td>
+          <td><code>git revert HEAD</code></td>
+        </tr>
+        <tr>
+          <td>Undo a specific commit</td>
+          <td><code>git revert &lt;commit-hash&gt;</code></td>
+        </tr>
+        <tr>
+          <td>Save work temporarily before switching branches</td>
+          <td><code>git stash</code> then later <code>git stash pop</code></td>
+        </tr>
+        <tr>
+          <td>Apply a single commit from another branch</td>
+          <td><code>git cherry-pick &lt;commit-hash&gt;</code></td>
+        </tr>
+        <tr>
+          <td>See who changed a specific line</td>
+          <td><code>git blame &lt;file&gt;</code></td>
+        </tr>
+        <tr>
+          <td>Rollback server to a tagged version</td>
+          <td><code>git checkout v1.2.0</code> then <code>npm run build</code></td>
+        </tr>
+        <tr>
+          <td>I committed to the wrong branch!</td>
+          <td><code>git stash</code> &rarr; <code>git checkout correct-branch</code> &rarr; <code>git stash pop</code></td>
+        </tr>
+        <tr>
+          <td>Discard all local changes (careful!)</td>
+          <td><code>git checkout -- .</code></td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="callout callout-info">
+      <i class="fa-solid fa-circle-info"></i>
+      <div><strong>Bookmark this page!</strong> Print it or keep the URL handy. When you're unsure about a git command, check here first before Googling &mdash; the examples are specific to our project.</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ FOOTER ═══ -->
+<div style="text-align:center; margin:3rem 0 1rem; padding-top:2rem; border-top:2px solid var(--border); color:var(--text-muted); font-size:0.85rem;">
+  <p><i class="fa-solid fa-code-branch"></i> Team Development Workflow Guide &mdash; JedApps Workspace</p>
+  <p>Repository: <code>git@github.com:jnds0123/jedapps.workspace.git</code></p>
+  <p>Production: <code>https://workspace.jedapps.com</code></p>
+  <p>Generated March 8, 2026</p>
+</div>
+
+</div><!-- /.container -->
+</body>
+</html>
