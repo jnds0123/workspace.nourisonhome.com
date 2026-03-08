@@ -621,7 +621,7 @@ export default function UserManagement() {
       const res  = await fetch(SYNC_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ token: SYNC_TOKEN, action: 'sip_profiles' }) })
       const data = await res.json()
-      if (data.ok && data.profiles?.length) setProfiles(data.profiles)
+      if (data.ok && data.profiles?.length) setProfiles(data.profiles.map(p => typeof p === 'object' ? p.name : p))
     } catch { /* use defaults */ }
   }
 

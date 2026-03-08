@@ -23,7 +23,7 @@ const BLANK_FORM = {
   prefix: '',
   call_from_ext: '',
   gateways: ['', '', '', '', ''],
-  order: 100,
+  order: 900,
   enabled: true,
   continue: false,
   description: '',
@@ -269,7 +269,7 @@ export default function OutboundRules() {
                       <td key={gi}>
                         {gw ? (
                           <span className={`or-gw-badge ${gw.value === 'blocked' ? 'gw-blocked' : 'gw-active'}`}>
-                            <i className={`fa-solid ${gw.value === 'blocked' ? 'fa-ban' : 'fa-tower-cell'}`} />
+                            {gw.value === 'blocked' && <i className="fa-solid fa-ban" />}
                             {gw.label}
                           </span>
                         ) : (
@@ -342,7 +342,7 @@ export default function OutboundRules() {
 
               <div className="or-gw-section">
                 <div className="or-gw-section-title">
-                  <i className="fa-solid fa-tower-cell" /> Gateway Routes
+                  Gateway Routes
                 </div>
                 {[0, 1, 2, 3, 4].map(i => (
                   <div className="or-gw-row" key={i}>
