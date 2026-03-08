@@ -17,31 +17,30 @@ If you are developing a production application, we recommend using TypeScript wi
 
 
 
-Frontend
-
+## Frontend
 React 19 + Vite 7
 Tailwind CSS 4
 SIP.js 0.21.2 (WebRTC softphone)
 MSAL + Google OAuth + Yahoo OAuth (SSO)
 PWA (vite-plugin-pwa + Workbox)
 Capacitor 8 (iOS/Android ready)
-VoIP/Telecom
 
+## VoIP/Telecom
 Kamailio 5.8 — SIP proxy (port 5060 UDP/TCP, port 8088 WebSocket)
 FreeSWITCH 1.10 — media server / PBX engine
 FusionPBX — PBX web admin & Lua XML handler scripts
-Backend/API
 
+## Backend/API
 PHP (user_api.php on Apache behind nginx)
 PostgreSQL (FusionPBX native tables)
 Node.js 22 (Vite dev server)
-Infrastructure
 
+## Infrastructure
 Azure VM (Ubuntu Linux)
 nginx (reverse proxy — SSL termination, WSS proxy, Vite proxy)
 Let's Encrypt SSL
-Dev Tools
 
+## Dev Tools
 docx 9.6.0 (Word doc generation)
 geoip-lite (IP geolocation)
 Swift 6.1 (available, not yet used)
