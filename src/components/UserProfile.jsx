@@ -53,6 +53,8 @@ export default function UserProfile({ onClose }) {
   const [showNewPwd, setShowNewPwd] = useState(false)
   const [newSipPwd, setNewSipPwd]   = useState('')
   const [showSipPwd, setShowSipPwd] = useState(false)
+  const [primaryQueue, setPrimaryQueue] = useState('')
+  const [myQueues, setMyQueues] = useState([])
 
   useEffect(() => {
     if (!user?.email) return
@@ -65,11 +67,25 @@ export default function UserProfile({ onClose }) {
         })
         const data = await res.json()
         if (data.ok) {
-          setProfile(data.profile)
-          setStatus(data.profile.user_status || 'available')
-          setMobile(data.profile.mobile || '')
-          setExt(data.profile.ext || {})
-          setVm(data.profile.voicemail || {})
+          const p = data.profile || {}
+          const vmData = data.voicemail || {}
+          const extData = data.ext || {}
+          // Attach voicemail + ext to profile for tab render checks
+          p.voicemail = vmData
+          p.ext = extData
+          setProfile(p)
+          setStatus(p.user_status || 'available')
+          setMobile(p.mobile || '')
+          setExt(extData)
+          setVm({
+            enabled: vmData.voicemail_enabled,
+            pin: vmData.voicemail_password,
+            mail_to: vmData.voicemail_mail_to,
+            attach_file: vmData.voicemail_attach_file === 'true' || vmData.voicemail_attach_file === true,
+            local_after_email: vmData.voicemail_local_after_email,
+          })
+          setPrimaryQueue(p.primary_queue_uuid || '')
+          setMyQueues(data.my_queues || [])
         }
       } catch { /* silent */ }
       setLoading(false)
@@ -89,7 +105,14 @@ export default function UserProfile({ onClose }) {
       const body = {
         token: API_TOKEN, action: 'profile_save', email: user.email,
         user_status: status, mobile,
-        ext, voicemail: vm,
+        ext, voicemail: {
+          voicemail_enabled: vm.enabled,
+          voicemail_password: vm.pin,
+          voicemail_mail_to: vm.mail_to,
+          voicemail_attach_file: vm.attach_file,
+          voicemail_local_after_email: vm.local_after_email,
+        },
+        primary_queue_uuid: primaryQueue || null,
       }
       if (newPwd) body.new_password = newPwd
       if (newSipPwd) body.new_sip_password = newSipPwd
@@ -244,6 +267,29 @@ export default function UserProfile({ onClose }) {
             <input type="number" value={ext.call_timeout || 30} onChange={e => updateExt('call_timeout', parseInt(e.target.value) || 30)} min={5} max={300} />
           </div>
         </div>
+
+        {myQueues.length > 0 && (
+          <>
+            <div className="up-section-title"><i className="fa-solid fa-layer-group" /> Primary Queue</div>
+            <div className="up-grid-2">
+              <div className="up-field">
+                <label>Fallback Queue <span className="up-hint">Used when your extension is unavailable during a transfer</span></label>
+                <select value={primaryQueue} onChange={e => setPrimaryQueue(e.target.value)}>
+                  <option value="">Auto (lowest tier level)</option>
+                  {myQueues.map(q => (
+                    <option key={q.call_center_queue_uuid} value={q.call_center_queue_uuid}>
+                      {(q.queue_name || '').replace(/@.*$/, '')} (Ext {q.queue_extension})
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="up-field">
+                <label>&nbsp;</label>
+                <span className="up-hint"><i className="fa-solid fa-circle-info" /> When a call is transferred to you and you are unavailable, the caller will be routed to this queue instead of voicemail.</span>
+              </div>
+            </div>
+          </>
+        )}
 
       </>
     )

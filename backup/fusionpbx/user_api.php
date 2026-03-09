@@ -137,6 +137,25 @@ if ($action === 'gateway_delete') {
         $pdo->prepare("DELETE FROM v_gateways WHERE gateway_uuid = ? AND domain_uuid = ?")->execute([$gw_uuid, $domain_uuid]);
         // Reload sofia profile
         shell_exec('fs_cli -x "sofia profile external rescan" 2>/dev/null');
+        // Update primary queue
+        if (isset($body['primary_queue_uuid'])) {
+            $pq_uuid = $body['primary_queue_uuid'] ?: null;
+            $ext_num_pq = null;
+            $we_pq = $pdo->prepare("SELECT extension FROM ws_user_extensions WHERE workspace_email = ?");
+            $we_pq->execute([$email]);
+            $row_pq = $we_pq->fetch(PDO::FETCH_ASSOC);
+            $ext_num_pq = $row_pq['extension'] ?? null;
+            if (!$ext_num_pq) {
+                $ws_pq = $pdo->prepare("SELECT sip_extension FROM ws_users WHERE email = ?");
+                $ws_pq->execute([$email]);
+                $row_pq = $ws_pq->fetch(PDO::FETCH_ASSOC);
+                $ext_num_pq = $row_pq['sip_extension'] ?? null;
+            }
+            if ($ext_num_pq) {
+                $pdo->prepare("UPDATE ws_user_extensions SET primary_queue_uuid = ? WHERE extension = ?")->execute([$pq_uuid, $ext_num_pq]);
+            }
+        }
+
         foreach (glob('/var/cache/fusionpbx/dialplan.*') as $f) @unlink($f);
         foreach (glob('/var/cache/fusionpbx/directory.*') as $f) @unlink($f);
         echo json_encode(['ok' => true, 'message' => 'Gateway deleted.']);
@@ -250,6 +269,25 @@ if ($action === 'gateway_save') {
         // Reload sofia profile
         $profile = trim($body['profile'] ?? 'external');
         shell_exec("fs_cli -x \"sofia profile {$profile} rescan\" 2>/dev/null");
+        // Update primary queue
+        if (isset($body['primary_queue_uuid'])) {
+            $pq_uuid = $body['primary_queue_uuid'] ?: null;
+            $ext_num_pq = null;
+            $we_pq = $pdo->prepare("SELECT extension FROM ws_user_extensions WHERE workspace_email = ?");
+            $we_pq->execute([$email]);
+            $row_pq = $we_pq->fetch(PDO::FETCH_ASSOC);
+            $ext_num_pq = $row_pq['extension'] ?? null;
+            if (!$ext_num_pq) {
+                $ws_pq = $pdo->prepare("SELECT sip_extension FROM ws_users WHERE email = ?");
+                $ws_pq->execute([$email]);
+                $row_pq = $ws_pq->fetch(PDO::FETCH_ASSOC);
+                $ext_num_pq = $row_pq['sip_extension'] ?? null;
+            }
+            if ($ext_num_pq) {
+                $pdo->prepare("UPDATE ws_user_extensions SET primary_queue_uuid = ? WHERE extension = ?")->execute([$pq_uuid, $ext_num_pq]);
+            }
+        }
+
         foreach (glob('/var/cache/fusionpbx/dialplan.*') as $f) @unlink($f);
         foreach (glob('/var/cache/fusionpbx/directory.*') as $f) @unlink($f);
 
@@ -464,6 +502,25 @@ if ($action === 'sip_provision') {
             ON CONFLICT (workspace_email) DO UPDATE SET extension = EXCLUDED.extension
         ")->execute([$email, $extension]);
 
+        // Update primary queue
+        if (isset($body['primary_queue_uuid'])) {
+            $pq_uuid = $body['primary_queue_uuid'] ?: null;
+            $ext_num_pq = null;
+            $we_pq = $pdo->prepare("SELECT extension FROM ws_user_extensions WHERE workspace_email = ?");
+            $we_pq->execute([$email]);
+            $row_pq = $we_pq->fetch(PDO::FETCH_ASSOC);
+            $ext_num_pq = $row_pq['extension'] ?? null;
+            if (!$ext_num_pq) {
+                $ws_pq = $pdo->prepare("SELECT sip_extension FROM ws_users WHERE email = ?");
+                $ws_pq->execute([$email]);
+                $row_pq = $ws_pq->fetch(PDO::FETCH_ASSOC);
+                $ext_num_pq = $row_pq['sip_extension'] ?? null;
+            }
+            if ($ext_num_pq) {
+                $pdo->prepare("UPDATE ws_user_extensions SET primary_queue_uuid = ? WHERE extension = ?")->execute([$pq_uuid, $ext_num_pq]);
+            }
+        }
+
         foreach (glob('/var/cache/fusionpbx/dialplan.*') as $f) @unlink($f);
         foreach (glob('/var/cache/fusionpbx/directory.*') as $f) @unlink($f);
 
@@ -551,6 +608,25 @@ if ($action === 'sip_assign') {
                     INSERT INTO v_call_center_agents (call_center_agent_uuid, domain_uuid, agent_name, agent_type, agent_call_timeout, agent_contact, agent_status, agent_max_no_answer, agent_wrap_up_time, agent_reject_delay_time, agent_busy_delay_time, insert_date, insert_user)
                     VALUES (?, ?, ?, 'callback', 20, ?, 'Available', 3, 10, 10, 10, now(), ?::uuid)
                 ")->execute([$ag_uuid, $domain_uuid, $agent_name_full, $agent_contact, $admin_uuid]);
+            }
+        }
+
+        // Update primary queue
+        if (isset($body['primary_queue_uuid'])) {
+            $pq_uuid = $body['primary_queue_uuid'] ?: null;
+            $ext_num_pq = null;
+            $we_pq = $pdo->prepare("SELECT extension FROM ws_user_extensions WHERE workspace_email = ?");
+            $we_pq->execute([$email]);
+            $row_pq = $we_pq->fetch(PDO::FETCH_ASSOC);
+            $ext_num_pq = $row_pq['extension'] ?? null;
+            if (!$ext_num_pq) {
+                $ws_pq = $pdo->prepare("SELECT sip_extension FROM ws_users WHERE email = ?");
+                $ws_pq->execute([$email]);
+                $row_pq = $ws_pq->fetch(PDO::FETCH_ASSOC);
+                $ext_num_pq = $row_pq['sip_extension'] ?? null;
+            }
+            if ($ext_num_pq) {
+                $pdo->prepare("UPDATE ws_user_extensions SET primary_queue_uuid = ? WHERE extension = ?")->execute([$pq_uuid, $ext_num_pq]);
             }
         }
 
@@ -763,31 +839,223 @@ if ($action === 'call_transfer') {
         exit;
     }
 
-    // Find the active channel for the from_extension
-    $channels_raw = shell_exec('fs_cli -x "show channels as json" 2>/dev/null');
-    $channels_data = $channels_raw ? json_decode($channels_raw, true) : null;
-    $target_uuid = null;
-    if ($channels_data && isset($channels_data['rows'])) {
-        foreach ($channels_data['rows'] as $ch) {
-            $dest = $ch['dest'] ?? '';
-            $cid_num = $ch['cid_num'] ?? '';
-            if ($cid_num === $from_ext || $dest === $from_ext) {
-                $target_uuid = $ch['uuid'] ?? null;
-                break;
+    // Determine target type: extension, ring_group, or queue
+    $target_type = 'extension';
+    $target_queue_ext = null;
+
+    // Check if target is a ring group extension
+    $rg_stmt = $pdo->prepare("SELECT ring_group_uuid FROM v_ring_groups WHERE ring_group_extension = ? AND domain_uuid = ?");
+    $rg_stmt->execute([$to_ext, $domain_uuid]);
+    if ($rg_stmt->fetch()) {
+        $target_type = 'ring_group';
+    }
+
+    // Check if target is a queue extension
+    $q_stmt = $pdo->prepare("SELECT call_center_queue_uuid, queue_name FROM v_call_center_queues WHERE queue_extension = ? AND domain_uuid = ?");
+    $q_stmt->execute([$to_ext, $domain_uuid]);
+    if ($q_stmt->fetch()) {
+        $target_type = 'queue';
+    }
+
+    // If target is an extension, check its availability
+    $ext_available = true;
+    $fallback_queue_ext = null;
+    if ($target_type === 'extension') {
+        // Check extension status (DND, busy, etc.)
+        $ext_stmt = $pdo->prepare("SELECT extension, do_not_disturb, forward_all_enabled, forward_all_destination FROM v_extensions WHERE extension = ? AND domain_uuid = ?");
+        $ext_stmt->execute([$to_ext, $domain_uuid]);
+        $ext_row = $ext_stmt->fetch(PDO::FETCH_ASSOC);
+        if ($ext_row) {
+            $dnd = strtolower($ext_row['do_not_disturb'] ?? 'false');
+            // Get user_status from ws_users (not in v_extensions)
+            $us_stmt = $pdo->prepare("SELECT user_status FROM ws_users WHERE sip_extension = ? LIMIT 1");
+            $us_stmt->execute([$to_ext]);
+            $us_row = $us_stmt->fetch(PDO::FETCH_ASSOC);
+            $status = strtolower($us_row['user_status'] ?? 'available');
+            if ($dnd === 'true' || $dnd === true || $status === 'dnd' || $status === 'busy') {
+                $ext_available = false;
+            }
+        }
+
+        // Check if extension is registered (SIP registration)
+        if ($ext_available) {
+            $reg_output = shell_exec("fs_cli -x 'sofia status profile internal reg' 2>/dev/null") ?: '';
+            if (strpos($reg_output, "User:       \t{$to_ext}@") === false &&
+                strpos($reg_output, "User:\t{$to_ext}@") === false &&
+                strpos($reg_output, "{$to_ext}@{$domain}") === false) {
+                // Not registered — check if the string appears anywhere
+                if (strpos($reg_output, $to_ext . '@') === false) {
+                    $ext_available = false;
+                }
+            }
+        }
+
+        // If not available, find fallback: queue → ring group → voicemail
+        if (!$ext_available) {
+            // 1) Check explicit primary_queue_uuid in ws_user_extensions
+            $pq_stmt = $pdo->prepare("SELECT primary_queue_uuid FROM ws_user_extensions WHERE extension = ?");
+            $pq_stmt->execute([$to_ext]);
+            $pq_row = $pq_stmt->fetch(PDO::FETCH_ASSOC);
+            $primary_q_uuid = $pq_row['primary_queue_uuid'] ?? null;
+
+            if ($primary_q_uuid) {
+                $q2 = $pdo->prepare("SELECT queue_extension FROM v_call_center_queues WHERE call_center_queue_uuid = ? AND domain_uuid = ?");
+                $q2->execute([$primary_q_uuid, $domain_uuid]);
+                $q2_row = $q2->fetch(PDO::FETCH_ASSOC);
+                $fallback_queue_ext = $q2_row['queue_extension'] ?? null;
+            }
+
+            // 2) Fallback: find queue via call center tiers (lowest tier_level = primary)
+            if (!$fallback_queue_ext) {
+                $tier_stmt = $pdo->prepare("
+                    SELECT q.queue_extension
+                    FROM v_call_center_tiers t
+                    JOIN v_call_center_agents a ON a.call_center_agent_uuid = t.call_center_agent_uuid
+                    JOIN v_call_center_queues q ON q.call_center_queue_uuid = t.call_center_queue_uuid
+                    WHERE a.agent_contact LIKE ? AND t.domain_uuid = ?
+                    ORDER BY t.tier_level ASC, t.tier_position ASC
+                    LIMIT 1
+                ");
+                $tier_stmt->execute(['%/' . $to_ext . '@%', $domain_uuid]);
+                $tier_row = $tier_stmt->fetch(PDO::FETCH_ASSOC);
+                $fallback_queue_ext = $tier_row['queue_extension'] ?? null;
+            }
+
+            // 3) If not in any queue, check ring groups
+            $fallback_rg_ext = null;
+            if (!$fallback_queue_ext) {
+                $rg_stmt = $pdo->prepare("
+                    SELECT rg.ring_group_extension
+                    FROM v_ring_group_destinations rgd
+                    JOIN v_ring_groups rg ON rg.ring_group_uuid = rgd.ring_group_uuid
+                    WHERE rgd.destination_number = ? AND rg.domain_uuid = ? AND rg.ring_group_enabled = 'true'
+                    ORDER BY rg.ring_group_extension ASC
+                    LIMIT 1
+                ");
+                $rg_stmt->execute([$to_ext, $domain_uuid]);
+                $rg_row = $rg_stmt->fetch(PDO::FETCH_ASSOC);
+                $fallback_rg_ext = $rg_row['ring_group_extension'] ?? null;
             }
         }
     }
 
-    if (!$target_uuid) {
+    // Determine the transfer destination and announcement type
+    $transfer_dest = $to_ext;
+    $announcement = 'extension'; // extension | representative | unavailable
+    $fallback_info = null;
+
+    if (!$ext_available && $fallback_queue_ext) {
+        // Extension unavailable — route to their queue
+        $transfer_dest = $fallback_queue_ext;
+        $announcement = 'unavailable';
+        $target_type = 'queue_fallback';
+        $fallback_info = 'queue:' . $fallback_queue_ext;
+    } elseif (!$ext_available && $fallback_rg_ext) {
+        // Extension unavailable, not in queue — route to their ring group
+        $transfer_dest = $fallback_rg_ext;
+        $announcement = 'unavailable';
+        $target_type = 'ring_group_fallback';
+        $fallback_info = 'ring_group:' . $fallback_rg_ext;
+    } elseif (!$ext_available) {
+        // Extension unavailable, not in queue or ring group — will go to voicemail via dialplan
+        $announcement = 'unavailable';
+        $fallback_info = 'voicemail';
+    } elseif ($target_type === 'ring_group' || $target_type === 'queue') {
+        $announcement = 'representative';
+    }
+
+    // Find the active channels for this call
+    $channels_raw = shell_exec('fs_cli -x "show channels as json" 2>/dev/null');
+    $channels_data = $channels_raw ? json_decode($channels_raw, true) : null;
+    $from_uuid = null;
+    $other_uuid = null;
+    $call_uuid = null;
+
+    if ($channels_data && isset($channels_data['rows'])) {
+        // Find the from_extension's channel
+        foreach ($channels_data['rows'] as $ch) {
+            $cid_num = $ch['cid_num'] ?? '';
+            $dest = $ch['dest'] ?? '';
+            $name = $ch['name'] ?? '';
+            if ($cid_num === $from_ext || $dest === $from_ext || preg_match("/\/{$from_ext}@/", $name)) {
+                $from_uuid = $ch['uuid'] ?? null;
+                $call_uuid = $ch['call_uuid'] ?? null;
+                break;
+            }
+        }
+        // Find the other leg
+        if ($call_uuid) {
+            foreach ($channels_data['rows'] as $ch) {
+                if (($ch['call_uuid'] ?? '') === $call_uuid && ($ch['uuid'] ?? '') !== $from_uuid) {
+                    $other_uuid = $ch['uuid'] ?? null;
+                    break;
+                }
+            }
+        }
+    }
+
+    if (!$from_uuid) {
         echo json_encode(['ok' => false, 'message' => 'No active channel found for extension ' . $from_ext]);
         exit;
     }
 
-    $cmd = "uuid_transfer {$target_uuid} {$to_ext} XML {$domain}";
-    $result = shell_exec("fs_cli -x \"{$cmd}\" 2>/dev/null");
-    echo json_encode(['ok' => true, 'message' => 'Transfer initiated', 'result' => trim($result)]);
+    if ($other_uuid) {
+        // Transfer the other party to workspace_transfer dialplan
+        // Set variables so the dialplan knows which announcement to play and where to route
+        shell_exec("fs_cli -x \"uuid_break {$other_uuid}\" 2>/dev/null");
+        shell_exec("fs_cli -x \"uuid_setvar {$other_uuid} ws_transfer_dest {$transfer_dest}\" 2>/dev/null");
+        shell_exec("fs_cli -x \"uuid_setvar {$other_uuid} ws_transfer_type {$announcement}\" 2>/dev/null");
+        shell_exec("fs_cli -x \"uuid_setvar {$other_uuid} ws_domain {$domain}\" 2>/dev/null");
+
+        // Set fallback queue for when target extension doesn't answer
+        // Look up the queue the target extension belongs to (lowest tier_level = primary)
+        $fb_queue_ext = $fallback_queue_ext;
+        if (!$fb_queue_ext && $target_type === 'extension') {
+            $fb_stmt = $pdo->prepare("
+                SELECT q.queue_extension
+                FROM v_call_center_tiers t
+                JOIN v_call_center_agents a ON a.call_center_agent_uuid = t.call_center_agent_uuid
+                JOIN v_call_center_queues q ON q.call_center_queue_uuid = t.call_center_queue_uuid
+                WHERE a.agent_contact LIKE ? AND t.domain_uuid = ?
+                ORDER BY t.tier_level ASC, t.tier_position ASC LIMIT 1
+            ");
+            $fb_stmt->execute(['%/' . $to_ext . '@%', $domain_uuid]);
+            $fb_row = $fb_stmt->fetch(PDO::FETCH_ASSOC);
+            $fb_queue_ext = $fb_row['queue_extension'] ?? null;
+        }
+        if ($fb_queue_ext) {
+            shell_exec("fs_cli -x \"uuid_setvar {$other_uuid} ws_fallback_queue {$fb_queue_ext}\" 2>/dev/null");
+        }
+        // First, unbridge the two legs so the transfer doesn't cascade a hangup
+        shell_exec("fs_cli -x \"uuid_setvar {$from_uuid} hangup_after_bridge false\" 2>/dev/null");
+        shell_exec("fs_cli -x \"uuid_setvar {$other_uuid} hangup_after_bridge false\" 2>/dev/null");
+
+        // Transfer the other party to the workspace_transfer dialplan
+        $cmd = "uuid_transfer {$other_uuid} ws_xfer_{$transfer_dest} XML {$domain}";
+        $result = shell_exec("fs_cli -x \"{$cmd}\" 2>/dev/null");
+
+        // Now safely hang up the agent's leg after transfer has detached the other party
+        usleep(300000); // 300ms for transfer to take effect
+        shell_exec("fs_cli -x \"uuid_kill {$from_uuid} NORMAL_CLEARING\" 2>/dev/null");
+    } else {
+        // Fallback: transfer with -bleg
+        $cmd = "uuid_transfer {$from_uuid} -bleg {$transfer_dest} XML {$domain}";
+        $result = shell_exec("fs_cli -x \"{$cmd}\" 2>/dev/null");
+    }
+
+    echo json_encode([
+        'ok' => true,
+        'message' => 'Transfer initiated',
+        'target_type' => $target_type,
+        'announcement' => $announcement,
+        'transfer_dest' => $transfer_dest,
+        'ext_available' => $ext_available,
+        'fallback' => $fallback_info,
+        'result' => trim($result ?? '')
+    ]);
     exit;
 }
+
 
 // ── CALL CHANNELS ─────────────────────────────────────────────────────────────
 if ($action === 'call_channels') {
@@ -868,7 +1136,33 @@ if ($action === 'profile_get') {
         }
 
         $profile['ext'] = $ext_num;
-        echo json_encode(['ok' => true, 'profile' => $profile, 'ext' => $ext, 'voicemail' => $vm]);
+
+        // Get primary queue for this extension
+        $primary_queue_uuid = null;
+        if ($ext_num) {
+            $pq = $pdo->prepare("SELECT primary_queue_uuid FROM ws_user_extensions WHERE extension = ?");
+            $pq->execute([$ext_num]);
+            $pq_row = $pq->fetch(PDO::FETCH_ASSOC);
+            $primary_queue_uuid = $pq_row['primary_queue_uuid'] ?? null;
+        }
+        $profile['primary_queue_uuid'] = $primary_queue_uuid;
+
+        // Get list of queues this extension is a member of
+        $my_queues = [];
+        if ($ext_num) {
+            $mq = $pdo->prepare("
+                SELECT q.call_center_queue_uuid, q.queue_name, q.queue_extension
+                FROM v_call_center_tiers t
+                JOIN v_call_center_agents a ON a.call_center_agent_uuid = t.call_center_agent_uuid
+                JOIN v_call_center_queues q ON q.call_center_queue_uuid = t.call_center_queue_uuid
+                WHERE a.agent_contact LIKE ? AND t.domain_uuid = ?
+                ORDER BY t.tier_level ASC
+            ");
+            $mq->execute(['%/' . $ext_num . '@%', $domain_uuid]);
+            $my_queues = $mq->fetchAll(PDO::FETCH_ASSOC);
+        }
+
+        echo json_encode(['ok' => true, 'profile' => $profile, 'ext' => $ext, 'voicemail' => $vm, 'my_queues' => $my_queues]);
     } catch (Exception $e) {
         echo json_encode(['ok' => false, 'message' => $e->getMessage()]);
     }
@@ -960,6 +1254,25 @@ if ($action === 'profile_save') {
                     $vm_vals[] = $domain_uuid;
                     $pdo->prepare("UPDATE v_voicemails SET " . implode(', ', $vm_sets) . " WHERE voicemail_id = ? AND domain_uuid = ?")->execute($vm_vals);
                 }
+            }
+        }
+
+        // Update primary queue
+        if (isset($body['primary_queue_uuid'])) {
+            $pq_uuid = $body['primary_queue_uuid'] ?: null;
+            $ext_num_pq = null;
+            $we_pq = $pdo->prepare("SELECT extension FROM ws_user_extensions WHERE workspace_email = ?");
+            $we_pq->execute([$email]);
+            $row_pq = $we_pq->fetch(PDO::FETCH_ASSOC);
+            $ext_num_pq = $row_pq['extension'] ?? null;
+            if (!$ext_num_pq) {
+                $ws_pq = $pdo->prepare("SELECT sip_extension FROM ws_users WHERE email = ?");
+                $ws_pq->execute([$email]);
+                $row_pq = $ws_pq->fetch(PDO::FETCH_ASSOC);
+                $ext_num_pq = $row_pq['sip_extension'] ?? null;
+            }
+            if ($ext_num_pq) {
+                $pdo->prepare("UPDATE ws_user_extensions SET primary_queue_uuid = ? WHERE extension = ?")->execute([$pq_uuid, $ext_num_pq]);
             }
         }
 
@@ -1436,6 +1749,25 @@ if ($action === 'ivr_save') {
         }
 
         $pdo->commit();
+        // Update primary queue
+        if (isset($body['primary_queue_uuid'])) {
+            $pq_uuid = $body['primary_queue_uuid'] ?: null;
+            $ext_num_pq = null;
+            $we_pq = $pdo->prepare("SELECT extension FROM ws_user_extensions WHERE workspace_email = ?");
+            $we_pq->execute([$email]);
+            $row_pq = $we_pq->fetch(PDO::FETCH_ASSOC);
+            $ext_num_pq = $row_pq['extension'] ?? null;
+            if (!$ext_num_pq) {
+                $ws_pq = $pdo->prepare("SELECT sip_extension FROM ws_users WHERE email = ?");
+                $ws_pq->execute([$email]);
+                $row_pq = $ws_pq->fetch(PDO::FETCH_ASSOC);
+                $ext_num_pq = $row_pq['sip_extension'] ?? null;
+            }
+            if ($ext_num_pq) {
+                $pdo->prepare("UPDATE ws_user_extensions SET primary_queue_uuid = ? WHERE extension = ?")->execute([$pq_uuid, $ext_num_pq]);
+            }
+        }
+
         foreach (glob('/var/cache/fusionpbx/dialplan.*') as $f) @unlink($f);
         echo json_encode(['ok' => true, 'ivr_menu_uuid' => $uuid, 'message' => 'IVR menu saved.']);
     } catch (Exception $e) {
@@ -1452,6 +1784,25 @@ if ($action === 'ivr_delete') {
     try {
         $pdo->prepare("DELETE FROM v_ivr_menu_options WHERE ivr_menu_uuid = ? AND domain_uuid = ?")->execute([$uuid, $domain_uuid]);
         $pdo->prepare("DELETE FROM v_ivr_menus WHERE ivr_menu_uuid = ? AND domain_uuid = ?")->execute([$uuid, $domain_uuid]);
+        // Update primary queue
+        if (isset($body['primary_queue_uuid'])) {
+            $pq_uuid = $body['primary_queue_uuid'] ?: null;
+            $ext_num_pq = null;
+            $we_pq = $pdo->prepare("SELECT extension FROM ws_user_extensions WHERE workspace_email = ?");
+            $we_pq->execute([$email]);
+            $row_pq = $we_pq->fetch(PDO::FETCH_ASSOC);
+            $ext_num_pq = $row_pq['extension'] ?? null;
+            if (!$ext_num_pq) {
+                $ws_pq = $pdo->prepare("SELECT sip_extension FROM ws_users WHERE email = ?");
+                $ws_pq->execute([$email]);
+                $row_pq = $ws_pq->fetch(PDO::FETCH_ASSOC);
+                $ext_num_pq = $row_pq['sip_extension'] ?? null;
+            }
+            if ($ext_num_pq) {
+                $pdo->prepare("UPDATE ws_user_extensions SET primary_queue_uuid = ? WHERE extension = ?")->execute([$pq_uuid, $ext_num_pq]);
+            }
+        }
+
         foreach (glob('/var/cache/fusionpbx/dialplan.*') as $f) @unlink($f);
         echo json_encode(['ok' => true, 'message' => 'IVR menu deleted.']);
     } catch (Exception $e) {
@@ -1579,6 +1930,25 @@ if ($action === 'ring_group_save') {
         }
 
         $pdo->commit();
+        // Update primary queue
+        if (isset($body['primary_queue_uuid'])) {
+            $pq_uuid = $body['primary_queue_uuid'] ?: null;
+            $ext_num_pq = null;
+            $we_pq = $pdo->prepare("SELECT extension FROM ws_user_extensions WHERE workspace_email = ?");
+            $we_pq->execute([$email]);
+            $row_pq = $we_pq->fetch(PDO::FETCH_ASSOC);
+            $ext_num_pq = $row_pq['extension'] ?? null;
+            if (!$ext_num_pq) {
+                $ws_pq = $pdo->prepare("SELECT sip_extension FROM ws_users WHERE email = ?");
+                $ws_pq->execute([$email]);
+                $row_pq = $ws_pq->fetch(PDO::FETCH_ASSOC);
+                $ext_num_pq = $row_pq['sip_extension'] ?? null;
+            }
+            if ($ext_num_pq) {
+                $pdo->prepare("UPDATE ws_user_extensions SET primary_queue_uuid = ? WHERE extension = ?")->execute([$pq_uuid, $ext_num_pq]);
+            }
+        }
+
         foreach (glob('/var/cache/fusionpbx/dialplan.*') as $f) @unlink($f);
         echo json_encode(['ok' => true, 'ring_group_uuid' => $uuid, 'message' => 'Ring group saved.']);
     } catch (Exception $e) {
@@ -1595,6 +1965,25 @@ if ($action === 'ring_group_delete') {
     try {
         $pdo->prepare("DELETE FROM v_ring_group_destinations WHERE ring_group_uuid = ? AND domain_uuid = ?")->execute([$uuid, $domain_uuid]);
         $pdo->prepare("DELETE FROM v_ring_groups WHERE ring_group_uuid = ? AND domain_uuid = ?")->execute([$uuid, $domain_uuid]);
+        // Update primary queue
+        if (isset($body['primary_queue_uuid'])) {
+            $pq_uuid = $body['primary_queue_uuid'] ?: null;
+            $ext_num_pq = null;
+            $we_pq = $pdo->prepare("SELECT extension FROM ws_user_extensions WHERE workspace_email = ?");
+            $we_pq->execute([$email]);
+            $row_pq = $we_pq->fetch(PDO::FETCH_ASSOC);
+            $ext_num_pq = $row_pq['extension'] ?? null;
+            if (!$ext_num_pq) {
+                $ws_pq = $pdo->prepare("SELECT sip_extension FROM ws_users WHERE email = ?");
+                $ws_pq->execute([$email]);
+                $row_pq = $ws_pq->fetch(PDO::FETCH_ASSOC);
+                $ext_num_pq = $row_pq['sip_extension'] ?? null;
+            }
+            if ($ext_num_pq) {
+                $pdo->prepare("UPDATE ws_user_extensions SET primary_queue_uuid = ? WHERE extension = ?")->execute([$pq_uuid, $ext_num_pq]);
+            }
+        }
+
         foreach (glob('/var/cache/fusionpbx/dialplan.*') as $f) @unlink($f);
         echo json_encode(['ok' => true, 'message' => 'Ring group deleted.']);
     } catch (Exception $e) {
@@ -1734,6 +2123,25 @@ if ($action === 'queue_save') {
 
         // Reload call center in FreeSWITCH
         shell_exec('fs_cli -x "callcenter_config queue reload all" 2>/dev/null');
+        // Update primary queue
+        if (isset($body['primary_queue_uuid'])) {
+            $pq_uuid = $body['primary_queue_uuid'] ?: null;
+            $ext_num_pq = null;
+            $we_pq = $pdo->prepare("SELECT extension FROM ws_user_extensions WHERE workspace_email = ?");
+            $we_pq->execute([$email]);
+            $row_pq = $we_pq->fetch(PDO::FETCH_ASSOC);
+            $ext_num_pq = $row_pq['extension'] ?? null;
+            if (!$ext_num_pq) {
+                $ws_pq = $pdo->prepare("SELECT sip_extension FROM ws_users WHERE email = ?");
+                $ws_pq->execute([$email]);
+                $row_pq = $ws_pq->fetch(PDO::FETCH_ASSOC);
+                $ext_num_pq = $row_pq['sip_extension'] ?? null;
+            }
+            if ($ext_num_pq) {
+                $pdo->prepare("UPDATE ws_user_extensions SET primary_queue_uuid = ? WHERE extension = ?")->execute([$pq_uuid, $ext_num_pq]);
+            }
+        }
+
         foreach (glob('/var/cache/fusionpbx/dialplan.*') as $f) @unlink($f);
 
         echo json_encode(['ok' => true, 'call_center_queue_uuid' => $uuid, 'message' => 'Queue saved.']);
@@ -1752,6 +2160,25 @@ if ($action === 'queue_delete') {
         $pdo->prepare("DELETE FROM v_call_center_tiers WHERE call_center_queue_uuid = ? AND domain_uuid = ?")->execute([$uuid, $domain_uuid]);
         $pdo->prepare("DELETE FROM v_call_center_queues WHERE call_center_queue_uuid = ? AND domain_uuid = ?")->execute([$uuid, $domain_uuid]);
         shell_exec('fs_cli -x "callcenter_config queue reload all" 2>/dev/null');
+        // Update primary queue
+        if (isset($body['primary_queue_uuid'])) {
+            $pq_uuid = $body['primary_queue_uuid'] ?: null;
+            $ext_num_pq = null;
+            $we_pq = $pdo->prepare("SELECT extension FROM ws_user_extensions WHERE workspace_email = ?");
+            $we_pq->execute([$email]);
+            $row_pq = $we_pq->fetch(PDO::FETCH_ASSOC);
+            $ext_num_pq = $row_pq['extension'] ?? null;
+            if (!$ext_num_pq) {
+                $ws_pq = $pdo->prepare("SELECT sip_extension FROM ws_users WHERE email = ?");
+                $ws_pq->execute([$email]);
+                $row_pq = $ws_pq->fetch(PDO::FETCH_ASSOC);
+                $ext_num_pq = $row_pq['sip_extension'] ?? null;
+            }
+            if ($ext_num_pq) {
+                $pdo->prepare("UPDATE ws_user_extensions SET primary_queue_uuid = ? WHERE extension = ?")->execute([$pq_uuid, $ext_num_pq]);
+            }
+        }
+
         foreach (glob('/var/cache/fusionpbx/dialplan.*') as $f) @unlink($f);
         echo json_encode(['ok' => true, 'message' => 'Queue deleted.']);
     } catch (Exception $e) {
@@ -1836,14 +2263,22 @@ if ($action === 'agents_list') {
 if ($action === 'did_list') {
     try {
         $stmt = $pdo->prepare("
-            SELECT destination_uuid, destination_number, destination_app, destination_data,
-                   destination_enabled, destination_description, destination_caller_id_name, destination_caller_id_number
-            FROM v_destinations
-            WHERE domain_uuid = ?
-            ORDER BY destination_number
+            SELECT d.destination_uuid, d.destination_number, d.destination_app, d.destination_data,
+                   d.destination_enabled, d.destination_description, d.destination_caller_id_name, d.destination_caller_id_number,
+                   g.gateway AS provider_gateway, g.proxy AS provider_proxy, g.description AS provider_description
+            FROM v_destinations d
+            LEFT JOIN v_gateways g ON d.destination_description LIKE 'GW:' || CAST(g.gateway_uuid AS text) || '%'
+            WHERE d.domain_uuid = ?
+            ORDER BY d.destination_number
         ");
         $stmt->execute([$domain_uuid]);
-        echo json_encode(['ok' => true, 'destinations' => $stmt->fetchAll(PDO::FETCH_ASSOC)]);
+        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        foreach ($rows as &$r) {
+            // Build provider label: description > proxy hostname > gateway name > null
+            $r['provider'] = $r['provider_description'] ?: ($r['provider_proxy'] ? preg_replace('/^sip\\./', '', explode(':', $r['provider_proxy'])[0]) : ($r['provider_gateway'] ?: null));
+            unset($r['provider_gateway'], $r['provider_proxy'], $r['provider_description']);
+        }
+        echo json_encode(['ok' => true, 'destinations' => $rows]);
     } catch (Exception $e) {
         echo json_encode(['ok' => false, 'message' => $e->getMessage()]);
     }
@@ -1868,6 +2303,25 @@ if ($action === 'did_save') {
             $vals[] = $domain_uuid;
             $pdo->prepare("UPDATE v_destinations SET " . implode(', ', $sets) . " WHERE destination_uuid = ? AND domain_uuid = ?")->execute($vals);
         }
+        // Update primary queue
+        if (isset($body['primary_queue_uuid'])) {
+            $pq_uuid = $body['primary_queue_uuid'] ?: null;
+            $ext_num_pq = null;
+            $we_pq = $pdo->prepare("SELECT extension FROM ws_user_extensions WHERE workspace_email = ?");
+            $we_pq->execute([$email]);
+            $row_pq = $we_pq->fetch(PDO::FETCH_ASSOC);
+            $ext_num_pq = $row_pq['extension'] ?? null;
+            if (!$ext_num_pq) {
+                $ws_pq = $pdo->prepare("SELECT sip_extension FROM ws_users WHERE email = ?");
+                $ws_pq->execute([$email]);
+                $row_pq = $ws_pq->fetch(PDO::FETCH_ASSOC);
+                $ext_num_pq = $row_pq['sip_extension'] ?? null;
+            }
+            if ($ext_num_pq) {
+                $pdo->prepare("UPDATE ws_user_extensions SET primary_queue_uuid = ? WHERE extension = ?")->execute([$pq_uuid, $ext_num_pq]);
+            }
+        }
+
         foreach (glob('/var/cache/fusionpbx/dialplan.*') as $f) @unlink($f);
         echo json_encode(['ok' => true, 'message' => 'DID updated.']);
     } catch (Exception $e) {
@@ -1882,6 +2336,25 @@ if ($action === 'did_delete') {
     if (!$did_uuid) { echo json_encode(['ok' => false, 'message' => 'destination_uuid required']); exit; }
     try {
         $pdo->prepare("DELETE FROM v_destinations WHERE destination_uuid = ? AND domain_uuid = ?")->execute([$did_uuid, $domain_uuid]);
+        // Update primary queue
+        if (isset($body['primary_queue_uuid'])) {
+            $pq_uuid = $body['primary_queue_uuid'] ?: null;
+            $ext_num_pq = null;
+            $we_pq = $pdo->prepare("SELECT extension FROM ws_user_extensions WHERE workspace_email = ?");
+            $we_pq->execute([$email]);
+            $row_pq = $we_pq->fetch(PDO::FETCH_ASSOC);
+            $ext_num_pq = $row_pq['extension'] ?? null;
+            if (!$ext_num_pq) {
+                $ws_pq = $pdo->prepare("SELECT sip_extension FROM ws_users WHERE email = ?");
+                $ws_pq->execute([$email]);
+                $row_pq = $ws_pq->fetch(PDO::FETCH_ASSOC);
+                $ext_num_pq = $row_pq['sip_extension'] ?? null;
+            }
+            if ($ext_num_pq) {
+                $pdo->prepare("UPDATE ws_user_extensions SET primary_queue_uuid = ? WHERE extension = ?")->execute([$pq_uuid, $ext_num_pq]);
+            }
+        }
+
         foreach (glob('/var/cache/fusionpbx/dialplan.*') as $f) @unlink($f);
         echo json_encode(['ok' => true, 'message' => 'DID deleted.']);
     } catch (Exception $e) {
@@ -2011,7 +2484,7 @@ if ($action === 'live_status') {
         }
 
         // Gateways
-        $gw_stmt = $pdo->prepare("SELECT gateway_uuid, gateway, enabled, description, profile FROM v_gateways WHERE domain_uuid = ?");
+        $gw_stmt = $pdo->prepare("SELECT gateway_uuid, gateway, enabled, description, profile, channels FROM v_gateways WHERE domain_uuid = ?");
         $gw_stmt->execute([$domain_uuid]);
         $gateways_db = $gw_stmt->fetchAll(PDO::FETCH_ASSOC);
 
@@ -2031,6 +2504,7 @@ if ($action === 'live_status') {
                 'enabled'      => $gw['enabled'],
                 'state'        => $state,
                 'description'  => $gw['description'],
+                'channels'     => $gw['channels'] ? (int)$gw['channels'] : null,
             ];
         }
 
@@ -2044,7 +2518,7 @@ if ($action === 'live_status') {
         foreach ($queues as &$q) {
             $q_name = $q['queue_name'];
             $waiting = shell_exec("fs_cli -x \"callcenter_config queue list members {$q_name}\" 2>/dev/null");
-            $q['waiting'] = $waiting ? substr_count($waiting, "\n") - 1 : 0;
+            $q["waiting"] = ($waiting && trim($waiting) !== "+OK") ? max(0, substr_count($waiting, "\n") - 1) : 0;
             if ($q['waiting'] < 0) $q['waiting'] = 0;
             $queued_total += $q['waiting'];
         }

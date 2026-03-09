@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Workspace Platform - Bug Fixes &amp; Enhancements (March 2026)</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #1a1a2e;
+            color: #e0e0e0;
+            line-height: 1.7;
+            padding: 0;
+        }
+        .header {
+            background: linear-gradient(135deg, #16213e 0%, #0f3460 100%);
+            padding: 48px 40px 36px;
+            border-bottom: 3px solid #e94560;
+        }
+        .header h1 {
+            font-size: 2rem;
+            color: #ffffff;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        .header .subtitle {
+            color: #a0b4d0;
+            font-size: 1.05rem;
+        }
+        .header .meta {
+            margin-top: 16px;
+            display: flex;
+            gap: 24px;
+            font-size: 0.9rem;
+            color: #8a9fc0;
+        }
+        .header .meta i { margin-right: 6px; color: #e94560; }
+        .container { max-width: 960px; margin: 0 auto; padding: 40px 24px 60px; }
+
+        /* Table of Contents */
+        .toc {
+            background: #16213e;
+            border: 1px solid #2a3a5e;
+            border-radius: 10px;
+            padding: 28px 32px;
+            margin-bottom: 40px;
+        }
+        .toc h2 {
+            font-size: 1.15rem;
+            color: #e94560;
+            margin-bottom: 16px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .toc ol {
+            padding-left: 20px;
+            columns: 2;
+            column-gap: 32px;
+        }
+        .toc li {
+            padding: 4px 0;
+            font-size: 0.92rem;
+            color: #b0c4de;
+            break-inside: avoid;
+        }
+        .toc li a {
+            color: #b0c4de;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        .toc li a:hover { color: #e94560; }
+
+        /* Issue Cards */
+        .issue-card {
+            background: #16213e;
+            border: 1px solid #2a3a5e;
+            border-radius: 10px;
+            margin-bottom: 24px;
+            overflow: hidden;
+            transition: border-color 0.2s;
+        }
+        .issue-card:hover { border-color: #e94560; }
+        .issue-card .card-header {
+            background: #1a2744;
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid #2a3a5e;
+        }
+        .issue-card .card-number {
+            background: #e94560;
+            color: #fff;
+            width: 32px; height: 32px;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 700;
+            font-size: 0.85rem;
+            flex-shrink: 0;
+        }
+        .issue-card .card-title {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: #ffffff;
+        }
+        .issue-card .card-body { padding: 20px 24px; }
+        .issue-card .section-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 8px;
+            margin-top: 16px;
+        }
+        .issue-card .section-label:first-child { margin-top: 0; }
+        .section-label.problem { color: #ff6b6b; }
+        .section-label.problem i { color: #ff6b6b; }
+        .section-label.resolution { color: #51cf66; }
+        .section-label.resolution i { color: #51cf66; }
+        .issue-card p {
+            font-size: 0.94rem;
+            color: #c0d0e0;
+            margin-bottom: 4px;
+        }
+        .issue-card ul {
+            padding-left: 20px;
+            margin-top: 6px;
+        }
+        .issue-card li {
+            font-size: 0.92rem;
+            color: #c0d0e0;
+            margin-bottom: 4px;
+        }
+        .issue-card code {
+            background: #0d1a30;
+            color: #e9a560;
+            padding: 2px 7px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            font-family: 'Cascadia Code', 'Fira Code', monospace;
+        }
+
+        /* Footer Sections */
+        .footer-section {
+            background: #16213e;
+            border: 1px solid #2a3a5e;
+            border-radius: 10px;
+            padding: 28px 32px;
+            margin-bottom: 24px;
+        }
+        .footer-section h2 {
+            font-size: 1.1rem;
+            color: #e94560;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .footer-section ul { padding-left: 20px; }
+        .footer-section li {
+            font-size: 0.92rem;
+            color: #c0d0e0;
+            margin-bottom: 6px;
+        }
+        .footer-section code {
+            background: #0d1a30;
+            color: #e9a560;
+            padding: 2px 7px;
+            border-radius: 4px;
+            font-size: 0.84rem;
+            font-family: 'Cascadia Code', 'Fira Code', monospace;
+        }
+        .page-footer {
+            text-align: center;
+            padding: 32px 0 0;
+            color: #5a6a8a;
+            font-size: 0.82rem;
+            border-top: 1px solid #2a3a5e;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1><i class="fa-solid fa-wrench" style="color:#e94560;margin-right:10px;"></i>Workspace Platform - Bug Fixes &amp; Enhancements</h1>
+    <div class="subtitle">March 2026 Development Session Summary</div>
+    <div class="meta">
+        <span><i class="fa-solid fa-calendar-day"></i>March 8, 2026</span>
+        <span><i class="fa-solid fa-code-branch"></i>15 Issues Resolved</span>
+        <span><i class="fa-solid fa-layer-group"></i>Full Stack (UI + API + Telephony)</span>
+    </div>
+</div>
+
+<div class="container">
+
+    <!-- Table of Contents -->
+    <div class="toc">
+        <h2><i class="fa-solid fa-list"></i> Table of Contents</h2>
+        <ol>
+            <li><a href="#issue-1">SIP Trunk Status Showing Red/UNKNOWN</a></li>
+            <li><a href="#issue-2">Ring Group Showing 0 Members</a></li>
+            <li><a href="#issue-3">Queue Showing 0 Agents</a></li>
+            <li><a href="#issue-4">Queue Showing 1 Waiting (False Positive)</a></li>
+            <li><a href="#issue-5">Gateway Showing "Max ? calls"</a></li>
+            <li><a href="#issue-6">Blind Transfer Dropping Calls</a></li>
+            <li><a href="#issue-7">No Transfer Announcement or Music on Hold</a></li>
+            <li><a href="#issue-8">Hold Button Not Working</a></li>
+            <li><a href="#issue-9">Attended Transfer Not Working</a></li>
+            <li><a href="#issue-10">Transfer to Unregistered Extension Drops Call</a></li>
+            <li><a href="#issue-11">Robotic Transfer Voice</a></li>
+            <li><a href="#issue-12">Primary Queue Assignment for Transfer Fallback</a></li>
+            <li><a href="#issue-13">Sidebar Reorganization with Collapsible Categories</a></li>
+            <li><a href="#issue-14">Dashboard as Default Page</a></li>
+            <li><a href="#issue-15">Section Headers Updated for Standalone Views</a></li>
+        </ol>
+    </div>
+
+    <!-- Issue 1 -->
+    <div class="issue-card" id="issue-1">
+        <div class="card-header">
+            <div class="card-number">1</div>
+            <div class="card-title"><i class="fa-solid fa-tower-broadcast" style="color:#e94560;margin-right:8px;"></i>SIP Trunk Status Showing Red/UNKNOWN</div>
+        </div>
+        <div class="card-body">
+            <div class="section-label problem"><i class="fa-solid fa-circle-xmark"></i> Problem</div>
+            <p>The Dashboard Live Status panel showed all SIP trunks as red with "UNKNOWN" status, making it impossible to determine trunk health at a glance.</p>
+            <div class="section-label resolution"><i class="fa-solid fa-circle-check"></i> Resolution</div>
+            <p>The regex in <code>user_api.php</code> used the pattern <code>gateway\s+UUID</code> but FreeSWITCH <code>sofia status</code> output format is <code>UUID\tgateway\tsip:...\tSTATE</code>. Fixed the regex to <code>UUID\s+gateway\s+\S+\s+(\S+)</code> to correctly capture the gateway state field.</p>
+        </div>
+    </div>
+
+    <!-- Issue 2 -->
+    <div class="issue-card" id="issue-2">
+        <div class="card-header">
+            <div class="card-number">2</div>
+            <div class="card-title"><i class="fa-solid fa-users-rectangle" style="color:#e94560;margin-right:8px;"></i>Ring Group Showing 0 Members</div>
+        </div>
+        <div class="card-body">
+            <div class="section-label problem"><i class="fa-solid fa-circle-xmark"></i> Problem</div>
+            <p>Ring groups on the dashboard displayed "0 members" despite having 3 configured destinations.</p>
+            <div class="section-label resolution"><i class="fa-solid fa-circle-check"></i> Resolution</div>
+            <p>Field name mismatch between the API and UI. The UI code referenced <code>rg.dest_count</code> but the API returned <code>destination_count</code>. Updated <code>UserManagement.jsx</code> to use the correct field name.</p>
+        </div>
+    </div>
+
+    <!-- Issue 3 -->
+    <div class="issue-card" id="issue-3">
+        <div class="card-header">
+            <div class="card-number">3</div>
+            <div class="card-title"><i class="fa-solid fa-headset" style="color:#e94560;margin-right:8px;"></i>Queue Showing 0 Agents</div>
+        </div>
+        <div class="card-body">
+            <div class="section-label problem"><i class="fa-solid fa-circle-xmark"></i> Problem</div>
+            <p>Call queues displayed "0 agents" even though agents were assigned via tiers in the call center configuration.</p>
+            <div class="section-label resolution"><i class="fa-solid fa-circle-check"></i> Resolution</div>
+            <p>Field name mismatch between the API and UI. The UI code referenced <code>q.agent_count</code> but the API returned <code>tier_count</code>. Updated <code>UserManagement.jsx</code> to use the correct field name.</p>
+        </div>
+    </div>
+
+    <!-- Issue 4 -->
+    <div class="issue-card" id="issue-4">
+        <div class="card-header">
+            <div class="card-number">4</div>
+            <div class="card-title"><i class="fa-solid fa-clock" style="color:#e94560;margin-right:8px;"></i>Queue Showing 1 Waiting (False Positive)</div>
+        </div>
+        <div class="card-body">
+            <div class="section-label problem"><i class="fa-solid fa-circle-xmark"></i> Problem</div>
+            <p>Queue status showed "1 waiting" when the queue was actually empty, causing confusion for supervisors monitoring live call traffic.</p>
+            <div class="section-label resolution"><i class="fa-solid fa-circle-check"></i> Resolution</div>
+            <p>FreeSWITCH returns <code>+OK\n\n</code> for an empty queue. The code used <code>substr_count("\n") - 1</code> which incorrectly returned 1. Fixed by checking <code>trim($waiting) !== "+OK"</code> before counting lines, returning 0 for empty results.</p>
+        </div>
+    </div>
+
+    <!-- Issue 5 -->
+    <div class="issue-card" id="issue-5">
+        <div class="card-header">
+            <div class="card-number">5</div>
+            <div class="card-title"><i class="fa-solid fa-gauge-high" style="color:#e94560;margin-right:8px;"></i>Gateway Showing "Max ? calls"</div>
+        </div>
+        <div class="card-body">
+            <div class="section-label problem"><i class="fa-solid fa-circle-xmark"></i> Problem</div>
+            <p>SIP trunk display showed "Max ? calls" instead of the actual channel count, indicating missing data from the API.</p>
+            <div class="section-label resolution"><i class="fa-solid fa-circle-check"></i> Resolution</div>
+            <p>Added the <code>channels</code> field to the gateway query in <code>user_api.php</code> (<code>SELECT ... channels FROM v_gateways</code>). Updated <code>App.jsx</code> to display <code>{gw.channels} channels</code> instead of the broken "Max ? calls" text.</p>
+        </div>
+    </div>
+
+    <!-- Issue 6 -->
+    <div class="issue-card" id="issue-6">
+        <div class="card-header">
+            <div class="card-number">6</div>
+            <div class="card-title"><i class="fa-solid fa-phone-slash" style="color:#e94560;margin-right:8px;"></i>Blind Transfer Dropping Calls</div>
+        </div>
+        <div class="card-body">
+            <div class="section-label problem"><i class="fa-solid fa-circle-xmark"></i> Problem</div>
+            <p>When transferring a call (e.g., ext 1008 to 1002), the initial transfer worked, but re-transferring (1002 back to 1008) caused the external caller to be disconnected entirely.</p>
+            <div class="section-label resolution"><i class="fa-solid fa-circle-check"></i> Resolution</div>
+            <p>Complete rewrite of the <code>call_transfer</code> action in <code>user_api.php</code>:</p>
+            <ul>
+                <li>Proper channel identification using <code>show channels</code> to find both call legs</li>
+                <li>Set <code>hangup_after_bridge=false</code> on both legs before transfer to prevent cascade hangup</li>
+                <li>Use <code>uuid_transfer</code> on the external party's channel to <code>ws_xfer_{dest}</code> dialplan</li>
+                <li>300ms delay before <code>uuid_kill</code> on the agent's channel</li>
+                <li>Created <code>workspace_transfer</code> dialplan in FreeSWITCH with announcement routing and MOH</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Issue 7 -->
+    <div class="issue-card" id="issue-7">
+        <div class="card-header">
+            <div class="card-number">7</div>
+            <div class="card-title"><i class="fa-solid fa-music" style="color:#e94560;margin-right:8px;"></i>No Transfer Announcement or Music on Hold</div>
+        </div>
+        <div class="card-body">
+            <div class="section-label problem"><i class="fa-solid fa-circle-xmark"></i> Problem</div>
+            <p>During blind transfer, the external caller heard nothing (silence) while waiting for the transfer target to answer, leading to a poor caller experience.</p>
+            <div class="section-label resolution"><i class="fa-solid fa-circle-check"></i> Resolution</div>
+            <p>Created custom Callie voice announcements using FreeSWITCH built-in IVR wav fragments concatenated with <code>sox</code>:</p>
+            <ul>
+                <li><strong>Extension transfer:</strong> "Please hold while the party is contacted... enjoy music while transfer"</li>
+                <li><strong>Representative transfer</strong> (queue/ring group): "Your call is being transferred... enjoy music while transfer"</li>
+                <li><strong>Unavailable extension:</strong> "Your call is being transferred... speak to a customer service representative... enjoy music while transfer"</li>
+                <li>Files stored at <code>/usr/share/freeswitch/sounds/en/us/custom/8000/</code> and <code>/16000/</code></li>
+                <li><code>ws_xfer</code> dialplan plays the appropriate announcement based on <code>ws_transfer_type</code> variable, then MOH via <code>local_stream://default</code></li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Issue 8 -->
+    <div class="issue-card" id="issue-8">
+        <div class="card-header">
+            <div class="card-number">8</div>
+            <div class="card-title"><i class="fa-solid fa-pause" style="color:#e94560;margin-right:8px;"></i>Hold Button Not Working</div>
+        </div>
+        <div class="card-body">
+            <div class="section-label problem"><i class="fa-solid fa-circle-xmark"></i> Problem</div>
+            <p>Clicking the Hold button threw the error <code>session.hold is not a function</code> in SIP.js 0.21.x, rendering the hold feature completely non-functional.</p>
+            <div class="section-label resolution"><i class="fa-solid fa-circle-check"></i> Resolution</div>
+            <p>SIP.js 0.21.x does not expose <code>session.hold()</code> / <code>session.unhold()</code> methods. Rewrote hold logic using re-INVITE with <code>sessionDescriptionHandlerOptionsReInvite.hold</code> flag, then calling <code>session.invite()</code> to send the re-INVITE. Also mutes/unmutes the audio sender track on accept to ensure proper hold behavior.</p>
+        </div>
+    </div>
+
+    <!-- Issue 9 -->
+    <div class="issue-card" id="issue-9">
+        <div class="card-header">
+            <div class="card-number">9</div>
+            <div class="card-title"><i class="fa-solid fa-right-left" style="color:#e94560;margin-right:8px;"></i>Attended Transfer Not Working</div>
+        </div>
+        <div class="card-body">
+            <div class="section-label problem"><i class="fa-solid fa-circle-xmark"></i> Problem</div>
+            <p>Attended transfer also failed with the same <code>session.hold()</code> error, preventing agents from performing consultative transfers.</p>
+            <div class="section-label resolution"><i class="fa-solid fa-circle-check"></i> Resolution</div>
+            <p>Updated attended transfer to use the same re-INVITE hold pattern as the hold button fix, ensuring consistent hold behavior across both features.</p>
+        </div>
+    </div>
+
+    <!-- Issue 10 -->
+    <div class="issue-card" id="issue-10">
+        <div class="card-header">
+            <div class="card-number">10</div>
+            <div class="card-title"><i class="fa-solid fa-phone-flip" style="color:#e94560;margin-right:8px;"></i>Transfer to Unregistered Extension Drops Call</div>
+        </div>
+        <div class="card-body">
+            <div class="section-label problem"><i class="fa-solid fa-circle-xmark"></i> Problem</div>
+            <p>When transferring to an extension that is not registered (e.g., 1006), the entire call dropped instead of falling back to an alternative destination.</p>
+            <div class="section-label resolution"><i class="fa-solid fa-circle-check"></i> Resolution</div>
+            <p>Multiple fixes applied:</p>
+            <ul>
+                <li>Changed dialplan from direct bridge (<code>sofia/internal/sip:$1@...</code>) to <code>transfer $1 XML domain</code> so it goes through the Local_Extension dialplan which has voicemail fallback</li>
+                <li>Fixed queue name mismatch in callcenter dialplan: changed from <code>Customer Service@fusion.jedapps.com</code> to <code>8100@fusion.jedapps.com</code> (matching the callcenter module's actual queue name)</li>
+                <li>Added <code>hangup_after_bridge=false</code> on both legs before transfer + 300ms delay before <code>uuid_kill</code> to prevent cascade hangup</li>
+                <li>Added smart fallback chain in the API: checks extension availability, then falls back to primary queue, then any queue via tiers, then ring group, then voicemail</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Issue 11 -->
+    <div class="issue-card" id="issue-11">
+        <div class="card-header">
+            <div class="card-number">11</div>
+            <div class="card-title"><i class="fa-solid fa-microphone" style="color:#e94560;margin-right:8px;"></i>Robotic Transfer Voice</div>
+        </div>
+        <div class="card-body">
+            <div class="section-label problem"><i class="fa-solid fa-circle-xmark"></i> Problem</div>
+            <p>Initial transfer announcements used espeak-ng text-to-speech which sounded robotic and unprofessional, negatively impacting caller perception.</p>
+            <div class="section-label resolution"><i class="fa-solid fa-circle-check"></i> Resolution</div>
+            <p>Replaced with Callie voice (FreeSWITCH built-in professional female voice talent). Generated announcements by concatenating existing Callie IVR wav fragments from <code>/usr/share/freeswitch/sounds/en/us/callie/ivr/8000/</code> using <code>sox</code>.</p>
+        </div>
+    </div>
+
+    <!-- Issue 12 -->
+    <div class="issue-card" id="issue-12">
+        <div class="card-header">
+            <div class="card-number">12</div>
+            <div class="card-title"><i class="fa-solid fa-arrows-spin" style="color:#e94560;margin-right:8px;"></i>Primary Queue Assignment for Transfer Fallback</div>
+        </div>
+        <div class="card-body">
+            <div class="section-label problem"><i class="fa-solid fa-circle-xmark"></i> Problem</div>
+            <p>When an extension is unavailable and the user belongs to multiple queues, the system did not know which queue to use as the fallback destination for transfers.</p>
+            <div class="section-label resolution"><i class="fa-solid fa-circle-check"></i> Resolution</div>
+            <p>Added <code>primary_queue_uuid</code> column to the <code>ws_user_extensions</code> table. Added a Primary Queue dropdown to the <code>UserProfile.jsx</code> Telephony tab (only visible when the user belongs to queues). The API <code>profile_get</code> action returns <code>primary_queue_uuid</code> and <code>my_queues</code> list; <code>profile_save</code> persists the selection. The transfer fallback chain uses the primary queue first.</p>
+        </div>
+    </div>
+
+    <!-- Issue 13 -->
+    <div class="issue-card" id="issue-13">
+        <div class="card-header">
+            <div class="card-number">13</div>
+            <div class="card-title"><i class="fa-solid fa-bars-staggered" style="color:#e94560;margin-right:8px;"></i>Sidebar Reorganization with Collapsible Categories</div>
+        </div>
+        <div class="card-body">
+            <div class="section-label problem"><i class="fa-solid fa-circle-xmark"></i> Problem</div>
+            <p>Navigation items were flat, making it difficult to organize and locate related telephony functions as the application grew.</p>
+            <div class="section-label resolution"><i class="fa-solid fa-circle-check"></i> Resolution</div>
+            <p>Restructured the sidebar with collapsible category groups:</p>
+            <ul>
+                <li><strong>Top level:</strong> Dashboard</li>
+                <li><strong>Category "Telephony Services"</strong> (collapsible): Users, Carrier Connections, Call Routing, Inbound Rules, Outbound Rules, Call History</li>
+                <li><strong>Bottom:</strong> Telephony Mockup, Knowledge Base</li>
+                <li>Child items indented with <code>padding-left: 32px</code></li>
+                <li>Chevron arrow animates on expand/collapse</li>
+                <li>Added CSS classes: <code>.nav-cat-group</code>, <code>.nav-category</code>, <code>.nav-category-label</code>, <code>.nav-category-arrow</code>, <code>.nav-item-child</code></li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Issue 14 -->
+    <div class="issue-card" id="issue-14">
+        <div class="card-header">
+            <div class="card-number">14</div>
+            <div class="card-title"><i class="fa-solid fa-house" style="color:#e94560;margin-right:8px;"></i>Dashboard as Default Page</div>
+        </div>
+        <div class="card-body">
+            <div class="section-label problem"><i class="fa-solid fa-circle-xmark"></i> Problem</div>
+            <p>On page refresh or login, the app defaulted to the Users page with the Telephony Services category expanded, instead of the Dashboard overview.</p>
+            <div class="section-label resolution"><i class="fa-solid fa-circle-check"></i> Resolution</div>
+            <p>Changed <code>activeNav</code> initial state from <code>'Users'</code> to <code>'Dashboard'</code>. Changed <code>catOpen</code> initial state from <code>{ telephony: true }</code> to <code>{ telephony: false }</code>, ensuring a clean starting view.</p>
+        </div>
+    </div>
+
+    <!-- Issue 15 -->
+    <div class="issue-card" id="issue-15">
+        <div class="card-header">
+            <div class="card-number">15</div>
+            <div class="card-title"><i class="fa-solid fa-heading" style="color:#e94560;margin-right:8px;"></i>Section Headers Updated for Standalone Views</div>
+        </div>
+        <div class="card-body">
+            <div class="section-label problem"><i class="fa-solid fa-circle-xmark"></i> Problem</div>
+            <p>When accessing Carrier Connections or Call Routing from the sidebar, the page header still showed generic titles that did not reflect the current view.</p>
+            <div class="section-label resolution"><i class="fa-solid fa-circle-check"></i> Resolution</div>
+            <p>Updated <code>UserManagement.jsx</code> to show "Carrier Connections" when <code>view === 'carriers'</code> and "Call Routing" when <code>view === 'routing'</code>. Also hid the "Manage DID" tab when in routing view, and excluded DIDs from the routing count.</p>
+        </div>
+    </div>
+
+    <!-- Files Modified -->
+    <div class="footer-section">
+        <h2><i class="fa-solid fa-file-code"></i> Files Modified</h2>
+        <ul>
+            <li><code>src/App.jsx</code> - Navigation restructure, dashboard default, gateway display</li>
+            <li><code>src/App.css</code> - Collapsible category styles</li>
+            <li><code>src/pages/UserManagement.jsx</code> - Field name fixes, header updates</li>
+            <li><code>src/components/Dialer.jsx</code> - Hold, attended transfer, blind transfer rewrites</li>
+            <li><code>src/components/UserProfile.jsx</code> - Primary queue dropdown</li>
+            <li><code>app/workspace/user_api.php</code> - Gateway regex, queue count, transfer rewrite, profile endpoints</li>
+            <li>FreeSWITCH dialplans in <code>v_dialplans</code> table - workspace_transfer, announcements, queue name fix</li>
+            <li>Custom voice files in <code>/usr/share/freeswitch/sounds/en/us/custom/</code></li>
+        </ul>
+    </div>
+
+    <!-- Database Changes -->
+    <div class="footer-section">
+        <h2><i class="fa-solid fa-database"></i> Database Changes</h2>
+        <ul>
+            <li><code>ws_user_extensions</code>: Added <code>primary_queue_uuid UUID DEFAULT NULL</code> column</li>
+            <li><code>v_dialplans</code>: New <code>workspace_transfer</code> dialplan (UUID: <code>a8114256-0a88-4ad9-a658-73a90734cbe4</code>)</li>
+            <li><code>v_dialplans</code>: Fixed Customer Service queue dialplan data field</li>
+        </ul>
+    </div>
+
+    <div class="page-footer">
+        <p><i class="fa-solid fa-shield-halved" style="margin-right:6px;"></i>Workspace Platform &mdash; Internal Documentation &mdash; March 2026</p>
+    </div>
+
+</div>
+
+</body>
+</html>

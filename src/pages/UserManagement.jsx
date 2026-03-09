@@ -1638,7 +1638,7 @@ export default function UserManagement({ view = 'all' }) {
                     <td><div style={{ display: 'flex', alignItems: 'center', gap: 8 }}><i className="fa-solid fa-users" style={{ color: '#22c55e', fontSize: 13 }} /><span style={{ fontWeight: 500 }}>{rg.ring_group_name}</span></div></td>
                     <td><span className="um-ext-badge"><i className="fa-solid fa-phone" />{rg.ring_group_extension}</span></td>
                     <td className="um-cell-muted" style={{ textTransform: 'capitalize' }}>{(rg.ring_group_strategy || 'simultaneous').replace(/-/g, ' ')}</td>
-                    <td className="um-cell-muted">{rg.dest_count || 0} members</td>
+                    <td className="um-cell-muted">{rg.destination_count || 0} members</td>
                     <td>{(rg.ring_group_enabled === 'true' || rg.ring_group_enabled === true) ? <span className="um-badge um-badge-active">Active</span> : <span className="um-badge um-badge-off">Disabled</span>}</td>
                     <td><div className="um-row-actions">
                       <button className="um-act-btn" onClick={() => openRgEdit(rg)} title="Edit"><i className="fa-solid fa-pen-to-square" /></button>
@@ -1664,7 +1664,7 @@ export default function UserManagement({ view = 'all' }) {
                     <td><div style={{ display: 'flex', alignItems: 'center', gap: 8 }}><i className="fa-solid fa-layer-group" style={{ color: '#f59e0b', fontSize: 13 }} /><span style={{ fontWeight: 500 }}>{(q.queue_name || '').replace(/@.*$/, '')}</span></div></td>
                     <td><span className="um-ext-badge"><i className="fa-solid fa-phone" />{q.queue_extension}</span></td>
                     <td className="um-cell-muted" style={{ textTransform: 'capitalize' }}>{(q.queue_strategy || 'ring-all').replace(/-/g, ' ')}</td>
-                    <td className="um-cell-muted">{q.agent_count || 0} agents</td>
+                    <td className="um-cell-muted">{q.tier_count || 0} agents</td>
                     <td><div className="um-row-actions">
                       <button className="um-act-btn" onClick={() => openQueueEdit(q)} title="Edit"><i className="fa-solid fa-pen-to-square" /></button>
                       <button className="um-act-btn um-act-del" onClick={() => setQueueDel(q.call_center_queue_uuid)} title="Delete"><i className="fa-solid fa-trash" /></button>

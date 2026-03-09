@@ -626,13 +626,33 @@ export default function Dialer() {
     addLog('info', muted ? 'Unmuted' : 'Muted')
   }
 
-  function handleHold() {
+  async function handleHold() {
     const session = sessionRef.current
     if (!session) return
-    if (!held) {
-      session.hold().then(() => { setHeld(true); addLog('info', 'On hold') }).catch(() => {})
-    } else {
-      session.unhold().then(() => { setHeld(false); addLog('info', 'Resumed') }).catch(() => {})
+    const newHold = !held
+    try {
+      // SIP.js 0.21.x: hold/unhold via re-INVITE with hold option on SDH
+      const sdh = session.sessionDescriptionHandler
+      if (!sdh) throw new Error('No session description handler')
+      session.sessionDescriptionHandlerOptionsReInvite = {
+        ...session.sessionDescriptionHandlerOptionsReInvite,
+        hold: newHold,
+      }
+      await session.invite({
+        requestDelegate: {
+          onAccept: () => {
+            // Mute/unmute local tracks to stop sending audio while on hold
+            const pc = sdh.peerConnection
+            if (pc) {
+              pc.getSenders().forEach(s => { if (s.track && s.track.kind === 'audio') s.track.enabled = !newHold })
+            }
+          },
+        },
+      })
+      setHeld(newHold)
+      addLog('info', newHold ? 'On hold' : 'Resumed')
+    } catch (e) {
+      addLog('error', `${newHold ? 'Hold' : 'Resume'} failed: ${e.message}`)
     }
   }
 
@@ -660,8 +680,7 @@ export default function Dialer() {
         addLog('success', `Transferred to ${transferTarget}`)
         setTransferTarget('')
         setActiveTab('keypad')
-        // End our local session — the transfer is handled server-side
-        try { session.bye() } catch {}
+        // Don't send BYE — FreeSWITCH transfers the B-leg and will disconnect us when done
       } else {
         addLog('error', `Transfer failed: ${data.message}`)
       }
@@ -678,7 +697,15 @@ export default function Dialer() {
     if (!cfg) return
     // Put current call on hold first
     try {
-      await session.hold()
+      const sdh = session.sessionDescriptionHandler
+      session.sessionDescriptionHandlerOptionsReInvite = {
+        ...session.sessionDescriptionHandlerOptionsReInvite,
+        hold: true,
+      }
+      await session.invite()
+      // Mute sender tracks
+      const pc = sdh?.peerConnection
+      if (pc) pc.getSenders().forEach(s => { if (s.track?.kind === 'audio') s.track.enabled = false })
       setHeld(true)
       addLog('info', `Consulting ${transferTarget}...`)
     } catch (e) {
@@ -700,7 +727,14 @@ export default function Dialer() {
       addLog('error', `Consultation call failed: ${e.message}`)
       consultRef.current = null
       setConsulting(false)
-      try { await session.unhold(); setHeld(false) } catch {}
+      // Unhold
+      try {
+        session.sessionDescriptionHandlerOptionsReInvite = { ...session.sessionDescriptionHandlerOptionsReInvite, hold: false }
+        await session.invite()
+        const pc = session.sessionDescriptionHandler?.peerConnection
+        if (pc) pc.getSenders().forEach(s => { if (s.track?.kind === 'audio') s.track.enabled = true })
+        setHeld(false)
+      } catch {}
     }
   }
 

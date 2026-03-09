@@ -371,4 +371,16 @@ export const KB_ARTICLES = [
     tags:        ['System Requirements', 'Capacity Planning', 'Azure', 'AWS', 'Scaling', 'PostgreSQL', 'FreeSWITCH'],
     featured:    true,
   },
+  {
+    id:          'bug-fixes-enhancements-march-2026',
+    title:       'Workspace Platform - Bug Fixes & Enhancements (March 2026)',
+    excerpt:     'Fifteen bug fixes and enhancements: SIP trunk status, ring group/queue display fixes, blind transfer rewrite, hold button fix, transfer announcements with Callie voice, attended transfer, primary queue fallback, sidebar reorganization, and dashboard defaults.',
+    category:    'telecom',
+    file:        'bug-fixes-enhancements-march-2026.html',
+    author:      'Jim Mallari',
+    date:        '2026-03-08',
+    readTime:    12,
+    tags:        ['Bugfix', 'Transfer', 'Hold', 'SIP', 'FreeSWITCH', 'Dialer', 'Dashboard', 'Navigation'],
+    featured:    false,
+  },
 ]

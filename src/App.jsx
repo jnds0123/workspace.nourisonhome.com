@@ -13,16 +13,24 @@ import './App.css'
 
 const KB_TOPIC_COUNT = [...new Set(KB_ARTICLES.flatMap(a => a.tags))].length
 
-const NAV_ITEMS = [
-  { name: 'Dashboard',             icon: 'fa-gauge' },
-  { name: 'Users',                  icon: 'fa-users' },
-  { name: 'Carrier Connections',   icon: 'fa-tower-cell' },
-  { name: 'Call Routing',          icon: 'fa-headset' },
-  { name: 'Inbound Rules',         icon: 'fa-arrow-right-to-bracket' },
-  { name: 'Outbound Rules',        icon: 'fa-route' },
-  { name: 'Call History',           icon: 'fa-clock-rotate-left' },
-  { name: 'Telephony Mockup',      icon: 'fa-phone-volume' },
-  { name: 'Knowledge Base',        icon: 'fa-book-open' },
+const NAV_CATEGORIES = [
+  { key: 'telephony', label: 'Telephony Services', icon: 'fa-phone-volume', items: [
+    { name: 'Users',                icon: 'fa-users' },
+    { name: 'Carrier Connections',  icon: 'fa-tower-cell' },
+    { name: 'Call Routing',         icon: 'fa-headset' },
+    { name: 'Inbound Rules',       icon: 'fa-arrow-right-to-bracket' },
+    { name: 'Outbound Rules',      icon: 'fa-route' },
+    { name: 'Call History',         icon: 'fa-clock-rotate-left' },
+  ]},
+]
+
+const NAV_TOP = [
+  { name: 'Dashboard', icon: 'fa-gauge' },
+]
+
+const NAV_BOTTOM = [
+  { name: 'Telephony Mockup', icon: 'fa-phone-volume' },
+  { name: 'Knowledge Base',   icon: 'fa-book-open' },
 ]
 
 
@@ -188,7 +196,7 @@ function DashboardHome({ user }) {
                   <i className={`fa-solid fa-circle ${online ? 'trunk-online' : 'trunk-offline'}`} />
                   <div className="live-row-info">
                     <span className="live-row-name">{gw.gateway}</span>
-                    <span className="live-row-sub">Max {gw.channels || '?'} calls</span>
+                    <span className="live-row-sub">{gw.channels ? `${gw.channels} channels` : 'No limit set'}</span>
                   </div>
                   <span className={online ? 'badge-online' : 'badge-offline'}>{online ? 'Online' : gw.state || 'Offline'}</span>
                 </div>
@@ -205,8 +213,9 @@ function Dashboard() {
   const { user, logout } = useAuth()
   const [theme,     setTheme]     = useState('dark')
   const [collapsed, setCollapsed] = useState(false)
-  const [activeNav, setActiveNav] = useState('Users')
+  const [activeNav, setActiveNav] = useState('Dashboard')
   const [showProfile, setShowProfile] = useState(false)
+  const [catOpen, setCatOpen] = useState({ telephony: false })
 
   const initials = user?.name
     ? user.name.split(' ').map(p => p[0]).join('').slice(0, 2).toUpperCase()
@@ -220,8 +229,8 @@ function Dashboard() {
         <div className="sidebar-header">
           {!collapsed && (
             <div className="logo">
-              <span className="logo-main">TELEPHONY</span>
-              <span className="logo-sub">Management System</span>
+              <span className="logo-main">Telecom ERP</span>
+              <span className="logo-sub">Complete Solutions</span>
             </div>
           )}
           <button className="collapse-btn" onClick={() => setCollapsed(c => !c)}>
@@ -230,7 +239,49 @@ function Dashboard() {
         </div>
 
         <nav className="sidebar-nav">
-          {NAV_ITEMS.map(item => (
+          {NAV_TOP.map(item => (
+            <button
+              key={item.name}
+              className={`nav-item${activeNav === item.name ? ' active' : ''}`}
+              onClick={() => setActiveNav(item.name)}
+              title={collapsed ? item.name : ''}
+            >
+              <i className={`fa-solid ${item.icon}`} />
+              {!collapsed && <span>{item.name}</span>}
+            </button>
+          ))}
+
+          {NAV_CATEGORIES.map(cat => (
+            <div key={cat.key} className="nav-cat-group">
+              <button
+                className={`nav-category${catOpen[cat.key] ? ' open' : ''}`}
+                onClick={() => setCatOpen(prev => ({ ...prev, [cat.key]: !prev[cat.key] }))}
+                title={collapsed ? cat.label : ''}
+              >
+                {!collapsed ? (
+                  <>
+                    <span className="nav-category-label">{cat.label}</span>
+                    <i className={`fa-solid fa-chevron-down nav-category-arrow${catOpen[cat.key] ? ' open' : ''}`} />
+                  </>
+                ) : (
+                  <i className={`fa-solid ${cat.icon}`} />
+                )}
+              </button>
+              {(catOpen[cat.key] || collapsed) && cat.items.map(item => (
+                <button
+                  key={item.name}
+                  className={`nav-item nav-item-child${activeNav === item.name ? ' active' : ''}`}
+                  onClick={() => setActiveNav(item.name)}
+                  title={collapsed ? item.name : ''}
+                >
+                  <i className={`fa-solid ${item.icon}`} />
+                  {!collapsed && <span>{item.name}</span>}
+                </button>
+              ))}
+            </div>
+          ))}
+
+          {NAV_BOTTOM.map(item => (
             <button
               key={item.name}
               className={`nav-item${activeNav === item.name ? ' active' : ''}`}
