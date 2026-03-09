@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nourison Helpdesk Platform - Strategic Roadmap & Expansion Plan</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Inter', -apple-system, sans-serif; color: #1a1a2e; background: #f8f9fc; line-height: 1.6; }
+
+  /* Cover Page */
+  .cover { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%); color: white; min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 40px; page-break-after: always; }
+  .cover h1 { font-size: 3em; font-weight: 800; margin-bottom: 10px; letter-spacing: -1px; }
+  .cover h2 { font-size: 1.4em; font-weight: 300; color: #a8b4ce; margin-bottom: 40px; }
+  .cover .meta { font-size: 0.9em; color: #7b8bb2; }
+  .cover .badge { display: inline-block; background: #e94560; color: white; padding: 6px 20px; border-radius: 20px; font-weight: 600; font-size: 0.85em; margin-bottom: 30px; }
+
+  /* Section pages */
+  .page { max-width: 1100px; margin: 0 auto; padding: 60px 40px; page-break-before: always; }
+  .page:first-of-type { page-break-before: auto; }
+
+  h2.section-title { font-size: 1.8em; font-weight: 700; color: #1a1a2e; border-bottom: 3px solid #e94560; padding-bottom: 10px; margin-bottom: 30px; }
+  h3 { font-size: 1.2em; font-weight: 600; color: #16213e; margin: 25px 0 12px; }
+  h4 { font-size: 1em; font-weight: 600; color: #0f3460; margin: 15px 0 8px; }
+  p { margin-bottom: 12px; color: #333; }
+
+  /* Tables */
+  table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 0.9em; }
+  th { background: #1a1a2e; color: white; padding: 12px 16px; text-align: left; font-weight: 600; }
+  td { padding: 10px 16px; border-bottom: 1px solid #e8eaf0; }
+  tr:nth-child(even) { background: #f4f5f9; }
+  tr:hover { background: #eef0f7; }
+
+  /* Cards */
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin: 20px 0; }
+  .card { background: white; border-radius: 12px; padding: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); border: 1px solid #e8eaf0; }
+  .card h4 { margin-top: 0; color: #1a1a2e; }
+  .card .tag { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 0.75em; font-weight: 600; margin-right: 6px; }
+  .tag-free { background: #d4edda; color: #155724; }
+  .tag-paid { background: #fff3cd; color: #856404; }
+  .tag-phase { background: #d1ecf1; color: #0c5460; }
+  .tag-effort { background: #e2d9f3; color: #4a2d82; }
+
+  /* Flowchart */
+  .flowchart { background: white; border-radius: 16px; padding: 40px; margin: 30px 0; box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+  .flow-row { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 8px 0; flex-wrap: wrap; }
+  .flow-box { padding: 14px 24px; border-radius: 10px; font-weight: 600; font-size: 0.85em; text-align: center; min-width: 180px; position: relative; }
+  .flow-current { background: #1a1a2e; color: white; }
+  .flow-phase1 { background: #28a745; color: white; }
+  .flow-phase2 { background: #007bff; color: white; }
+  .flow-phase3 { background: #6f42c1; color: white; }
+  .flow-phase4 { background: #fd7e14; color: white; }
+  .flow-phase5 { background: #e94560; color: white; }
+  .flow-arrow { font-size: 1.5em; color: #aaa; }
+  .flow-arrow-down { text-align: center; font-size: 1.5em; color: #aaa; margin: 4px 0; }
+  .flow-label { font-size: 0.7em; font-weight: 400; opacity: 0.85; display: block; margin-top: 2px; }
+
+  /* Stats boxes */
+  .stat-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin: 20px 0; }
+  .stat-box { background: white; border-radius: 12px; padding: 20px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+  .stat-box .number { font-size: 2em; font-weight: 800; color: #0f3460; }
+  .stat-box .label { font-size: 0.85em; color: #666; margin-top: 4px; }
+
+  /* Timeline */
+  .timeline { position: relative; padding-left: 30px; margin: 20px 0; }
+  .timeline::before { content: ''; position: absolute; left: 8px; top: 0; bottom: 0; width: 3px; background: #e8eaf0; }
+  .timeline-item { position: relative; margin-bottom: 24px; }
+  .timeline-item::before { content: ''; position: absolute; left: -26px; top: 6px; width: 14px; height: 14px; border-radius: 50%; border: 3px solid; }
+  .timeline-item.phase1::before { border-color: #28a745; background: #d4edda; }
+  .timeline-item.phase2::before { border-color: #007bff; background: #d1ecf1; }
+  .timeline-item.phase3::before { border-color: #6f42c1; background: #e2d9f3; }
+  .timeline-item.phase4::before { border-color: #fd7e14; background: #fff3cd; }
+  .timeline-item.phase5::before { border-color: #e94560; background: #fce4ec; }
+  .timeline-item h4 { margin-top: 0; }
+  .timeline-item .date { font-size: 0.8em; color: #888; font-weight: 500; }
+
+  /* Cost table highlights */
+  .cost-free { color: #28a745; font-weight: 600; }
+  .cost-paid { color: #e94560; font-weight: 600; }
+
+  /* Print */
+  @media print {
+    .page { page-break-before: always; padding: 30px 20px; }
+    .cover { page-break-after: always; }
+    body { background: white; }
+  }
+
+  /* Callout boxes */
+  .callout { border-left: 4px solid; border-radius: 0 8px 8px 0; padding: 16px 20px; margin: 20px 0; }
+  .callout-info { border-color: #007bff; background: #e7f3ff; }
+  .callout-success { border-color: #28a745; background: #eaf7ed; }
+  .callout-warning { border-color: #fd7e14; background: #fff8f0; }
+  .callout-danger { border-color: #e94560; background: #fef0f3; }
+
+  ul { margin: 8px 0 16px 20px; }
+  li { margin: 4px 0; color: #444; }
+  strong { color: #1a1a2e; }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+  @media (max-width: 768px) { .two-col, .stat-row, .card-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<!-- ======================== COVER PAGE ======================== -->
+<div class="cover">
+  <div class="badge">CONFIDENTIAL - INTERNAL USE ONLY</div>
+  <h1>Nourison Helpdesk Platform</h1>
+  <h2>Strategic Roadmap & Expansion Plan</h2>
+  <p style="font-size: 1.1em; color: #a8b4ce; max-width: 600px; margin: 0 auto 30px;">
+    From IT Helpdesk to Enterprise Operations Platform<br>
+    CRM + Project Management + Knowledge Base + Salesforce Replacement
+  </p>
+  <div class="meta">
+    <p>Prepared by: IT Department - MIS Division</p>
+    <p>Date: March 6, 2026</p>
+    <p>Version: 1.0</p>
+  </div>
+</div>
+
+<!-- ======================== EXECUTIVE SUMMARY ======================== -->
+<div class="page">
+  <h2 class="section-title">1. Executive Summary</h2>
+
+  <p>The Nourison Helpdesk system has matured from a basic ticket tracker into a comprehensive IT service management platform. This document proposes a phased expansion into a full enterprise operations platform that will:</p>
+
+  <div class="card-grid">
+    <div class="card">
+      <h4>Replace Salesforce</h4>
+      <p>Build our own CRM with Contacts, Companies, and Deal Pipeline - eliminating $150-300/user/month licensing fees.</p>
+    </div>
+    <div class="card">
+      <h4>Add Project Management</h4>
+      <p>Asana-style project boards with Kanban views, subtasks, dependencies, and timeline views - all integrated with existing tickets.</p>
+    </div>
+    <div class="card">
+      <h4>Enhance Knowledge Base</h4>
+      <p>Document360-level KB with versioning, nested categories, AI-powered search, and ticket deflection.</p>
+    </div>
+    <div class="card">
+      <h4>Scale to 500-600 Users</h4>
+      <p>Infrastructure plan to support the entire Nourison organization across all departments.</p>
+    </div>
+  </div>
+
+  <h3>What We Have Today</h3>
+  <div class="stat-row">
+    <div class="stat-box">
+      <div class="number">43</div>
+      <div class="label">Database Tables</div>
+    </div>
+    <div class="stat-box">
+      <div class="number">19</div>
+      <div class="label">API Route Files</div>
+    </div>
+    <div class="stat-box">
+      <div class="number">12</div>
+      <div class="label">Admin Pages</div>
+    </div>
+    <div class="stat-box">
+      <div class="number">31</div>
+      <div class="label">DB Migrations</div>
+    </div>
+  </div>
+
+  <h3>Current Modules (Production)</h3>
+  <table>
+    <tr><th>Module</th><th>Status</th><th>Description</th></tr>
+    <tr><td>Ticketing System</td><td>Live</td><td>Full CRUD, statuses, urgency, labels, departments, audit log, messages</td></tr>
+    <tr><td>Task Management</td><td>Live</td><td>Tasks with notes, attachments, ticket linking, bridge (convert/transfer)</td></tr>
+    <tr><td>3CX Telephony</td><td>Live</td><td>Call logging, live status dashboard, SIP softphone widget</td></tr>
+    <tr><td>Knowledge Base</td><td>Live</td><td>Categories, articles, basic search</td></tr>
+    <tr><td>Agent Management</td><td>Live</td><td>Roles, teams, departments, presence, permission groups</td></tr>
+    <tr><td>Automation Engine</td><td>Live</td><td>Triggers, conditions, actions on ticket events</td></tr>
+    <tr><td>SLA Management</td><td>Live</td><td>Policies, tracking, escalation rules</td></tr>
+    <tr><td>Queue System</td><td>Live</td><td>Custom ticket queues with filters and counts</td></tr>
+    <tr><td>Email Integration</td><td>Live</td><td>Email channels, ingestion, notifications</td></tr>
+    <tr><td>Macros & Snippets</td><td>Live</td><td>Quick actions, reusable text snippets</td></tr>
+    <tr><td>Reports & Analytics</td><td>Live</td><td>Dashboard stats, ticket metrics</td></tr>
+    <tr><td>CAMS</td><td>Live</td><td>Camera monitoring system integration</td></tr>
+    <tr><td>System Admin</td><td>Live</td><td>Audit log, API logs, GeoIP blocking, system health</td></tr>
+  </table>
+</div>
+
+<!-- ======================== ARCHITECTURE FLOWCHART ======================== -->
+<div class="page">
+  <h2 class="section-title">2. Platform Architecture & Implementation Flow</h2>
+
+  <h3>System Architecture Overview</h3>
+  <div class="flowchart">
+    <div style="text-align:center; margin-bottom: 20px;">
+      <div class="flow-box flow-current" style="display:inline-block; min-width: 300px;">
+        <strong>NOURISON HELPDESK PLATFORM</strong>
+        <span class="flow-label">React + Express.js + PostgreSQL + Nginx</span>
+      </div>
+    </div>
+
+    <div class="flow-arrow-down">|</div>
+
+    <div class="flow-row">
+      <div class="flow-box flow-current">
+        Existing Core
+        <span class="flow-label">Tickets, Tasks, Calls, KB, SLAs</span>
+      </div>
+      <div class="flow-arrow">+</div>
+      <div class="flow-box flow-phase1">
+        Phase 1: Foundation
+        <span class="flow-label">Contacts, Companies, Enhanced KB</span>
+      </div>
+      <div class="flow-arrow">+</div>
+      <div class="flow-box flow-phase2">
+        Phase 2: CRM
+        <span class="flow-label">Deals Pipeline, Activity Timeline</span>
+      </div>
+    </div>
+
+    <div class="flow-arrow-down">|</div>
+
+    <div class="flow-row">
+      <div class="flow-box flow-phase3">
+        Phase 3: Project Mgmt
+        <span class="flow-label">Projects, Board View, Subtasks</span>
+      </div>
+      <div class="flow-arrow">+</div>
+      <div class="flow-box flow-phase4">
+        Phase 4: Advanced
+        <span class="flow-label">Gantt, Email Sequences, Forms</span>
+      </div>
+      <div class="flow-arrow">+</div>
+      <div class="flow-box flow-phase5">
+        Phase 5: Salesforce Killer
+        <span class="flow-label">Workflow Automation, Reports, API</span>
+      </div>
+    </div>
+  </div>
+
+  <h3>Implementation Dependency Flowchart</h3>
+  <div class="flowchart" style="font-size: 0.9em;">
+    <p style="text-align:center; color: #888; margin-bottom: 20px;">Modules must be built in this order due to data dependencies</p>
+
+    <!-- Row 1: Foundation -->
+    <div class="flow-row">
+      <div class="flow-box flow-phase1" style="min-width: 220px;">
+        1A. Contacts & Companies
+        <span class="flow-label">Week 1-2 | DB + CRUD + UI</span>
+      </div>
+      <div class="flow-box flow-phase1" style="min-width: 220px;">
+        1B. KB Enhancements
+        <span class="flow-label">Week 1-2 | Parallel work</span>
+      </div>
+    </div>
+    <div class="flow-arrow-down">&#x2193;</div>
+
+    <!-- Row 2: CRM Core -->
+    <div class="flow-row">
+      <div class="flow-box flow-phase2" style="min-width: 220px;">
+        2A. Deal Pipeline
+        <span class="flow-label">Week 3-4 | Requires Contacts</span>
+      </div>
+      <div class="flow-box flow-phase2" style="min-width: 220px;">
+        2B. Activity Timeline
+        <span class="flow-label">Week 3 | Requires Contacts</span>
+      </div>
+      <div class="flow-box flow-phase2" style="min-width: 220px;">
+        2C. Ticket Linking
+        <span class="flow-label">Week 3 | Link tickets to contacts</span>
+      </div>
+    </div>
+    <div class="flow-arrow-down">&#x2193;</div>
+
+    <!-- Row 3: Project Management -->
+    <div class="flow-row">
+      <div class="flow-box flow-phase3" style="min-width: 220px;">
+        3A. Projects + Sections
+        <span class="flow-label">Week 5 | Extends existing Tasks</span>
+      </div>
+      <div class="flow-box flow-phase3" style="min-width: 220px;">
+        3B. Kanban Board View
+        <span class="flow-label">Week 5-6 | Requires Projects</span>
+      </div>
+      <div class="flow-box flow-phase3" style="min-width: 220px;">
+        3C. Subtasks + Deps
+        <span class="flow-label">Week 6 | Requires Projects</span>
+      </div>
+    </div>
+    <div class="flow-arrow-down">&#x2193;</div>
+
+    <!-- Row 4: Advanced -->
+    <div class="flow-row">
+      <div class="flow-box flow-phase4" style="min-width: 220px;">
+        4A. Gantt / Timeline
+        <span class="flow-label">Week 7-8 | Requires Tasks+Deps</span>
+      </div>
+      <div class="flow-box flow-phase4" style="min-width: 220px;">
+        4B. Email Sequences
+        <span class="flow-label">Week 8-9 | Requires Contacts</span>
+      </div>
+      <div class="flow-box flow-phase4" style="min-width: 220px;">
+        4C. Advanced Reports
+        <span class="flow-label">Week 8-9 | Requires all data</span>
+      </div>
+    </div>
+    <div class="flow-arrow-down">&#x2193;</div>
+
+    <!-- Row 5: Salesforce Replacement -->
+    <div class="flow-row">
+      <div class="flow-box flow-phase5" style="min-width: 280px;">
+        5A. Visual Workflow Builder
+        <span class="flow-label">Week 10-12 | The crown jewel</span>
+      </div>
+      <div class="flow-box flow-phase5" style="min-width: 280px;">
+        5B. Public API + Webhooks
+        <span class="flow-label">Week 11-12 | External integrations</span>
+      </div>
+    </div>
+    <div class="flow-arrow-down">&#x2193;</div>
+    <div class="flow-row">
+      <div class="flow-box" style="background: linear-gradient(135deg, #e94560, #0f3460); color: white; min-width: 400px; font-size: 1.1em;">
+        NOURISON OPERATIONS PLATFORM
+        <span class="flow-label">Helpdesk + CRM + Projects + KB + Automation = Salesforce Replacement</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================== PHASE 1 DETAIL ======================== -->
+<div class="page">
+  <h2 class="section-title">3. Phase 1 - Foundation (Weeks 1-2)</h2>
+
+  <div class="callout callout-success">
+    <strong>Goal:</strong> Establish the contact/company database and enhance the knowledge base. These are independent and can be built in parallel.
+  </div>
+
+  <h3>1A. Contacts & Companies Module</h3>
+  <div class="two-col">
+    <div>
+      <h4>Database Tables</h4>
+      <table>
+        <tr><th>Table</th><th>Key Columns</th></tr>
+        <tr><td>companies</td><td>name, domain, industry, phone, address, website, size, owner_agent_id</td></tr>
+        <tr><td>contacts</td><td>first_name, last_name, email, phone, job_title, company_id, owner_agent_id</td></tr>
+        <tr><td>contact_notes</td><td>contact_id, agent_id, body, created_at</td></tr>
+        <tr><td>activity_log</td><td>contact_id, company_id, type, description, agent_id, metadata</td></tr>
+      </table>
+    </div>
+    <div>
+      <h4>UI Pages</h4>
+      <ul>
+        <li>Contacts list with search, filters, pagination</li>
+        <li>Contact detail page with activity timeline</li>
+        <li>Companies list with contact count</li>
+        <li>Company detail page with linked contacts</li>
+        <li>Link tickets to contacts (requester_email match)</li>
+        <li>Import CSV tool for bulk data migration</li>
+      </ul>
+      <h4>Effort: 5-6 working days</h4>
+    </div>
+  </div>
+
+  <h3>1B. Knowledge Base Enhancements</h3>
+  <div class="two-col">
+    <div>
+      <h4>New Features</h4>
+      <ul>
+        <li><strong>Nested categories</strong> - Tree structure with parent_id</li>
+        <li><strong>Article versioning</strong> - kb_article_versions table, revision history</li>
+        <li><strong>Rich text editor</strong> - Block-based editor (TipTap)</li>
+        <li><strong>Article status</strong> - Draft / Published / Archived / Needs Review</li>
+        <li><strong>Verification workflow</strong> - Review date, assigned reviewer, expiry alerts</li>
+        <li><strong>Search improvements</strong> - Full-text search with pg_trgm</li>
+        <li><strong>Analytics</strong> - View counts, helpfulness ratings, search miss tracking</li>
+      </ul>
+    </div>
+    <div>
+      <h4>Database Changes</h4>
+      <table>
+        <tr><th>Table</th><th>Changes</th></tr>
+        <tr><td>kb_categories</td><td>Add parent_id, sort_order</td></tr>
+        <tr><td>kb_articles</td><td>Add status, review_date, reviewer_id, view_count</td></tr>
+        <tr><td>kb_article_versions</td><td>New table: article_id, content, version, editor_id</td></tr>
+        <tr><td>kb_article_ratings</td><td>New table: article_id, agent_id, helpful (bool)</td></tr>
+        <tr><td>kb_search_log</td><td>New table: query, results_count, agent_id</td></tr>
+      </table>
+      <h4>Effort: 4-5 working days</h4>
+    </div>
+  </div>
+</div>
+
+<!-- ======================== PHASE 2 DETAIL ======================== -->
+<div class="page">
+  <h2 class="section-title">4. Phase 2 - CRM Core (Weeks 3-4)</h2>
+
+  <div class="callout callout-info">
+    <strong>Dependency:</strong> Requires Phase 1A (Contacts & Companies) to be complete.
+  </div>
+
+  <h3>2A. Deal Pipeline (Kanban)</h3>
+  <div class="card-grid">
+    <div class="card">
+      <h4>Pipeline Stages</h4>
+      <p>Configurable columns: Lead &rarr; Qualified &rarr; Proposal &rarr; Negotiation &rarr; Closed Won / Lost</p>
+      <ul>
+        <li>Drag-and-drop between stages</li>
+        <li>Deal value, expected close date</li>
+        <li>Win/loss reasons tracking</li>
+        <li>Pipeline value forecasting</li>
+      </ul>
+      <span class="tag tag-effort">4-5 days</span>
+    </div>
+    <div class="card">
+      <h4>Database Design</h4>
+      <table>
+        <tr><th>Table</th><th>Purpose</th></tr>
+        <tr><td>deal_pipelines</td><td>Pipeline definitions (Sales, Renewals, etc.)</td></tr>
+        <tr><td>deal_stages</td><td>Stages per pipeline with sort order</td></tr>
+        <tr><td>deals</td><td>name, value, stage_id, contact_id, company_id, close_date, owner</td></tr>
+        <tr><td>deal_activities</td><td>Notes, calls, emails linked to deals</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <h3>2B. Unified Activity Timeline</h3>
+  <p>A single chronological feed per Contact/Company showing:</p>
+  <ul>
+    <li>Tickets created/resolved (auto-linked via requester_email)</li>
+    <li>Calls made/received (via 3CX call log)</li>
+    <li>Tasks assigned related to their tickets</li>
+    <li>Notes added by agents</li>
+    <li>Deal stage changes</li>
+    <li>Emails sent/received</li>
+  </ul>
+  <p><span class="tag tag-effort">2-3 days</span></p>
+
+  <h3>2C. Ticket-Contact Linking</h3>
+  <p>Automatically link existing tickets to contacts based on requester_email matching. Show contact card in ticket detail sidebar with company info, recent activity, and deal status.</p>
+  <p><span class="tag tag-effort">1-2 days</span></p>
+</div>
+
+<!-- ======================== PHASE 3 DETAIL ======================== -->
+<div class="page">
+  <h2 class="section-title">5. Phase 3 - Project Management (Weeks 5-6)</h2>
+
+  <div class="callout callout-info">
+    <strong>Approach:</strong> Extends the existing Tasks module rather than building from scratch. Tasks gain a project_id and section_id.
+  </div>
+
+  <h3>Database Schema</h3>
+  <table>
+    <tr><th>Table</th><th>Key Columns</th><th>Purpose</th></tr>
+    <tr><td>projects</td><td>name, description, color, status (active/archived/completed), owner_agent_id, department_id</td><td>Container for tasks</td></tr>
+    <tr><td>project_sections</td><td>project_id, name, sort_order</td><td>Group tasks into sections (like Asana sections)</td></tr>
+    <tr><td>project_members</td><td>project_id, agent_id, role (owner/editor/viewer)</td><td>Access control</td></tr>
+    <tr><td>tasks (modified)</td><td>+ project_id, section_id, parent_task_id, sort_order, status_label</td><td>Extend existing tasks</td></tr>
+    <tr><td>task_dependencies</td><td>task_id, depends_on_task_id, type (blocks/blocked_by)</td><td>Dependency tracking</td></tr>
+  </table>
+
+  <h3>UI Components</h3>
+  <div class="card-grid">
+    <div class="card">
+      <h4>3A. Project List & Detail</h4>
+      <ul>
+        <li>Projects sidebar or page with grid/list view</li>
+        <li>Project detail with header, members, progress bar</li>
+        <li>Create from template or blank</li>
+      </ul>
+      <span class="tag tag-effort">2 days</span>
+    </div>
+    <div class="card">
+      <h4>3B. Board View (Kanban)</h4>
+      <ul>
+        <li>Columns = Sections or Status Labels</li>
+        <li>Drag-and-drop cards between columns</li>
+        <li>Quick add task from any column</li>
+        <li>Card shows: title, assignee avatar, due date, priority</li>
+      </ul>
+      <span class="tag tag-effort">3-4 days</span>
+    </div>
+    <div class="card">
+      <h4>3C. Subtasks & Dependencies</h4>
+      <ul>
+        <li>Nested subtasks (parent_task_id)</li>
+        <li>Expandable in list view</li>
+        <li>Dependency lines in timeline view</li>
+        <li>Blocked indicator on cards</li>
+      </ul>
+      <span class="tag tag-effort">2-3 days</span>
+    </div>
+    <div class="card">
+      <h4>3D. My Work View</h4>
+      <ul>
+        <li>Cross-project task view per agent</li>
+        <li>Grouped by: Today, Upcoming, Later</li>
+        <li>Similar to Asana "My Tasks"</li>
+        <li>Includes standalone tasks + project tasks</li>
+      </ul>
+      <span class="tag tag-effort">1-2 days</span>
+    </div>
+  </div>
+</div>
+
+<!-- ======================== PHASE 4 DETAIL ======================== -->
+<div class="page">
+  <h2 class="section-title">6. Phase 4 - Advanced Features (Weeks 7-9)</h2>
+
+  <h3>4A. Gantt / Timeline View</h3>
+  <div class="two-col">
+    <div>
+      <ul>
+        <li>Horizontal bar chart with date ranges per task</li>
+        <li>Dependency arrows between bars</li>
+        <li>Drag to resize (change dates)</li>
+        <li>Zoom: day / week / month / quarter</li>
+        <li>Milestones as diamond markers</li>
+        <li>Critical path highlighting</li>
+      </ul>
+      <span class="tag tag-effort">5-6 days</span>
+      <span class="tag tag-free">FREE - Custom built</span>
+    </div>
+    <div>
+      <div class="callout callout-warning">
+        <strong>Library Option:</strong> We can use <code>frappe-gantt</code> (free, MIT license) or build custom with SVG. Frappe-gantt saves ~3 days of work.
+      </div>
+    </div>
+  </div>
+
+  <h3>4B. Email Sequences</h3>
+  <div class="two-col">
+    <div>
+      <ul>
+        <li>Multi-step email campaigns with delays</li>
+        <li>Conditions: if opened, if clicked, if replied</li>
+        <li>Template editor with merge fields ({first_name}, {company})</li>
+        <li>Enrollment from contact list or deal stage</li>
+        <li>Open/click tracking (1x1 pixel + redirect links)</li>
+        <li>Unsubscribe handling</li>
+      </ul>
+      <span class="tag tag-effort">7-8 days</span>
+    </div>
+    <div>
+      <h4>Database Tables</h4>
+      <table>
+        <tr><th>Table</th></tr>
+        <tr><td>email_sequences</td></tr>
+        <tr><td>email_sequence_steps</td></tr>
+        <tr><td>email_sequence_enrollments</td></tr>
+        <tr><td>email_sequence_events</td></tr>
+        <tr><td>email_templates</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <h3>4C. Advanced Reporting & Dashboards</h3>
+  <ul>
+    <li>Custom report builder (select metrics, group by, date range)</li>
+    <li>Charts: bar, line, pie, funnel</li>
+    <li>Dashboard widgets (drag-and-drop layout)</li>
+    <li>Scheduled reports via email (PDF export)</li>
+    <li>CRM metrics: pipeline value, conversion rates, sales cycle length</li>
+  </ul>
+  <span class="tag tag-effort">5-6 days</span>
+</div>
+
+<!-- ======================== PHASE 5 DETAIL ======================== -->
+<div class="page">
+  <h2 class="section-title">7. Phase 5 - Salesforce Replacement (Weeks 10-12)</h2>
+
+  <div class="callout callout-danger">
+    <strong>The Big Play:</strong> This phase transforms the platform into a viable Salesforce alternative for Nourison's specific needs. We don't need to replicate ALL of Salesforce - just the 20% of features that cover 80% of our use cases.
+  </div>
+
+  <h3>What Salesforce Costs Us vs. Building Our Own</h3>
+  <table>
+    <tr><th>Item</th><th>Salesforce</th><th>Our Platform</th></tr>
+    <tr><td>Per-user license (Sales Cloud)</td><td class="cost-paid">$165/user/month (Enterprise)</td><td class="cost-free">$0 (self-hosted)</td></tr>
+    <tr><td>500 users / year</td><td class="cost-paid">$990,000/year</td><td class="cost-free">$0/year</td></tr>
+    <tr><td>Implementation consulting</td><td class="cost-paid">$50,000-200,000</td><td class="cost-free">$0 (built in-house)</td></tr>
+    <tr><td>Server costs (500 users)</td><td>Included</td><td class="cost-paid">$200-400/month ($2,400-4,800/yr)</td></tr>
+    <tr><td>Data ownership</td><td>Salesforce controls</td><td class="cost-free">100% Nourison owned</td></tr>
+    <tr><td>Customization</td><td>Limited / extra cost</td><td class="cost-free">Unlimited (we own the code)</td></tr>
+  </table>
+
+  <div class="callout callout-success">
+    <strong>Annual Savings Potential: $985,000 - $987,000/year</strong> compared to Salesforce Enterprise for 500 users. Even Salesforce Essentials ($25/user) = $150,000/year.
+  </div>
+
+  <h3>5A. Visual Workflow Automation Builder</h3>
+  <p>A drag-and-drop visual workflow designer (like Salesforce Flow or HubSpot Workflows):</p>
+  <ul>
+    <li><strong>Triggers:</strong> Contact created, deal stage changed, ticket resolved, form submitted, date-based</li>
+    <li><strong>Actions:</strong> Send email, create task, update field, assign agent, Slack notification, webhook</li>
+    <li><strong>Conditions:</strong> If/else branches based on field values</li>
+    <li><strong>Delays:</strong> Wait X hours/days before next action</li>
+    <li><strong>Library:</strong> React Flow (free, MIT) for the visual canvas</li>
+  </ul>
+  <span class="tag tag-effort">10-12 days</span>
+  <span class="tag tag-free">FREE - React Flow is MIT licensed</span>
+
+  <h3>5B. Public REST API + Webhooks</h3>
+  <ul>
+    <li>API key authentication for external apps</li>
+    <li>Full CRUD for contacts, companies, deals, tickets</li>
+    <li>Webhook subscriptions (ticket.created, deal.won, contact.updated)</li>
+    <li>Rate limiting and usage tracking</li>
+    <li>Auto-generated API documentation (Swagger/OpenAPI)</li>
+  </ul>
+  <span class="tag tag-effort">4-5 days</span>
+
+  <h3>5C. What We Match vs. Salesforce</h3>
+  <table>
+    <tr><th>Salesforce Feature</th><th>Our Platform</th><th>Status After Phase 5</th></tr>
+    <tr><td>Contacts & Accounts</td><td>Contacts & Companies</td><td style="color:green;">&#x2713; Full match</td></tr>
+    <tr><td>Opportunities (Pipeline)</td><td>Deal Pipeline</td><td style="color:green;">&#x2713; Full match</td></tr>
+    <tr><td>Cases (Service Cloud)</td><td>Tickets</td><td style="color:green;">&#x2713; Already live</td></tr>
+    <tr><td>Knowledge</td><td>Knowledge Base</td><td style="color:green;">&#x2713; Enhanced</td></tr>
+    <tr><td>Tasks & Activities</td><td>Tasks + Activity Timeline</td><td style="color:green;">&#x2713; Full match</td></tr>
+    <tr><td>Flow Automation</td><td>Visual Workflow Builder</td><td style="color:green;">&#x2713; Core features</td></tr>
+    <tr><td>Reports & Dashboards</td><td>Custom Reports</td><td style="color:#cc8800;">&#x25CB; 70% match</td></tr>
+    <tr><td>Email Sequences</td><td>Email Sequences</td><td style="color:green;">&#x2713; Core features</td></tr>
+    <tr><td>CTI / Telephony</td><td>3CX Integration</td><td style="color:green;">&#x2713; Already live</td></tr>
+    <tr><td>REST API</td><td>Public API</td><td style="color:green;">&#x2713; Full match</td></tr>
+    <tr><td>AppExchange (marketplace)</td><td>N/A</td><td style="color:red;">&#x2717; Not needed</td></tr>
+    <tr><td>Einstein AI</td><td>Future phase</td><td style="color:#cc8800;">&#x25CB; Possible with OpenAI API</td></tr>
+  </table>
+</div>
+
+<!-- ======================== SERVER SIZING ======================== -->
+<div class="page">
+  <h2 class="section-title">8. Server Infrastructure for 500-600 Users</h2>
+
+  <h3>Current vs. Required</h3>
+  <table>
+    <tr><th>Component</th><th>Current</th><th>500-600 Users</th><th>Notes</th></tr>
+    <tr><td>Application Server</td><td>1x Azure VM (shared)</td><td>2x 4-vCPU 16GB RAM</td><td>PM2 cluster mode, load balanced</td></tr>
+    <tr><td>Database (PostgreSQL)</td><td>Local on same VM</td><td>Dedicated 4-vCPU 16GB RAM</td><td>Azure Database for PostgreSQL or dedicated VM</td></tr>
+    <tr><td>Redis Cache</td><td>None</td><td>1x 2GB Redis instance</td><td>Session cache, real-time events, job queues</td></tr>
+    <tr><td>File Storage</td><td>Local disk</td><td>Azure Blob Storage</td><td>Attachments, uploads (scalable)</td></tr>
+    <tr><td>Nginx</td><td>Same VM</td><td>Same app VMs (or Azure LB)</td><td>Reverse proxy + static assets</td></tr>
+    <tr><td>Backup</td><td>Manual</td><td>Daily automated pg_dump + blob snapshots</td><td>7-day retention minimum</td></tr>
+  </table>
+
+  <h3>Recommended Server Specifications</h3>
+  <div class="card-grid">
+    <div class="card">
+      <h4>Option A: Azure VMs (Recommended)</h4>
+      <table>
+        <tr><th>Resource</th><th>Spec</th><th>Monthly Cost</th></tr>
+        <tr><td>2x App Server</td><td>D4s v5 (4 vCPU, 16GB)</td><td>~$280</td></tr>
+        <tr><td>1x DB Server</td><td>D4s v5 (4 vCPU, 16GB)</td><td>~$140</td></tr>
+        <tr><td>Redis</td><td>Azure Cache Basic C1</td><td>~$40</td></tr>
+        <tr><td>Blob Storage</td><td>100GB hot tier</td><td>~$5</td></tr>
+        <tr><td>Load Balancer</td><td>Azure LB Standard</td><td>~$20</td></tr>
+        <tr><td><strong>Total</strong></td><td></td><td><strong>~$485/month</strong></td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <h4>Option B: Managed Services</h4>
+      <table>
+        <tr><th>Resource</th><th>Spec</th><th>Monthly Cost</th></tr>
+        <tr><td>2x App Server</td><td>Azure App Service P2v3</td><td>~$400</td></tr>
+        <tr><td>Database</td><td>Azure DB for PG Flex (4 vCPU)</td><td>~$200</td></tr>
+        <tr><td>Redis</td><td>Azure Cache Standard C1</td><td>~$80</td></tr>
+        <tr><td>Blob Storage</td><td>100GB hot tier</td><td>~$5</td></tr>
+        <tr><td><strong>Total</strong></td><td></td><td><strong>~$685/month</strong></td></tr>
+      </table>
+      <p style="font-size: 0.85em; color: #666; margin-top: 8px;">Managed = auto-patching, backups, monitoring included</p>
+    </div>
+  </div>
+
+  <h3>Capacity Planning</h3>
+  <div class="callout callout-info">
+    <strong>Key Metrics for 500-600 Users:</strong>
+    <ul>
+      <li><strong>Concurrent users:</strong> ~100-150 at peak (25% concurrency rate)</li>
+      <li><strong>Database size:</strong> ~5-20 GB after 1 year (depending on attachments)</li>
+      <li><strong>API requests:</strong> ~500-1000/minute at peak</li>
+      <li><strong>WebSocket connections:</strong> ~100-150 concurrent (for real-time events)</li>
+    </ul>
+  </div>
+
+  <h3>Performance Optimizations Needed Before Scaling</h3>
+  <table>
+    <tr><th>Optimization</th><th>Effort</th><th>Impact</th></tr>
+    <tr><td>Add Redis for session storage + caching</td><td>1 day</td><td>10x faster repeated queries</td></tr>
+    <tr><td>Database connection pooling (pgBouncer)</td><td>0.5 day</td><td>Handle 500+ connections</td></tr>
+    <tr><td>Database indexes on frequently queried columns</td><td>0.5 day</td><td>10-100x faster list queries</td></tr>
+    <tr><td>Move to Azure Blob for file uploads</td><td>1 day</td><td>Unlimited storage, CDN delivery</td></tr>
+    <tr><td>Add PM2 monitoring (pm2.io or Keymetrics)</td><td>0.5 day</td><td>Visibility into performance</td></tr>
+    <tr><td>Implement request rate limiting per user</td><td>0.5 day</td><td>Protect against abuse</td></tr>
+  </table>
+</div>
+
+<!-- ======================== COST BREAKDOWN ======================== -->
+<div class="page">
+  <h2 class="section-title">9. Complete Cost Analysis</h2>
+
+  <h3>Software & Libraries - All FREE</h3>
+  <table>
+    <tr><th>Component</th><th>Library</th><th>License</th><th>Cost</th></tr>
+    <tr><td>Frontend Framework</td><td>React 18</td><td>MIT</td><td class="cost-free">FREE</td></tr>
+    <tr><td>Build Tool</td><td>Vite</td><td>MIT</td><td class="cost-free">FREE</td></tr>
+    <tr><td>CSS Framework</td><td>Tailwind CSS</td><td>MIT</td><td class="cost-free">FREE</td></tr>
+    <tr><td>State Management</td><td>Zustand + React Query</td><td>MIT</td><td class="cost-free">FREE</td></tr>
+    <tr><td>Backend</td><td>Express.js + Node.js</td><td>MIT</td><td class="cost-free">FREE</td></tr>
+    <tr><td>Database</td><td>PostgreSQL 16</td><td>PostgreSQL License</td><td class="cost-free">FREE</td></tr>
+    <tr><td>Web Server</td><td>Nginx</td><td>BSD-like</td><td class="cost-free">FREE</td></tr>
+    <tr><td>Process Manager</td><td>PM2</td><td>AGPL-3.0</td><td class="cost-free">FREE</td></tr>
+    <tr><td>Kanban drag-drop</td><td>@dnd-kit</td><td>MIT</td><td class="cost-free">FREE</td></tr>
+    <tr><td>Gantt chart</td><td>frappe-gantt</td><td>MIT</td><td class="cost-free">FREE</td></tr>
+    <tr><td>Workflow canvas</td><td>React Flow</td><td>MIT</td><td class="cost-free">FREE</td></tr>
+    <tr><td>Rich text editor</td><td>TipTap</td><td>MIT</td><td class="cost-free">FREE</td></tr>
+    <tr><td>SIP phone</td><td>SIP.js</td><td>MIT</td><td class="cost-free">FREE</td></tr>
+    <tr><td>Charts</td><td>Recharts</td><td>MIT</td><td class="cost-free">FREE</td></tr>
+  </table>
+
+  <h3>Paid Costs</h3>
+  <table>
+    <tr><th>Item</th><th>Type</th><th>Cost</th><th>Required?</th></tr>
+    <tr><td>Azure VM infrastructure (500 users)</td><td>Monthly</td><td class="cost-paid">$485-685/month</td><td>Yes</td></tr>
+    <tr><td>Domain / SSL certificates</td><td>Annual</td><td class="cost-free">Already have</td><td>-</td></tr>
+    <tr><td>Claude AI (AI assistant for development)</td><td>Monthly</td><td class="cost-paid">$20-100/month</td><td>Highly recommended</td></tr>
+    <tr><td>SendGrid/Mailgun (email sequences)</td><td>Monthly</td><td class="cost-paid">$0-20/month (free tier)</td><td>Only for Phase 4B</td></tr>
+    <tr><td>PM2 Plus monitoring</td><td>Monthly</td><td class="cost-paid">$0-15/month</td><td>Optional</td></tr>
+  </table>
+
+  <h3>Total Investment Summary</h3>
+  <div class="stat-row">
+    <div class="stat-box">
+      <div class="number" style="color: #28a745;">$0</div>
+      <div class="label">Software Licenses</div>
+    </div>
+    <div class="stat-box">
+      <div class="number">$485</div>
+      <div class="label">Monthly Infrastructure</div>
+    </div>
+    <div class="stat-box">
+      <div class="number">12 wks</div>
+      <div class="label">Development Time</div>
+    </div>
+    <div class="stat-box">
+      <div class="number" style="color: #28a745;">$985K+</div>
+      <div class="label">Annual Savings vs SF</div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================== TIMELINE ======================== -->
+<div class="page">
+  <h2 class="section-title">10. Detailed Timeline & Milestones</h2>
+
+  <div class="callout callout-info">
+    <strong>Assumptions:</strong> 1 developer (you) + AI assistant (Claude). Working standard business hours. Estimates include backend, frontend, testing, and deployment.
+  </div>
+
+  <div class="timeline">
+    <div class="timeline-item phase1">
+      <div class="date">WEEKS 1-2 (10 working days)</div>
+      <h4>Phase 1: Foundation</h4>
+      <table>
+        <tr><th>Task</th><th>Days</th></tr>
+        <tr><td>Contacts & Companies - DB migration, API routes, controller</td><td>2</td></tr>
+        <tr><td>Contacts & Companies - List page, detail page, search</td><td>2</td></tr>
+        <tr><td>Contacts & Companies - CSV import, ticket linking</td><td>1.5</td></tr>
+        <tr><td>KB - Nested categories, article versioning, status workflow</td><td>2</td></tr>
+        <tr><td>KB - Rich editor (TipTap), analytics, search improvements</td><td>2</td></tr>
+        <tr><td>Testing, bug fixes, deployment</td><td>0.5</td></tr>
+      </table>
+    </div>
+
+    <div class="timeline-item phase2">
+      <div class="date">WEEKS 3-4 (10 working days)</div>
+      <h4>Phase 2: CRM Core</h4>
+      <table>
+        <tr><th>Task</th><th>Days</th></tr>
+        <tr><td>Deal Pipeline - DB schema, API, stage management</td><td>2</td></tr>
+        <tr><td>Deal Pipeline - Kanban board UI with drag-drop</td><td>2.5</td></tr>
+        <tr><td>Activity Timeline - Unified feed component</td><td>2</td></tr>
+        <tr><td>Ticket-Contact linking - Auto-match, sidebar card</td><td>1.5</td></tr>
+        <tr><td>CRM sidebar navigation, permissions</td><td>1</td></tr>
+        <tr><td>Testing, bug fixes, deployment</td><td>1</td></tr>
+      </table>
+    </div>
+
+    <div class="timeline-item phase3">
+      <div class="date">WEEKS 5-6 (10 working days)</div>
+      <h4>Phase 3: Project Management</h4>
+      <table>
+        <tr><th>Task</th><th>Days</th></tr>
+        <tr><td>Projects - DB migration, API, CRUD pages</td><td>2</td></tr>
+        <tr><td>Board View - Kanban with sections, drag-drop</td><td>3</td></tr>
+        <tr><td>Subtasks & Dependencies - Nested tasks, blocked indicator</td><td>2.5</td></tr>
+        <tr><td>My Work view - Cross-project task aggregation</td><td>1.5</td></tr>
+        <tr><td>Testing, bug fixes, deployment</td><td>1</td></tr>
+      </table>
+    </div>
+
+    <div class="timeline-item phase4">
+      <div class="date">WEEKS 7-9 (15 working days)</div>
+      <h4>Phase 4: Advanced Features</h4>
+      <table>
+        <tr><th>Task</th><th>Days</th></tr>
+        <tr><td>Gantt / Timeline view with frappe-gantt</td><td>5</td></tr>
+        <tr><td>Email Sequences - Template editor, scheduler, tracking</td><td>7</td></tr>
+        <tr><td>Advanced Reports - Chart builder, dashboard widgets</td><td>3</td></tr>
+      </table>
+    </div>
+
+    <div class="timeline-item phase5">
+      <div class="date">WEEKS 10-12 (15 working days)</div>
+      <h4>Phase 5: Salesforce Replacement</h4>
+      <table>
+        <tr><th>Task</th><th>Days</th></tr>
+        <tr><td>Visual Workflow Builder - React Flow canvas, trigger/action nodes</td><td>8</td></tr>
+        <tr><td>Workflow execution engine (backend job runner)</td><td>3</td></tr>
+        <tr><td>Public REST API + API key auth + Swagger docs</td><td>3</td></tr>
+        <tr><td>Webhook system - Subscriptions, delivery, retry</td><td>1</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="callout callout-success">
+    <strong>Total: ~12 weeks (60 working days)</strong> for one developer + AI assistant. This is aggressive but achievable with the existing codebase patterns and AI-assisted development.
+  </div>
+</div>
+
+<!-- ======================== RISK & MITIGATION ======================== -->
+<div class="page">
+  <h2 class="section-title">11. Risks & Mitigation</h2>
+
+  <table>
+    <tr><th>Risk</th><th>Impact</th><th>Likelihood</th><th>Mitigation</th></tr>
+    <tr><td>Single developer dependency</td><td>High</td><td>Medium</td><td>All code is well-structured, documented, and uses standard patterns. AI assistant reduces bus factor.</td></tr>
+    <tr><td>Scope creep per phase</td><td>Medium</td><td>High</td><td>Strict MVP per phase. Ship working features, enhance later.</td></tr>
+    <tr><td>Database performance at 500 users</td><td>High</td><td>Low</td><td>PostgreSQL handles this easily with proper indexes. Add Redis caching.</td></tr>
+    <tr><td>Data migration from existing systems</td><td>Medium</td><td>Medium</td><td>Build CSV import tools. Migrate department by department.</td></tr>
+    <tr><td>User adoption / training</td><td>High</td><td>Medium</td><td>Roll out per department. Build help tooltips and KB articles for the platform itself.</td></tr>
+    <tr><td>Security concerns with self-hosted CRM</td><td>High</td><td>Low</td><td>Already have role-based access, GeoIP blocking, audit logs, HTTPS. Add field-level encryption for sensitive data.</td></tr>
+  </table>
+
+  <h3>Rollout Strategy</h3>
+  <div class="card-grid">
+    <div class="card">
+      <h4>Step 1: IT Department (Current)</h4>
+      <p>Already using the full helpdesk. First to test CRM and project management features.</p>
+    </div>
+    <div class="card">
+      <h4>Step 2: Customer Service</h4>
+      <p>Already on the platform for tickets and calls. Add CRM contacts to link with ticket requesters.</p>
+    </div>
+    <div class="card">
+      <h4>Step 3: Sales Department</h4>
+      <p>Deploy CRM deal pipeline. This is where the Salesforce replacement value kicks in.</p>
+    </div>
+    <div class="card">
+      <h4>Step 4: All Departments</h4>
+      <p>Project management for cross-department collaboration. Knowledge base for company-wide documentation.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ======================== CONCLUSION ======================== -->
+<div class="page">
+  <h2 class="section-title">12. Conclusion & Recommendation</h2>
+
+  <div class="callout callout-success" style="font-size: 1.05em;">
+    <strong>The opportunity:</strong> We have a production-ready platform with 43 database tables, 19 API route files, and 12 admin pages already live. The foundation is solid. Expanding into CRM + Project Management + Enhanced KB requires <strong>12 weeks of development</strong> and <strong>~$500/month in infrastructure</strong> — versus <strong>$990,000/year</strong> for Salesforce Enterprise at 500 users.
+  </div>
+
+  <h3>What Success Looks Like</h3>
+  <div class="stat-row">
+    <div class="stat-box">
+      <div class="number">1</div>
+      <div class="label">Unified Platform</div>
+    </div>
+    <div class="stat-box">
+      <div class="number">0</div>
+      <div class="label">External CRM License Fees</div>
+    </div>
+    <div class="stat-box">
+      <div class="number">100%</div>
+      <div class="label">Data Ownership</div>
+    </div>
+    <div class="stat-box">
+      <div class="number">&infin;</div>
+      <div class="label">Customization Freedom</div>
+    </div>
+  </div>
+
+  <h3>Recommended Next Steps</h3>
+  <ol style="font-size: 1.05em; line-height: 2;">
+    <li><strong>Approve Phase 1</strong> - Begin Contacts/Companies + KB enhancements (2 weeks)</li>
+    <li><strong>Provision staging server</strong> - Test with 50 users before full rollout</li>
+    <li><strong>Identify Sales team champion</strong> - Get early feedback on CRM requirements</li>
+    <li><strong>Plan data migration</strong> - Export contacts/deals from current systems</li>
+    <li><strong>Review after Phase 2</strong> - Decide on Phase 3-5 timing based on adoption</li>
+  </ol>
+
+  <br>
+  <div style="text-align: center; padding: 40px; background: linear-gradient(135deg, #1a1a2e, #0f3460); border-radius: 16px; color: white; margin-top: 30px;">
+    <h2 style="margin-bottom: 10px; font-size: 1.5em;">Built In-House. Owned by Nourison. Zero License Fees.</h2>
+    <p style="color: #a8b4ce; font-size: 1.1em;">One platform to replace Salesforce, Asana, Zendesk, and Confluence.</p>
+  </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,45 @@
+<?xml version="1.0"?>
+<Crm xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" Country="US" Name="Nourison Helpdesk" Version="1" SupportsEmojis="false">
+  <Number Prefix="Off" MaxLength="32" />
+  <Connection MaxConcurrentRequests="4" />
+  <Parameters>
+    <Parameter Name="ReportCallEnabled" Type="Boolean" Parent="Call Reporting" Editor="String" Title="Enable Call Logging?" Default="True" />
+  </Parameters>
+  <Authentication Type="No" />
+  <Scenarios>
+    <Scenario Type="REST">
+      <Request Url="https://deskpro.nourison.net/api/calls/lookup?number=[Number]" RequestEncoding="UrlEncoded" RequestType="Get" ResponseType="Json">
+        <Headers>
+          <Value Key="X-3CX-Signature">df128178bc34199f4f88609fc1186663df1e232d792d49f4a9523b69f3967944</Value>
+        </Headers>
+      </Request>
+      <Rules>
+        <Rule Type="Equals" Ethalon="true">found</Rule>
+      </Rules>
+      <Variables>
+        <Variable Name="CustomerName" Path="name" />
+        <Variable Name="CustomerEmail" Path="email" />
+        <Variable Name="CustomerPhone" Path="phone" />
+      </Variables>
+      <Outputs AllowEmpty="true">
+        <Output Type="FullName" Passes="0" Value="[CustomerName]" />
+        <Output Type="Email" Passes="0" Value="[CustomerEmail]" />
+        <Output Type="PhoneBusiness" Passes="0" Value="[CustomerPhone]" />
+      </Outputs>
+    </Scenario>
+    <Scenario Id="ReportCall" Type="REST">
+      <Request SkipIf="[ReportCallEnabled]!=True" Url="https://deskpro.nourison.net/api/calls/webhook" RequestEncoding="Json" RequestType="Post" ResponseType="Json">
+        <Headers>
+          <Value Key="X-3CX-Signature">df128178bc34199f4f88609fc1186663df1e232d792d49f4a9523b69f3967944</Value>
+        </Headers>
+        <PostValues>
+          <Value Key="event" Passes="0" Type="String">call_ended</Value>
+          <Value Key="callerNumber" Passes="0" Type="String">[Number]</Value>
+          <Value Key="agentExtension" Passes="0" Type="String">[Agent]</Value>
+          <Value Key="callType" Passes="0" Type="String">[CallType]</Value>
+          <Value Key="durationSecs" Passes="0" Type="Integer">[Duration]</Value>
+        </PostValues>
+      </Request>
+    </Scenario>
+  </Scenarios>
+</Crm>

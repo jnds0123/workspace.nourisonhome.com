@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Nourison IT Workspace — Integrations Roadmap</title>
+  <style>
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 960px; margin: 0 auto; padding: 40px 20px; color: #333; line-height: 1.6; }
+    h1 { color: #1a1a2e; border-bottom: 3px solid #0066cc; padding-bottom: 10px; }
+    h2 { color: #16213e; border-bottom: 1px solid #ddd; padding-bottom: 8px; margin-top: 2em; }
+    h3 { color: #0f3460; }
+    table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+    th, td { border: 1px solid #ddd; padding: 10px 14px; text-align: left; }
+    th { background-color: #0066cc; color: white; }
+    tr:nth-child(even) { background-color: #f8f9fa; }
+    tr:hover { background-color: #e9ecef; }
+    pre { background-color: #f4f4f4; border: 1px solid #ddd; border-radius: 4px; padding: 16px; overflow-x: auto; }
+    code { font-family: 'Consolas', 'Courier New', monospace; font-size: 0.9em; }
+    hr { border: none; border-top: 2px solid #eee; margin: 2em 0; }
+    ul.task-list { list-style: none; padding-left: 1.5em; }
+    ul.task-list li { position: relative; margin: 0.3em 0; }
+    strong { color: #1a1a2e; }
+    blockquote { border-left: 4px solid #0066cc; margin: 1em 0; padding: 0.5em 1em; background: #f0f7ff; color: #1a1a2e; }
+    @media print { body { max-width: 100%; } }
+  </style>
+</head>
+<body>
+<h1 id="nourison-it-workspace-integrations-roadmap">Nourison IT
+Workspace — Integrations Roadmap</h1>
+<p><strong>Document Version:</strong> 1.0 <strong>Date:</strong>
+2026-03-06 <strong>Status:</strong> Planning</p>
+<hr />
+<h2 id="overview">1. Overview</h2>
+<p>This document outlines the planned third-party integrations for the
+Nourison IT Workspace (DeskPro replacement). The goal is to connect the
+helpdesk with business tools used across the organization to streamline
+workflows, reduce manual data entry, and improve visibility.</p>
+<hr />
+<h2 id="integration-architecture">2. Integration Architecture</h2>
+<h3 id="proposed-backend-structure">2.1 Proposed Backend Structure</h3>
+<pre><code>backend/src/
+  integrations/
+    hubspot/
+      hubspot.service.js      # API client &amp; business logic
+      hubspot.controller.js   # Route handlers
+      hubspot.routes.js       # Express routes
+      hubspot.webhook.js      # Incoming webhook handler
+    asana/
+      asana.service.js
+      asana.controller.js
+      asana.routes.js
+      asana.webhook.js
+    salesforce/
+      salesforce.service.js
+      salesforce.controller.js
+      salesforce.routes.js
+      salesforce.webhook.js
+    slack/
+      slack.service.js
+      slack.controller.js
+      slack.routes.js
+      slack.webhook.js
+    outlook/
+      outlook.service.js      # Graph API mail client (read, send, folders)
+      outlook.controller.js   # Route handlers
+      outlook.routes.js       # Express routes
+    teams/
+      (already partially exists as teamsNotifier.js)
+    common/
+      oauth.helper.js         # Shared OAuth2 flow helpers
+      webhook.verify.js       # Webhook signature verification
+      sync.queue.js           # Background sync job queue</code></pre>
+<h3 id="database-changes-new-tables">2.2 Database Changes (New
+Tables)</h3>
+<table>
+<colgroup>
+<col style="width: 43%" />
+<col style="width: 56%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Table</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>integrations</code></td>
+<td>Stores enabled integrations, credentials (encrypted), status</td>
+</tr>
+<tr class="even">
+<td><code>integration_mappings</code></td>
+<td>Maps helpdesk entities (tickets, users) to external IDs</td>
+</tr>
+<tr class="odd">
+<td><code>integration_sync_log</code></td>
+<td>Audit trail of sync events (direction, status, errors)</td>
+</tr>
+<tr class="even">
+<td><code>integration_webhooks</code></td>
+<td>Registered webhook endpoints and secrets</td>
+</tr>
+</tbody>
+</table>
+<h3 id="frontend-changes">2.3 Frontend Changes</h3>
+<pre><code>frontend/src/
+  pages/admin/
+    AdminIntegrationsPage.jsx     # List all integrations, enable/disable
+    AdminIntegrationConfigPage.jsx # Per-integration settings (API keys, mapping rules)
+  components/integrations/
+    IntegrationCard.jsx            # Card UI for each integration
+    IntegrationStatus.jsx          # Connection status indicator
+    SyncLogTable.jsx               # View sync history
+    FieldMappingEditor.jsx         # Map helpdesk fields to external fields</code></pre>
+<hr />
+<h2 id="integrations">3. Integrations</h2>
+<h3 id="hubspot-crm">3.1 HubSpot (CRM)</h3>
+<p><strong>Priority:</strong> High <strong>API:</strong> HubSpot REST
+API v3 + OAuth2</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 27%" />
+<col style="width: 33%" />
+<col style="width: 39%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Feature</th>
+<th>Direction</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Contact sync</td>
+<td>HubSpot -&gt; Workspace</td>
+<td>Auto-populate ticket requester info from HubSpot contacts</td>
+</tr>
+<tr class="even">
+<td>Company sync</td>
+<td>HubSpot -&gt; Workspace</td>
+<td>Link organizations to HubSpot companies</td>
+</tr>
+<tr class="odd">
+<td>Ticket -&gt; Activity</td>
+<td>Workspace -&gt; HubSpot</td>
+<td>Log helpdesk ticket activity on HubSpot contact timeline</td>
+</tr>
+<tr class="even">
+<td>Deal context</td>
+<td>HubSpot -&gt; Workspace</td>
+<td>Show active deals/subscriptions on ticket sidebar</td>
+</tr>
+<tr class="odd">
+<td>Webhook events</td>
+<td>Bidirectional</td>
+<td>Contact updated, deal stage changed triggers</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Auth:</strong> OAuth2 (app install flow) or private app token
+<strong>Env vars:</strong> <code>HUBSPOT_CLIENT_ID</code>,
+<code>HUBSPOT_CLIENT_SECRET</code>,
+<code>HUBSPOT_ACCESS_TOKEN</code></p>
+<hr />
+<h3 id="asana-project-management">3.2 Asana (Project Management)</h3>
+<p><strong>Priority:</strong> High <strong>API:</strong> Asana REST API
+v1 + OAuth2 / PAT</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 27%" />
+<col style="width: 33%" />
+<col style="width: 39%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Feature</th>
+<th>Direction</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Create task from ticket</td>
+<td>Workspace -&gt; Asana</td>
+<td>Agents can create an Asana task linked to a ticket</td>
+</tr>
+<tr class="even">
+<td>Status sync</td>
+<td>Bidirectional</td>
+<td>Asana task completion updates ticket; ticket closure completes Asana
+task</td>
+</tr>
+<tr class="odd">
+<td>Project mapping</td>
+<td>Config</td>
+<td>Map helpdesk departments/queues to Asana projects</td>
+</tr>
+<tr class="even">
+<td>Comments sync</td>
+<td>Bidirectional</td>
+<td>Ticket notes sync as Asana task comments and vice versa</td>
+</tr>
+<tr class="odd">
+<td>Webhook events</td>
+<td>Asana -&gt; Workspace</td>
+<td>Task status changes, new comments</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Auth:</strong> OAuth2 or Personal Access Token <strong>Env
+vars:</strong> <code>ASANA_CLIENT_ID</code>,
+<code>ASANA_CLIENT_SECRET</code>, <code>ASANA_ACCESS_TOKEN</code></p>
+<hr />
+<h3 id="salesforce-crm-sales">3.3 Salesforce (CRM / Sales)</h3>
+<p><strong>Priority:</strong> Medium <strong>API:</strong> Salesforce
+REST API + OAuth2 (Web Server Flow)</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 27%" />
+<col style="width: 33%" />
+<col style="width: 39%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Feature</th>
+<th>Direction</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Contact/Account sync</td>
+<td>Salesforce -&gt; Workspace</td>
+<td>Auto-populate requester info from Salesforce contacts/accounts</td>
+</tr>
+<tr class="even">
+<td>Case creation</td>
+<td>Workspace -&gt; Salesforce</td>
+<td>Create Salesforce cases from helpdesk tickets</td>
+</tr>
+<tr class="odd">
+<td>Case status sync</td>
+<td>Bidirectional</td>
+<td>Salesforce case updates reflect on ticket; ticket closure updates
+case</td>
+</tr>
+<tr class="even">
+<td>Opportunity context</td>
+<td>Salesforce -&gt; Workspace</td>
+<td>Show active opportunities/contracts on ticket sidebar</td>
+</tr>
+<tr class="odd">
+<td>Activity logging</td>
+<td>Workspace -&gt; Salesforce</td>
+<td>Log ticket interactions as Salesforce activities</td>
+</tr>
+<tr class="even">
+<td>Webhook events</td>
+<td>Salesforce -&gt; Workspace</td>
+<td>Outbound messages via Salesforce Workflow Rules or Platform
+Events</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Auth:</strong> OAuth2 (Connected App — Web Server Flow)
+<strong>Env vars:</strong> <code>SALESFORCE_CLIENT_ID</code>,
+<code>SALESFORCE_CLIENT_SECRET</code>,
+<code>SALESFORCE_LOGIN_URL</code>,
+<code>SALESFORCE_REDIRECT_URI</code></p>
+<hr />
+<h3 id="slack-communication">3.4 Slack (Communication)</h3>
+<p><strong>Priority:</strong> Medium <strong>API:</strong> Slack Web API
++ Events API</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 27%" />
+<col style="width: 33%" />
+<col style="width: 39%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Feature</th>
+<th>Direction</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Ticket notifications</td>
+<td>Workspace -&gt; Slack</td>
+<td>Post to channel when ticket created/updated/escalated</td>
+</tr>
+<tr class="even">
+<td>Create ticket from Slack</td>
+<td>Slack -&gt; Workspace</td>
+<td>Slash command or message action to create a ticket</td>
+</tr>
+<tr class="odd">
+<td>Thread sync</td>
+<td>Bidirectional</td>
+<td>Slack thread replies become ticket messages</td>
+</tr>
+<tr class="even">
+<td>Agent alerts</td>
+<td>Workspace -&gt; Slack</td>
+<td>DM agents on assignment, SLA breach</td>
+</tr>
+<tr class="odd">
+<td>Status updates</td>
+<td>Workspace -&gt; Slack</td>
+<td>Ticket resolved/closed notifications</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Auth:</strong> Slack App (Bot token + Event subscriptions)
+<strong>Env vars:</strong> <code>SLACK_BOT_TOKEN</code>,
+<code>SLACK_SIGNING_SECRET</code>, <code>SLACK_APP_ID</code></p>
+<hr />
+<h3 id="microsoft-teams-communication">3.5 Microsoft Teams
+(Communication)</h3>
+<p><strong>Priority:</strong> High (already partially implemented via
+teamsNotifier.js) <strong>API:</strong> Microsoft Graph API + Bot
+Framework</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 27%" />
+<col style="width: 33%" />
+<col style="width: 39%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Feature</th>
+<th>Direction</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Ticket notifications</td>
+<td>Workspace -&gt; Teams</td>
+<td>Adaptive cards in Teams channels</td>
+</tr>
+<tr class="even">
+<td>Create ticket from Teams</td>
+<td>Teams -&gt; Workspace</td>
+<td>Bot command or message extension</td>
+</tr>
+<tr class="odd">
+<td>Agent alerts</td>
+<td>Workspace -&gt; Teams</td>
+<td>DM agents on assignment</td>
+</tr>
+<tr class="even">
+<td>Approval workflows</td>
+<td>Bidirectional</td>
+<td>Approve/reject actions directly in Teams</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Auth:</strong> Azure AD app registration (already in place)
+<strong>Env vars:</strong> <code>TEAMS_BOT_ID</code>,
+<code>TEAMS_BOT_SECRET</code>, existing Azure AD vars</p>
+<hr />
+<h3 id="outlook-webmail-email-client">3.6 Outlook Webmail (Email
+Client)</h3>
+<p><strong>Priority:</strong> High (foundation already exists via
+emailIngestion.js) <strong>API:</strong> Microsoft Graph API v1.0 (Mail
+endpoints)</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 27%" />
+<col style="width: 33%" />
+<col style="width: 39%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Feature</th>
+<th>Direction</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Inbox view</td>
+<td>Graph -&gt; Workspace</td>
+<td>Browse inbox, sent, drafts, and custom folders per shared
+mailbox</td>
+</tr>
+<tr class="even">
+<td>Read emails</td>
+<td>Graph -&gt; Workspace</td>
+<td>View full email with HTML rendering, inline images, and
+attachments</td>
+</tr>
+<tr class="odd">
+<td>Compose &amp; send</td>
+<td>Workspace -&gt; Graph</td>
+<td>Compose new emails with rich text editor, attachments, CC/BCC</td>
+</tr>
+<tr class="even">
+<td>Reply / Reply All / Forward</td>
+<td>Workspace -&gt; Graph</td>
+<td>Reply to emails directly from Workspace, maintaining thread</td>
+</tr>
+<tr class="odd">
+<td>Send from ticket</td>
+<td>Workspace -&gt; Graph</td>
+<td>Send email replies to requester from ticket detail page</td>
+</tr>
+<tr class="even">
+<td>Folder management</td>
+<td>Bidirectional</td>
+<td>Create, rename, move emails between folders</td>
+</tr>
+<tr class="odd">
+<td>Search</td>
+<td>Graph -&gt; Workspace</td>
+<td>Full-text search across mailbox messages</td>
+</tr>
+<tr class="even">
+<td>Signature management</td>
+<td>Config</td>
+<td>Per-agent or per-channel email signatures</td>
+</tr>
+<tr class="odd">
+<td>Email templates</td>
+<td>Config</td>
+<td>Predefined response templates for common replies</td>
+</tr>
+<tr class="even">
+<td>Shared mailbox support</td>
+<td>Config</td>
+<td>Multiple shared mailboxes (e.g., support@, info@, billing@)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Auth:</strong> Azure AD (already in place — extend with
+<code>Mail.Send</code>, <code>Mail.ReadWrite</code> permissions)
+<strong>Existing code:</strong>
+<code>backend/src/services/emailIngestion.js</code> (polling + ticket
+creation), <code>email_channels</code> table <strong>Env vars:</strong>
+Uses existing Azure AD credentials (<code>AZURE_TENANT_ID</code>,
+<code>AZURE_CLIENT_ID</code>, <code>AZURE_CLIENT_SECRET</code>)</p>
+<p><strong>Frontend components:</strong></p>
+<pre><code>frontend/src/
+  pages/
+    MailboxPage.jsx              # Main email client view (inbox, folders, reading pane)
+    ComposeEmailPage.jsx         # New email composition
+  components/mail/
+    MailboxSidebar.jsx           # Folder tree (Inbox, Sent, Drafts, custom)
+    EmailList.jsx                # Email list with preview, search, pagination
+    EmailViewer.jsx              # Full email render (HTML safe, inline images)
+    ComposeEditor.jsx            # Rich text editor with attachments
+    SignatureEditor.jsx          # Manage email signatures</code></pre>
+<hr />
+<h3 id="cx-phone-system">3.7 3CX (Phone System)</h3>
+<p><strong>Priority:</strong> High (already in progress)
+<strong>API:</strong> 3CX API + Call Control API</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 27%" />
+<col style="width: 33%" />
+<col style="width: 39%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Feature</th>
+<th>Direction</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Call logging</td>
+<td>3CX -&gt; Workspace</td>
+<td>Auto-log calls as ticket activities</td>
+</tr>
+<tr class="even">
+<td>Click-to-call</td>
+<td>Workspace -&gt; 3CX</td>
+<td>Initiate calls from ticket/contact</td>
+</tr>
+<tr class="odd">
+<td>Caller lookup</td>
+<td>3CX -&gt; Workspace</td>
+<td>Screen pop with caller’s open tickets</td>
+</tr>
+<tr class="even">
+<td>Call recording link</td>
+<td>3CX -&gt; Workspace</td>
+<td>Attach recording URL to ticket</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Existing files:</strong>
+<code>backend/src/services/3cxApi.js</code>,
+<code>calls.controller.js</code>, <code>calls.routes.js</code>
+<strong>Status:</strong> Partially implemented</p>
+<hr />
+<h2 id="implementation-phases">4. Implementation Phases</h2>
+<blockquote>
+<p><strong>Team:</strong> Solo developer + AI assistant (Claude)
+<strong>Total estimated duration:</strong> 13-17 weeks
+<strong>Recommended start order:</strong> Foundation -&gt; Outlook -&gt;
+Teams/3CX -&gt; HubSpot/Asana -&gt; Salesforce/Slack -&gt; Polish Phases
+are ordered by existing code leverage and daily agent impact.</p>
+</blockquote>
+<h3 id="phase-1-foundation-week-1">Phase 1 — Foundation (Week 1)</h3>
+<p><strong>Estimated effort:</strong> 1 week | <strong>Risk:</strong>
+Low <strong>Rationale:</strong> Migration patterns and admin page
+patterns already established in codebase. Scaffold and go.</p>
+<ul class="task-list">
+<li><label><input type="checkbox" />Create <code>integrations</code>
+database migration (tables listed in 2.2)</label></li>
+<li><label><input type="checkbox" />Build integration framework
+(<code>common/</code> helpers: OAuth, webhook verify, sync
+queue)</label></li>
+<li><label><input type="checkbox" />Build Admin Integrations UI (list,
+enable/disable, configure)</label></li>
+<li><label><input type="checkbox" />Encrypted credential storage for API
+keys/tokens</label></li>
+</ul>
+<h3 id="phase-2-outlook-webmail-week-2-4">Phase 2 — Outlook Webmail
+(Week 2-4)</h3>
+<p><strong>Estimated effort:</strong> 2-3 weeks | <strong>Risk:</strong>
+Low-Medium <strong>Rationale:</strong> Highest agent productivity win.
+Graph API auth and email ingestion already exist — extend, don’t
+rebuild. The bulk of the work is the frontend email client UI.</p>
+<ul class="task-list">
+<li><label><input type="checkbox" />Add <code>Mail.Send</code> and
+<code>Mail.ReadWrite</code> permissions to Azure AD app</label></li>
+<li><label><input type="checkbox" />Build Graph API mail service (list
+messages, get message, send, reply, forward)</label></li>
+<li><label><input type="checkbox" />Build folder listing and navigation
+endpoints</label></li>
+<li><label><input type="checkbox" />Build MailboxPage UI with folder
+sidebar, email list, and reading pane</label></li>
+<li><label><input type="checkbox" />Build ComposeEditor with rich text,
+attachments, CC/BCC</label></li>
+<li><label><input type="checkbox" />Reply / Reply All / Forward from
+email viewer</label></li>
+<li><label><input type="checkbox" />Send-from-ticket integration on
+TicketDetailPage</label></li>
+<li><label><input type="checkbox" />Email search endpoint and
+UI</label></li>
+<li><label><input type="checkbox" />Signature management (per-agent and
+per-channel)</label></li>
+<li><label><input type="checkbox" />Email templates for common
+responses</label></li>
+</ul>
+<h3 id="phase-3-teams-enhancement-3cx-completion-week-5-6">Phase 3 —
+Teams Enhancement + 3CX Completion (Week 5-6)</h3>
+<p><strong>Estimated effort:</strong> 1-2 weeks | <strong>Risk:</strong>
+Low <strong>Rationale:</strong> Both have partial implementations
+already. Teams notifier exists, 3CX service/routes exist. Finish what’s
+started before adding new integrations.</p>
+<ul class="task-list">
+<li><label><input type="checkbox" />Extend existing Teams notifier to
+full bot integration</label></li>
+<li><label><input type="checkbox" />Teams adaptive cards with action
+buttons</label></li>
+<li><label><input type="checkbox" />Complete 3CX call logging and screen
+pop</label></li>
+<li><label><input type="checkbox" />Click-to-call from ticket
+detail</label></li>
+</ul>
+<h3 id="phase-4-hubspot-asana-week-7-10">Phase 4 — HubSpot + Asana (Week
+7-10)</h3>
+<p><strong>Estimated effort:</strong> 3-4 weeks | <strong>Risk:</strong>
+Medium <strong>Rationale:</strong> Two entirely new integrations from
+scratch. OAuth flows, API clients, bidirectional sync, webhook handlers,
+and UI components all need building. HubSpot API is well-documented;
+Asana webhooks require careful handling.</p>
+<ul class="task-list">
+<li><label><input type="checkbox" />HubSpot OAuth2 flow and connection
+test</label></li>
+<li><label><input type="checkbox" />HubSpot contact/company sync
+(inbound)</label></li>
+<li><label><input type="checkbox" />HubSpot ticket activity logging
+(outbound)</label></li>
+<li><label><input type="checkbox" />HubSpot webhook handler</label></li>
+<li><label><input type="checkbox" />Asana OAuth2 flow and connection
+test</label></li>
+<li><label><input type="checkbox" />Asana task creation from
+ticket</label></li>
+<li><label><input type="checkbox" />Asana bidirectional status
+sync</label></li>
+<li><label><input type="checkbox" />Asana webhook handler and comment
+sync</label></li>
+</ul>
+<h3 id="phase-5-salesforce-slack-week-11-14">Phase 5 — Salesforce +
+Slack (Week 11-14)</h3>
+<p><strong>Estimated effort:</strong> 3-4 weeks | <strong>Risk:</strong>
+Medium-High <strong>Rationale:</strong> Salesforce API is the most
+complex integration (SOQL queries, bulk API, metadata). Slack is
+straightforward but requires Slack app review if distributed. Both are
+new from scratch.</p>
+<ul class="task-list">
+<li><label><input type="checkbox" />Salesforce Connected App setup and
+OAuth2 flow</label></li>
+<li><label><input type="checkbox" />Salesforce contact/account sync
+(inbound)</label></li>
+<li><label><input type="checkbox" />Salesforce case creation and
+bidirectional status sync</label></li>
+<li><label><input type="checkbox" />Salesforce activity logging
+(outbound)</label></li>
+<li><label><input type="checkbox" />Slack app setup and ticket
+notification channels</label></li>
+<li><label><input type="checkbox" />Slack slash command for ticket
+creation</label></li>
+<li><label><input type="checkbox" />Slack thread-to-ticket
+sync</label></li>
+</ul>
+<h3 id="phase-6-polish-admin-controls-week-15-17">Phase 6 — Polish +
+Admin Controls (Week 15-17)</h3>
+<p><strong>Estimated effort:</strong> 1-2 weeks | <strong>Risk:</strong>
+Low <strong>Rationale:</strong> Cross-cutting concerns that improve all
+integrations. Can be partially done during earlier phases as patterns
+emerge.</p>
+<ul class="task-list">
+<li><label><input type="checkbox" />Field mapping editor (map helpdesk
+fields to external fields)</label></li>
+<li><label><input type="checkbox" />Sync log viewer and error
+reporting</label></li>
+<li><label><input type="checkbox" />Per-integration toggle and health
+check dashboard</label></li>
+<li><label><input type="checkbox" />Rate limiting and retry logic for
+all integrations</label></li>
+<li><label><input type="checkbox" />Documentation and agent training
+materials</label></li>
+</ul>
+<hr />
+<h2 id="timeline-summary">4.1 Timeline Summary</h2>
+<table>
+<colgroup>
+<col style="width: 12%" />
+<col style="width: 21%" />
+<col style="width: 12%" />
+<col style="width: 14%" />
+<col style="width: 10%" />
+<col style="width: 27%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Phase</th>
+<th>Integration</th>
+<th>Weeks</th>
+<th>Effort</th>
+<th>Risk</th>
+<th>Existing Code</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>Foundation</td>
+<td>1</td>
+<td>1 week</td>
+<td>Low</td>
+<td>Migration + admin patterns</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>Outlook Webmail</td>
+<td>2-4</td>
+<td>2-3 weeks</td>
+<td>Low-Med</td>
+<td>Graph API auth, emailIngestion.js</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>Teams + 3CX</td>
+<td>5-6</td>
+<td>1-2 weeks</td>
+<td>Low</td>
+<td>teamsNotifier.js, 3cxApi.js</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>HubSpot + Asana</td>
+<td>7-10</td>
+<td>3-4 weeks</td>
+<td>Medium</td>
+<td>None (new)</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>Salesforce + Slack</td>
+<td>11-14</td>
+<td>3-4 weeks</td>
+<td>Med-High</td>
+<td>None (new)</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>Polish</td>
+<td>15-17</td>
+<td>1-2 weeks</td>
+<td>Low</td>
+<td>Built during phases 1-5</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td><strong>Total</strong></td>
+<td></td>
+<td><strong>13-17 weeks</strong></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Best case:</strong> 13 weeks (~3 months) <strong>Realistic
+case:</strong> 15 weeks (~3.5 months) <strong>Worst case:</strong> 17
+weeks (~4 months) — accounts for external blockers (API access, app
+approvals, credential delays)</p>
+<hr />
+<h2 id="shared-requirements">5. Shared Requirements</h2>
+<table>
+<colgroup>
+<col style="width: 59%" />
+<col style="width: 40%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Requirement</th>
+<th>Details</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Auth</strong></td>
+<td>All OAuth tokens stored encrypted in DB; refresh handled
+automatically</td>
+</tr>
+<tr class="even">
+<td><strong>Webhooks</strong></td>
+<td>Signature verification on all incoming webhooks; replay
+protection</td>
+</tr>
+<tr class="odd">
+<td><strong>Sync</strong></td>
+<td>Background job queue (node-cron or Bull) for retries and batch
+sync</td>
+</tr>
+<tr class="even">
+<td><strong>Logging</strong></td>
+<td>All sync events logged to <code>integration_sync_log</code> for
+auditing</td>
+</tr>
+<tr class="odd">
+<td><strong>Error handling</strong></td>
+<td>Graceful degradation — integration failure must not break core
+helpdesk</td>
+</tr>
+<tr class="even">
+<td><strong>Rate limits</strong></td>
+<td>Respect API rate limits; exponential backoff on 429 responses</td>
+</tr>
+<tr class="odd">
+<td><strong>Admin UI</strong></td>
+<td>Enable/disable per integration; test connection button; view sync
+status</td>
+</tr>
+<tr class="even">
+<td><strong>Permissions</strong></td>
+<td>Only admin role can configure integrations</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="environment-variables-summary">6. Environment Variables
+Summary</h2>
+<pre class="env"><code># HubSpot
+HUBSPOT_CLIENT_ID=
+HUBSPOT_CLIENT_SECRET=
+HUBSPOT_ACCESS_TOKEN=
+
+# Asana
+ASANA_CLIENT_ID=
+ASANA_CLIENT_SECRET=
+ASANA_ACCESS_TOKEN=
+
+# Salesforce
+SALESFORCE_CLIENT_ID=
+SALESFORCE_CLIENT_SECRET=
+SALESFORCE_LOGIN_URL=
+SALESFORCE_REDIRECT_URI=
+
+# Slack
+SLACK_BOT_TOKEN=
+SLACK_SIGNING_SECRET=
+SLACK_APP_ID=
+
+# Teams (extend existing)
+TEAMS_BOT_ID=
+TEAMS_BOT_SECRET=
+
+# 3CX (existing)
+CX3_API_URL=
+CX3_API_KEY=</code></pre>
+<hr />
+<h2 id="open-questions">7. Open Questions</h2>
+<ol type="1">
+<li>Which HubSpot instance/portal will be used? (needed for OAuth app
+setup)</li>
+<li>Asana — which workspace and projects should map to which
+departments?</li>
+<li>Salesforce — which org (Production/Sandbox)? Which objects to sync
+(Contacts, Accounts, Cases, Opportunities)?</li>
+<li>Slack — dedicated channel per department or single helpdesk
+channel?</li>
+<li>Teams — which teams/channels for notifications?</li>
+<li>Outlook — which shared mailboxes should be available? (e.g.,
+support@, info@, billing@)</li>
+<li>Outlook — should agents see only their assigned mailboxes or all
+shared mailboxes?</li>
+<li>Priority order if timeline is compressed — which integrations are
+must-have vs. nice-to-have?</li>
+</ol>
+<hr />
+<h2 id="dependencies">8. Dependencies</h2>
+<ul>
+<li>Node.js packages needed: <code>@hubspot/api-client</code>,
+<code>asana</code>, <code>jsforce</code> (Salesforce),
+<code>@slack/web-api</code>, <code>@slack/events-api</code>,
+<code>botbuilder</code> (Teams), <code>bull</code> or
+<code>node-cron</code> (job queue)</li>
+<li>Azure AD app registration updates: add <code>Mail.Send</code>,
+<code>Mail.ReadWrite</code> permissions (for Outlook webmail) and Bot
+registration (for Teams)</li>
+<li>Frontend: rich text editor package (e.g., <code>@tiptap/react</code>
+or <code>react-quill</code>) for email compose</li>
+<li>Frontend: HTML email sanitizer (e.g., <code>dompurify</code>) for
+safe email rendering</li>
+<li>External admin access to HubSpot, Asana, Salesforce, Slack
+workspaces for app creation/OAuth setup</li>
+</ul>
+</body></html>

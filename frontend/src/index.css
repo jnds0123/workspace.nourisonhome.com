@@ -1,0 +1,131 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    @apply bg-gray-50 text-gray-900 antialiased;
+    font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    @apply bg-gray-100;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply bg-gray-300 rounded-full;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-gray-400;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .btn-primary {
+    @apply btn bg-blue-600 text-white hover:bg-blue-700 focus:ring-blue-500;
+  }
+
+  .btn-secondary {
+    @apply btn bg-white text-gray-700 border border-gray-300 hover:bg-gray-50 focus:ring-blue-500;
+  }
+
+  .btn-danger {
+    @apply btn bg-red-600 text-white hover:bg-red-700 focus:ring-red-500;
+  }
+
+  .btn-ghost {
+    @apply btn text-gray-600 hover:bg-gray-100 hover:text-gray-900 focus:ring-gray-300;
+  }
+
+  .input {
+    @apply block w-full px-3 py-2 text-sm border border-gray-300 rounded-lg bg-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors;
+  }
+
+  .input-error {
+    @apply border-red-300 focus:ring-red-500;
+  }
+
+  .label {
+    @apply block text-sm font-medium text-gray-700 mb-1;
+  }
+
+  .card {
+    @apply bg-white rounded-xl border border-gray-200 shadow-sm;
+  }
+
+  .badge {
+    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium;
+  }
+
+  .table-th {
+    @apply px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider bg-gray-50;
+  }
+
+  .table-td {
+    @apply px-4 py-3 text-sm text-gray-900;
+  }
+
+  .sidebar-link {
+    @apply flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg transition-colors text-gray-600 hover:bg-gray-100 hover:text-gray-900;
+  }
+
+  .sidebar-link.active {
+    @apply bg-blue-50 text-blue-700 hover:bg-blue-50;
+  }
+}
+
+/* Dark mode (midnight) — global Tailwind class overrides */
+
+/* Text colors */
+.dark .text-gray-900 { color: rgb(249 250 251); }   /* → gray-50  */
+.dark .text-gray-800 { color: rgb(243 244 246); }   /* → gray-100 */
+.dark .text-gray-700 { color: rgb(229 231 235); }   /* → gray-200 */
+.dark .text-gray-600 { color: rgb(209 213 219); }   /* → gray-300 */
+.dark .text-gray-500 { color: rgb(156 163 175); }   /* → gray-400 */
+
+/* Backgrounds */
+.dark .bg-white     { background-color: rgb(31 41 55);  }  /* → gray-800 */
+.dark .bg-gray-50   { background-color: rgb(17 24 39);  }  /* → gray-900 */
+.dark .bg-gray-100  { background-color: rgb(31 41 55);  }  /* → gray-800 */
+.dark .bg-gray-200  { background-color: rgb(55 65 81);  }  /* → gray-700 */
+
+/* Borders */
+.dark .border-gray-100 { border-color: rgb(55 65 81);  }   /* → gray-700 */
+.dark .border-gray-200 { border-color: rgb(55 65 81);  }   /* → gray-700 */
+.dark .border-gray-300 { border-color: rgb(75 85 99);  }   /* → gray-600 */
+.dark .divide-gray-200 > :not([hidden]) ~ :not([hidden]) { border-color: rgb(55 65 81); }
+
+/* Hover states */
+.dark .hover\:bg-gray-50:hover  { background-color: rgb(31 41 55);  }
+.dark .hover\:bg-gray-100:hover { background-color: rgb(55 65 81);  }
+
+/* Scrollbar */
+.dark ::-webkit-scrollbar-track { background-color: rgb(31 41 55); }
+.dark ::-webkit-scrollbar-thumb { background-color: rgb(75 85 99); }
+
+/* Custom component class overrides */
+.dark body           { color: rgb(243 244 246); background-color: rgb(17 24 39); }
+.dark .btn-secondary { @apply bg-gray-700 text-gray-200 border-gray-600 hover:bg-gray-600; }
+.dark .btn-ghost     { @apply text-gray-300 hover:bg-gray-700 hover:text-white; }
+.dark .input         { @apply bg-gray-700 border-gray-600 text-gray-100 placeholder-gray-500; }
+.dark .label         { color: rgb(209 213 219); }
+.dark .card          { @apply bg-gray-800 border-gray-700; }
+.dark .table-th      { background-color: rgb(31 41 55); color: rgb(156 163 175); }
+.dark .table-td      { color: rgb(229 231 235); }
+.dark .sidebar-link  { @apply text-gray-300 hover:bg-gray-700 hover:text-white; }
+.dark .sidebar-link.active { @apply bg-blue-900/50 text-blue-400 hover:bg-blue-900/50; }
+.dark .badge         { border: 1px solid rgb(75 85 99); }

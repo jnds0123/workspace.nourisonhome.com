@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>SIP Softphone Implementation Guide</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+    :root { --primary: #1a56db; --bg: #ffffff; --fg: #1f2937; --muted: #6b7280; --border: #e5e7eb; --code-bg: #f3f4f6; --table-stripe: #f9fafb; }
+    * { box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; color: var(--fg); line-height: 1.7; max-width: 960px; margin: 0 auto; padding: 2rem 1.5rem; background: var(--bg); }
+    h1 { font-size: 2rem; border-bottom: 3px solid var(--primary); padding-bottom: 0.5rem; margin-top: 2.5rem; color: var(--primary); }
+    h2 { font-size: 1.5rem; border-bottom: 1px solid var(--border); padding-bottom: 0.4rem; margin-top: 2.5rem; color: #111827; }
+    h3 { font-size: 1.2rem; margin-top: 2rem; color: #374151; }
+    h4 { font-size: 1.05rem; margin-top: 1.5rem; color: #4b5563; }
+    a { color: var(--primary); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code { font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; font-size: 0.88em; background: var(--code-bg); padding: 0.15em 0.4em; border-radius: 4px; }
+    pre { background: #1e293b; color: #e2e8f0; padding: 1rem 1.25rem; border-radius: 8px; overflow-x: auto; line-height: 1.5; font-size: 0.88rem; }
+    pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
+    table { width: 100%; border-collapse: collapse; margin: 1.25rem 0; font-size: 0.92rem; }
+    th { background: var(--primary); color: white; text-align: left; padding: 0.6rem 0.8rem; font-weight: 600; }
+    td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--border); }
+    tr:nth-child(even) { background: var(--table-stripe); }
+    blockquote { border-left: 4px solid var(--primary); margin: 1.25rem 0; padding: 0.5rem 1rem; background: #eff6ff; color: #1e40af; border-radius: 0 6px 6px 0; }
+    nav#TOC { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 1.25rem 1.5rem; margin-bottom: 2rem; }
+    nav#TOC > ul { margin: 0; padding-left: 0; }
+    nav#TOC ul { list-style: none; padding-left: 1.25rem; }
+    nav#TOC > ul > li { padding-left: 0; }
+    nav#TOC li { margin: 0.3rem 0; }
+    nav#TOC a { color: var(--fg); font-size: 0.92rem; }
+    nav#TOC a:hover { color: var(--primary); }
+    nav#TOC::before { content: 'Table of Contents'; font-weight: 700; font-size: 1.1rem; display: block; margin-bottom: 0.75rem; color: var(--primary); }
+    .title { font-size: 2.2rem; color: var(--primary); margin-bottom: 0; border: none; }
+    .subtitle { color: var(--muted); font-size: 1rem; margin-top: 0.25rem; }
+    hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+    strong { color: #111827; }
+    @media print { body { max-width: 100%; } pre { white-space: pre-wrap; } nav#TOC { break-after: page; } }
+    @media (max-width: 640px) { body { padding: 1rem; } h1 { font-size: 1.5rem; } h2 { font-size: 1.25rem; } }
+  </style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">SIP Softphone Implementation Guide</h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sip-softphone-implementation-guide"
+id="toc-sip-softphone-implementation-guide">SIP Softphone Implementation
+Guide</a>
+<ul>
+<li><a href="#table-of-contents" id="toc-table-of-contents">Table of
+Contents</a></li>
+<li><a href="#overview" id="toc-overview">1. Overview</a>
+<ul>
+<li><a href="#key-technologies" id="toc-key-technologies">Key
+Technologies</a></li>
+</ul></li>
+<li><a href="#the-problem-why-3cx-websocket-doesnt-work-directly"
+id="toc-the-problem-why-3cx-websocket-doesnt-work-directly">2. The
+Problem: Why 3CX WebSocket Doesn’t Work Directly</a>
+<ul>
+<li><a href="#the-solution-sip-proxy-architecture"
+id="toc-the-solution-sip-proxy-architecture">The Solution: SIP Proxy
+Architecture</a></li>
+</ul></li>
+<li><a href="#architecture-signal-flow"
+id="toc-architecture-signal-flow">3. Architecture &amp; Signal Flow</a>
+<ul>
+<li><a href="#signaling-path-sip-messages"
+id="toc-signaling-path-sip-messages">Signaling Path (SIP
+messages)</a></li>
+<li><a href="#media-path-audiortp" id="toc-media-path-audiortp">Media
+Path (audio/RTP)</a></li>
+</ul></li>
+<li><a href="#software-components" id="toc-software-components">4.
+Software Components</a>
+<ul>
+<li><a href="#nginx-tls-websocket-proxy"
+id="toc-nginx-tls-websocket-proxy">4.1 Nginx (TLS + WebSocket
+Proxy)</a></li>
+<li><a href="#kamailio-sip-proxy" id="toc-kamailio-sip-proxy">4.2
+Kamailio (SIP Proxy)</a></li>
+<li><a href="#rtpengine-media-relay" id="toc-rtpengine-media-relay">4.3
+rtpengine (Media Relay)</a></li>
+<li><a href="#sip.js-browser-sip-library"
+id="toc-sip.js-browser-sip-library">4.4 SIP.js (Browser SIP
+Library)</a></li>
+</ul></li>
+<li><a href="#step-by-step-setup" id="toc-step-by-step-setup">5.
+Step-by-Step Setup</a>
+<ul>
+<li><a href="#nginx-configuration" id="toc-nginx-configuration">5.1
+Nginx Configuration</a></li>
+<li><a href="#kamailio-sip-proxy-1" id="toc-kamailio-sip-proxy-1">5.2
+Kamailio SIP Proxy</a></li>
+<li><a href="#rtpengine-media-relay-1"
+id="toc-rtpengine-media-relay-1">5.3 rtpengine Media Relay</a></li>
+<li><a href="#cx-pbx-configuration" id="toc-cx-pbx-configuration">5.4
+3CX PBX Configuration</a></li>
+<li><a href="#backend-agent-sip-extension"
+id="toc-backend-agent-sip-extension">5.5 Backend: Agent SIP
+Extension</a></li>
+<li><a href="#frontend-sip.js-client-ui"
+id="toc-frontend-sip.js-client-ui">5.6 Frontend: SIP.js Client &amp;
+UI</a></li>
+</ul></li>
+<li><a href="#configuration-files-reference"
+id="toc-configuration-files-reference">6. Configuration Files
+Reference</a></li>
+<li><a href="#frontend-component-architecture"
+id="toc-frontend-component-architecture">7. Frontend Component
+Architecture</a>
+<ul>
+<li><a href="#state-management-zustand"
+id="toc-state-management-zustand">State Management (Zustand)</a></li>
+<li><a href="#component-tree" id="toc-component-tree">Component
+Tree</a></li>
+<li><a href="#sip-client-api" id="toc-sip-client-api">SIP Client
+API</a></li>
+<li><a href="#credential-storage" id="toc-credential-storage">Credential
+Storage</a></li>
+</ul></li>
+<li><a href="#how-sip-registration-works"
+id="toc-how-sip-registration-works">8. How SIP Registration
+Works</a></li>
+<li><a href="#how-a-call-works-end-to-end"
+id="toc-how-a-call-works-end-to-end">9. How a Call Works
+(End-to-End)</a>
+<ul>
+<li><a href="#outbound-call" id="toc-outbound-call">Outbound
+Call</a></li>
+<li><a href="#inbound-call" id="toc-inbound-call">Inbound Call</a></li>
+</ul></li>
+<li><a href="#security-considerations"
+id="toc-security-considerations">10. Security Considerations</a>
+<ul>
+<li><a href="#credential-handling"
+id="toc-credential-handling">Credential Handling</a></li>
+<li><a href="#transport-security" id="toc-transport-security">Transport
+Security</a></li>
+<li><a href="#origin-validation" id="toc-origin-validation">Origin
+Validation</a></li>
+<li><a href="#nginx-headers" id="toc-nginx-headers">Nginx
+Headers</a></li>
+</ul></li>
+<li><a href="#troubleshooting" id="toc-troubleshooting">11.
+Troubleshooting</a>
+<ul>
+<li><a href="#registration-fails-with-websocket-1006"
+id="toc-registration-fails-with-websocket-1006">Registration Fails with
+WebSocket 1006</a></li>
+<li><a href="#registration-fails-no-response-from-3cx"
+id="toc-registration-fails-no-response-from-3cx">Registration Fails (No
+Response from 3CX)</a></li>
+<li><a href="#registration-gets-403-or-401"
+id="toc-registration-gets-403-or-401">Registration Gets 403 or
+401</a></li>
+<li><a href="#no-audio-after-call-connects"
+id="toc-no-audio-after-call-connects">No Audio After Call
+Connects</a></li>
+<li><a href="#widget-not-appearing" id="toc-widget-not-appearing">Widget
+Not Appearing</a></li>
+<li><a href="#kamailio-wont-start" id="toc-kamailio-wont-start">Kamailio
+Won’t Start</a></li>
+<li><a href="#service-management-commands"
+id="toc-service-management-commands">Service Management
+Commands</a></li>
+</ul></li>
+<li><a href="#known-limitations" id="toc-known-limitations">12. Known
+Limitations</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="sip-softphone-implementation-guide">SIP Softphone Implementation
+Guide</h1>
+<p><strong>Nourison IT Helpdesk - Browser-Based WebRTC
+Softphone</strong></p>
+<p>Date: March 5, 2026 Server: Azure VM (<code>20.51.210.213</code> /
+<code>172.18.0.4</code>) Domains: <code>deskpro.nourison.net</code>,
+<code>workspace.nourison.com</code></p>
+<hr />
+<h2 id="table-of-contents">Table of Contents</h2>
+<ol type="1">
+<li><a href="#1-overview">Overview</a></li>
+<li><a href="#2-the-problem-why-3cx-websocket-doesnt-work-directly">The
+Problem: Why 3CX WebSocket Doesn’t Work Directly</a></li>
+<li><a href="#3-architecture--signal-flow">Architecture &amp; Signal
+Flow</a></li>
+<li><a href="#4-software-components">Software Components</a></li>
+<li><a href="#5-step-by-step-setup">Step-by-Step Setup</a>
+<ul>
+<li><a href="#51-nginx-configuration">5.1 Nginx Configuration</a></li>
+<li><a href="#52-kamailio-sip-proxy">5.2 Kamailio SIP Proxy</a></li>
+<li><a href="#53-rtpengine-media-relay">5.3 rtpengine Media
+Relay</a></li>
+<li><a href="#54-3cx-pbx-configuration">5.4 3CX PBX
+Configuration</a></li>
+<li><a href="#55-backend-agent-sip-extension">5.5 Backend: Agent SIP
+Extension</a></li>
+<li><a href="#56-frontend-sipjs-client--ui">5.6 Frontend: SIP.js Client
+&amp; UI</a></li>
+</ul></li>
+<li><a href="#6-configuration-files-reference">Configuration Files
+Reference</a></li>
+<li><a href="#7-frontend-component-architecture">Frontend Component
+Architecture</a></li>
+<li><a href="#8-how-sip-registration-works">How SIP Registration
+Works</a></li>
+<li><a href="#9-how-a-call-works-end-to-end">How a Call Works
+(End-to-End)</a></li>
+<li><a href="#10-security-considerations">Security
+Considerations</a></li>
+<li><a href="#11-troubleshooting">Troubleshooting</a></li>
+<li><a href="#12-known-limitations">Known Limitations</a></li>
+</ol>
+<hr />
+<h2 id="overview">1. Overview</h2>
+<p>The helpdesk application includes a browser-based SIP softphone that
+allows agents to make and receive phone calls directly from the web
+interface, without needing the 3CX desktop application or a physical IP
+phone.</p>
+<p>The softphone appears as a <strong>floating widget</strong>
+(bottom-right corner) on all pages. When an agent enters their SIP
+credentials, the browser registers as a SIP endpoint with the 3CX PBX
+server (<code>ccs.nourison.net</code>) through a local proxy chain.</p>
+<h3 id="key-technologies">Key Technologies</h3>
+<table>
+<thead>
+<tr class="header">
+<th>Component</th>
+<th>Version</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>SIP.js</td>
+<td>0.21.2</td>
+<td>Browser SIP/WebRTC library</td>
+</tr>
+<tr class="even">
+<td>Nginx</td>
+<td>1.24.0</td>
+<td>TLS termination, WebSocket proxy</td>
+</tr>
+<tr class="odd">
+<td>Kamailio</td>
+<td>5.7.4</td>
+<td>SIP proxy (WebSocket-to-TCP bridge)</td>
+</tr>
+<tr class="even">
+<td>rtpengine</td>
+<td>11.5.1</td>
+<td>Media relay (DTLS-SRTP to RTP bridge)</td>
+</tr>
+<tr class="odd">
+<td>3CX</td>
+<td>v20</td>
+<td>PBX server (SIP TCP on port 5060)</td>
+</tr>
+<tr class="even">
+<td>Node.js</td>
+<td>20.20.0</td>
+<td>Backend API server</td>
+</tr>
+<tr class="odd">
+<td>React + Zustand</td>
+<td>-</td>
+<td>Frontend UI and state management</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="the-problem-why-3cx-websocket-doesnt-work-directly">2. The
+Problem: Why 3CX WebSocket Doesn’t Work Directly</h2>
+<p>3CX v20 does <strong>NOT</strong> expose standard SIP over WebSocket.
+Its built-in web client at <code>/webclient</code> uses a
+<strong>proprietary protocol</strong>:</p>
+<ul>
+<li>Connects to
+<code>wss://ccs.nourison.net/ws/webclient?pass=...&amp;sessionId=...</code></li>
+<li>Uses <strong>Protocol Buffers (protobuf)</strong> encoded binary
+messages, not SIP text</li>
+<li>Has its own message IDs: Login (100), LoginInfo (200), WebRTC
+registration (163), WebRTC call (164), MakeCall (119), etc.</li>
+<li>Requires session authentication via the 3CX API, not standard SIP
+REGISTER</li>
+</ul>
+<p>This means <strong>SIP.js cannot connect directly to 3CX’s WebSocket
+endpoint</strong>. Any attempt results in a WebSocket error code 1006
+(abnormal closure) because 3CX expects protobuf messages, not SIP.</p>
+<h3 id="the-solution-sip-proxy-architecture">The Solution: SIP Proxy
+Architecture</h3>
+<p>We deploy <strong>Kamailio</strong> as an intermediary that: 1.
+Accepts standard SIP over WebSocket from the browser (SIP.js) 2.
+Translates and relays SIP messages to 3CX via standard SIP over TCP
+(port 5060) 3. Uses <strong>rtpengine</strong> to bridge the media
+(audio) between WebRTC’s DTLS-SRTP and 3CX’s plain RTP</p>
+<p>This lets the browser use standard SIP.js while 3CX receives standard
+SIP TCP — both sides speak their native protocol.</p>
+<hr />
+<h2 id="architecture-signal-flow">3. Architecture &amp; Signal Flow</h2>
+<pre><code>+------------------+       +------------------+       +-------------------+       +------------------+
+|                  |  WSS  |                  |  WS   |                   |  TCP  |                  |
+|  Browser         |------&gt;|  Nginx           |------&gt;|  Kamailio         |------&gt;|  3CX PBX         |
+|  (SIP.js)        |  :443 |  (TLS termination|  :8080|  (SIP proxy)      |  :5060|  (ccs.nourison)  |
+|                  |  /wss |  + WS proxy)     |       |                   |       |                  |
++------------------+       +------------------+       +-------------------+       +------------------+
+        |                                                     |                           |
+        |  DTLS-SRTP (WebRTC)                                 |                           |
+        |                                                     |                           |
+        +----------------------------------------------------&gt;|                           |
+                                                     +--------+--------+                  |
+                                                     |                 |  RTP             |
+                                                     |  rtpengine      |----------------&gt;|
+                                                     |  (media relay)  |  :30000-40000    |
+                                                     |  :30000-40000   |                  |
+                                                     +-----------------+                  |</code></pre>
+<h3 id="signaling-path-sip-messages">Signaling Path (SIP messages)</h3>
+<pre><code>Browser  --(SIP over WSS)--&gt;  Nginx :443/wss  --(WS proxy)--&gt;  Kamailio :8080
+Kamailio --(SIP over TCP)--&gt;  3CX ccs.nourison.net:5060
+3CX     --(SIP over TCP)--&gt;  Kamailio :5060
+Kamailio --(SIP over WS)---&gt;  Browser (via Nginx WSS)</code></pre>
+<h3 id="media-path-audiortp">Media Path (audio/RTP)</h3>
+<pre><code>Browser  --(DTLS-SRTP/WebRTC)---&gt;  rtpengine :30000-40000 (public IP 20.51.210.213)
+rtpengine --(plain RTP)---------&gt;  3CX (RTP ports)</code></pre>
+<p>rtpengine sits in the middle and translates between: -
+<strong>DTLS-SRTP</strong> (encrypted WebRTC audio from the browser) -
+<strong>Plain RTP</strong> (unencrypted audio that 3CX expects)</p>
+<p>It also handles ICE negotiation removal and SDP rewriting.</p>
+<hr />
+<h2 id="software-components">4. Software Components</h2>
+<h3 id="nginx-tls-websocket-proxy">4.1 Nginx (TLS + WebSocket
+Proxy)</h3>
+<p><strong>Purpose:</strong> Terminates TLS for the <code>wss://</code>
+connection and proxies the raw WebSocket to Kamailio on port 8080.</p>
+<ul>
+<li>Listens on port 443 with SSL certificates (Let’s Encrypt)</li>
+<li><code>/wss</code> location block proxies to
+<code>http://172.18.0.4:8080</code></li>
+<li>Sets WebSocket upgrade headers (<code>Upgrade</code>,
+<code>Connection</code>)</li>
+<li>Long timeouts (3600s) to keep SIP WebSocket connections alive</li>
+</ul>
+<h3 id="kamailio-sip-proxy">4.2 Kamailio (SIP Proxy)</h3>
+<p><strong>Purpose:</strong> Bridges SIP over WebSocket (from browser)
+to SIP over TCP (to 3CX).</p>
+<ul>
+<li>Listens on TCP port 8080 for WebSocket connections from
+browsers</li>
+<li>Listens on TCP/UDP port 5060 for SIP from 3CX</li>
+<li>Handles SIP REGISTER, INVITE, BYE, CANCEL, ACK, etc.</li>
+<li>Manages NAT traversal for WebSocket clients
+(<code>fix_nated_register</code>, <code>fix_nated_contact</code>)</li>
+<li>Routes all SIP requests to <code>ccs.nourison.net:5060</code> via
+TCP</li>
+<li>Integrates with rtpengine for SDP manipulation (media bridging)</li>
+<li>Validates WebSocket Origin header (must contain
+<code>nourison.net</code> or <code>nourison.com</code>)</li>
+<li>Transaction management via <code>tm</code> module for reliable SIP
+relaying</li>
+</ul>
+<h3 id="rtpengine-media-relay">4.3 rtpengine (Media Relay)</h3>
+<p><strong>Purpose:</strong> Bridges DTLS-SRTP (WebRTC) audio to plain
+RTP audio.</p>
+<ul>
+<li>Listens for control commands on <code>localhost:2223</code> (ng
+protocol, used by Kamailio)</li>
+<li>Allocates media ports in range 30000-40000</li>
+<li>Configured with dual interfaces:
+<ul>
+<li>Internal: <code>172.18.0.4</code> (for communication with
+Kamailio)</li>
+<li>External: <code>172.18.0.4</code> advertised as
+<code>20.51.210.213</code> (public IP, for browser ICE candidates)</li>
+</ul></li>
+<li>Rewrites SDP in SIP messages to insert its own media relay
+addresses</li>
+<li>For browser-&gt;3CX direction: strips DTLS/ICE/SRTP, outputs plain
+RTP (<code>RTP/AVP</code>)</li>
+<li>For 3CX-&gt;browser direction: adds DTLS/ICE, outputs SRTP
+(<code>RTP/SAVPF</code>)</li>
+<li>Runs in userspace mode (<code>table = -1</code>)</li>
+</ul>
+<h3 id="sip.js-browser-sip-library">4.4 SIP.js (Browser SIP
+Library)</h3>
+<p><strong>Purpose:</strong> Implements the SIP protocol in the browser
+using WebSocket transport and WebRTC for media.</p>
+<ul>
+<li>Creates a SIP UserAgent that connects via
+<code>wss://{host}/wss</code> to Kamailio</li>
+<li>Registers as a SIP endpoint using the agent’s extension and
+authentication credentials</li>
+<li>Uses WebRTC <code>getUserMedia()</code> for microphone access</li>
+<li>Handles incoming calls via <code>ua.delegate.onInvite</code></li>
+<li>Makes outgoing calls by creating an <code>Inviter</code>
+session</li>
+<li>DTMF sent via SIP INFO method</li>
+<li>STUN servers: <code>stun.l.google.com:19302</code>,
+<code>stun1.l.google.com:19302</code></li>
+</ul>
+<hr />
+<h2 id="step-by-step-setup">5. Step-by-Step Setup</h2>
+<h3 id="nginx-configuration">5.1 Nginx Configuration</h3>
+<p><strong>File:</strong>
+<code>/etc/nginx/snippets/helpdesk-common.conf</code></p>
+<p>Two changes were required:</p>
+<h4 id="a.-permissions-policy-header-line-6">A. Permissions-Policy
+Header (Line 6)</h4>
+<p>The default policy blocked microphone access. Changed from:</p>
+<pre><code>microphone=()</code></pre>
+<p>To:</p>
+<pre><code>microphone=(self)</code></pre>
+<p>Without this, the browser blocks <code>getUserMedia()</code> and the
+softphone cannot access the microphone.</p>
+<h4 id="b.-websocket-proxy-location-block-lines-28-40">B. WebSocket
+Proxy Location Block (Lines 28-40)</h4>
+<p>Added a new location block <strong>before</strong> the API proxy:</p>
+<pre class="nginx"><code># SIP WebSocket proxy (browser SIP.js -&gt; Kamailio)
+location /wss {
+    proxy_pass http://172.18.0.4:8080;
+    proxy_http_version 1.1;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection &quot;Upgrade&quot;;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_read_timeout 3600s;
+    proxy_send_timeout 3600s;
+}</code></pre>
+<p>Key details: - <code>proxy_pass http://172.18.0.4:8080</code> —
+points to Kamailio’s WebSocket listener -
+<code>proxy_http_version 1.1</code> — required for WebSocket upgrade -
+<code>Upgrade</code> and <code>Connection</code> headers — required for
+WebSocket handshake - <code>proxy_read_timeout 3600s</code> — keeps the
+WebSocket alive for 1 hour (SIP keepalives happen every 30 seconds)</p>
+<h4 id="c.-content-security-policy-line-8">C. Content-Security-Policy
+(Line 8)</h4>
+<p>Added <code>wss://ccs.nourison.net</code> to the
+<code>connect-src</code> directive to allow WebSocket connections.</p>
+<p>After changes:
+<code>sudo nginx -t &amp;&amp; sudo systemctl reload nginx</code></p>
+<hr />
+<h3 id="kamailio-sip-proxy-1">5.2 Kamailio SIP Proxy</h3>
+<p><strong>Install:</strong></p>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt install kamailio kamailio-websocket-modules kamailio-tls-modules kamailio-utils-modules kamailio-xml-modules</span></code></pre></div>
+<p><strong>Config file:</strong>
+<code>/etc/kamailio/kamailio.cfg</code></p>
+<h4 id="listening-interfaces">Listening Interfaces</h4>
+<pre><code>listen=udp:172.18.0.4:5060    # For SIP UDP (responses from 3CX)
+listen=tcp:172.18.0.4:5060    # For SIP TCP (responses from 3CX)
+listen=tcp:172.18.0.4:8080    # For WebSocket (browser connections via nginx)</code></pre>
+<p>Port 8080 is used for WebSocket because the <code>websocket</code>
+module handles the HTTP Upgrade on TCP listeners. The <code>xhttp</code>
+module processes the WebSocket handshake in the
+<code>event_route[xhttp:request]</code> block.</p>
+<h4 id="key-modules">Key Modules</h4>
+<table>
+<thead>
+<tr class="header">
+<th>Module</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>websocket.so</code></td>
+<td>WebSocket protocol support</td>
+</tr>
+<tr class="even">
+<td><code>xhttp.so</code></td>
+<td>HTTP request handling (for WS handshake)</td>
+</tr>
+<tr class="odd">
+<td><code>tm.so</code></td>
+<td>SIP transaction management</td>
+</tr>
+<tr class="even">
+<td><code>rr.so</code></td>
+<td>Record-Route for SIP dialogs</td>
+</tr>
+<tr class="odd">
+<td><code>nathelper.so</code></td>
+<td>NAT traversal for WebSocket clients</td>
+</tr>
+<tr class="even">
+<td><code>rtpengine.so</code></td>
+<td>Integration with rtpengine for media</td>
+</tr>
+<tr class="odd">
+<td><code>sdpops.so</code></td>
+<td>SDP body manipulation</td>
+</tr>
+<tr class="even">
+<td><code>corex.so</code></td>
+<td>Core extensions</td>
+</tr>
+</tbody>
+</table>
+<h4 id="routing-logic">Routing Logic</h4>
+<ol type="1">
+<li><strong>WebSocket Handshake</strong>
+(<code>event_route[xhttp:request]</code>):
+<ul>
+<li>Validates the <code>Origin</code> header matches
+<code>nourison.(net|com)</code></li>
+<li>Calls <code>ws_handle_handshake()</code> to upgrade HTTP to
+WebSocket</li>
+<li>Returns 403 for non-WebSocket requests</li>
+</ul></li>
+<li><strong>REGISTER</strong> (<code>request_route</code>):
+<ul>
+<li>Detected via <code>is_method("REGISTER")</code></li>
+<li>NAT handling: <code>fix_nated_register()</code> for WebSocket
+clients</li>
+<li>Relayed to 3CX via <code>route[TO_3CX]</code></li>
+</ul></li>
+<li><strong>INVITE and other requests</strong>:
+<ul>
+<li>Record-Route added for dialog tracking</li>
+<li>SDP processed through <code>route[RTPMANAGE]</code> for media
+relay</li>
+<li>Forwarded to 3CX via TCP</li>
+</ul></li>
+<li><strong>In-dialog requests</strong> (BYE, ACK, re-INVITE):
+<ul>
+<li>Handled via <code>loose_route()</code> using Record-Route
+headers</li>
+<li>Media management applied for requests with SDP body</li>
+</ul></li>
+<li><strong>TO_3CX route</strong>:
+<ul>
+<li>Sets destination:
+<code>sip:ccs.nourison.net:5060;transport=tcp</code></li>
+<li>Uses <code>t_relay_to_tcp()</code> to force TCP transport</li>
+<li>Registers reply and failure routes</li>
+</ul></li>
+<li><strong>RTPMANAGE route</strong> (media handling):
+<ul>
+<li><p>For browser-&gt;3CX (WebSocket detected via
+<code>nat_uac_test("64")</code>):</p>
+<pre><code>rtpengine_manage(&quot;replace-origin replace-session-connection ICE=remove RTP/AVP&quot;)</code></pre>
+<p>Strips ICE candidates, converts DTLS-SRTP to plain RTP</p></li>
+<li><p>For 3CX-&gt;browser (reply route):</p>
+<pre><code>rtpengine_manage(&quot;replace-origin replace-session-connection DTLS=passive SDES-off ICE=force RTP/SAVPF&quot;)</code></pre>
+<p>Adds ICE candidates, converts plain RTP to DTLS-SRTP</p></li>
+</ul></li>
+</ol>
+<p><strong>Start/manage:</strong></p>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> systemctl enable kamailio</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> systemctl start kamailio</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> systemctl status kamailio</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="co"># View logs:</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> journalctl <span class="at">-u</span> kamailio <span class="at">-f</span></span></code></pre></div>
+<hr />
+<h3 id="rtpengine-media-relay-1">5.3 rtpengine Media Relay</h3>
+<p><strong>Install:</strong></p>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt install rtpengine</span></code></pre></div>
+<p><strong>Config file:</strong>
+<code>/etc/rtpengine/rtpengine.conf</code></p>
+<h4 id="key-settings">Key Settings</h4>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[rtpengine]</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="dt">table </span><span class="ot">=</span><span class="st"> -1                    # Userspace forwarding (no kernel module)</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Dual interface for NAT traversal</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="dt">interface </span><span class="ot">=</span><span class="st"> internal/172.18.0.4;external/172.18.0.4!20.51.210.213</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a><span class="dt">listen-ng </span><span class="ot">=</span><span class="st"> localhost:2223    # Control socket (Kamailio connects here)</span></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a><span class="dt">listen-http </span><span class="ot">=</span><span class="st"> localhost:2225  # HTTP interface for monitoring</span></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a><span class="dt">listen-cli </span><span class="ot">=</span><span class="st"> localhost:2224   # CLI interface</span></span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a><span class="dt">timeout </span><span class="ot">=</span><span class="st"> 60                  # Session timeout (seconds)</span></span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a><span class="dt">silent-timeout </span><span class="ot">=</span><span class="st"> 3600         # Silent session timeout</span></span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a><span class="dt">port-min </span><span class="ot">=</span><span class="st"> 30000              # RTP port range start</span></span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a><span class="dt">port-max </span><span class="ot">=</span><span class="st"> 40000              # RTP port range end</span></span>
+<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a><span class="dt">recording-dir </span><span class="ot">=</span><span class="st"> /var/spool/rtpengine</span></span>
+<span id="cb13-18"><a href="#cb13-18" aria-hidden="true" tabindex="-1"></a><span class="dt">recording-method </span><span class="ot">=</span><span class="st"> proc</span></span></code></pre></div>
+<h4 id="interface-configuration-explained">Interface Configuration
+Explained</h4>
+<pre><code>interface = internal/172.18.0.4;external/172.18.0.4!20.51.210.213</code></pre>
+<ul>
+<li><code>internal/172.18.0.4</code> — Used for RTP to/from 3CX (private
+network)</li>
+<li><code>external/172.18.0.4!20.51.210.213</code> — Binds to local IP
+<code>172.18.0.4</code> but advertises public IP
+<code>20.51.210.213</code> in SDP. This is critical for NAT traversal —
+the browser needs to send media to the public IP.</li>
+</ul>
+<h4 id="azure-nsg-firewall">Azure NSG Firewall</h4>
+<p>The Azure Network Security Group must allow inbound UDP on ports
+<strong>30000-40000</strong> for RTP media traffic. Without this, the
+browser can establish the SIP call (signaling works) but there will be
+no audio (media blocked).</p>
+<p><strong>Start/manage:</strong></p>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> systemctl enable rtpengine</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> systemctl start rtpengine</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> systemctl status rtpengine</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Test connectivity:</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">&#39;d7:command4:pingi&#39;</span> <span class="kw">|</span> <span class="ex">nc</span> <span class="at">-u</span> localhost 2223</span></code></pre></div>
+<hr />
+<h3 id="cx-pbx-configuration">5.4 3CX PBX Configuration</h3>
+<p>The 3CX PBX server (<code>ccs.nourison.net</code>) requires two
+configuration changes:</p>
+<h4 id="a.-ip-whitelisting">A. IP Whitelisting</h4>
+<p>3CX has built-in anti-hacking that silently drops SIP traffic from
+unknown IP addresses. The helpdesk server’s public IP must be
+whitelisted:</p>
+<ol type="1">
+<li>Go to <strong>3CX Dashboard</strong> &gt; <strong>Security</strong>
+&gt; <strong>IP Blacklist</strong></li>
+<li>Add <code>20.51.210.213</code> with action
+<strong>Allow</strong></li>
+<li>This prevents 3CX from blacklisting the server after failed
+authentication attempts</li>
+</ol>
+<p>Without this, SIP REGISTER messages from Kamailio receive no response
+at all — they are silently dropped.</p>
+<h4 id="b.-transport-protocol">B. Transport Protocol</h4>
+<p>3CX v20 was found to only respond to <strong>SIP over TCP</strong> on
+port 5060. SIP over UDP to port 5060 gets no response. This was verified
+by raw socket testing:</p>
+<ul>
+<li>UDP SIP OPTIONS to <code>ccs.nourison.net:5060</code> — <strong>no
+response</strong></li>
+<li>TCP SIP OPTIONS to <code>ccs.nourison.net:5060</code> — <strong>200
+OK response</strong></li>
+<li>TCP SIP REGISTER to <code>ccs.nourison.net:5060</code> — <strong>407
+Proxy Authentication Required</strong> (correct — means 3CX is
+processing it)</li>
+</ul>
+<p>This is why Kamailio is configured with <code>t_relay_to_tcp()</code>
+and <code>$du</code> with <code>transport=tcp</code>.</p>
+<h4 id="c.-extension-setup">C. Extension Setup</h4>
+<p>Each agent who will use the softphone needs a 3CX extension with: -
+An <strong>Extension Number</strong> (e.g., 1000) - An
+<strong>Authentication ID</strong> (e.g., <code>of7wMbC0UI</code>) —
+different from the extension number - A <strong>SIP
+Password</strong></p>
+<p>These credentials are found in 3CX under the extension’s <strong>IP
+Phone provisioning</strong> settings.</p>
+<hr />
+<h3 id="backend-agent-sip-extension">5.5 Backend: Agent SIP
+Extension</h3>
+<p><strong>Migration:</strong>
+<code>backend/src/db/migrations/028_agent_sip_extension.sql</code></p>
+<div class="sourceCode" id="cb16"><pre
+class="sourceCode sql"><code class="sourceCode sql"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="kw">ALTER</span> <span class="kw">TABLE</span> agents <span class="kw">ADD</span> <span class="kw">COLUMN</span> sip_extension <span class="dt">VARCHAR</span>(<span class="dv">20</span>);</span></code></pre></div>
+<p><strong>Agent Controller:</strong>
+<code>backend/src/controllers/agents.controller.js</code> -
+<code>sip_extension</code> added to SELECT queries in <code>list</code>
+and <code>getOne</code> - Accepted in <code>create</code> and
+<code>update</code> handlers - Returned in the <code>/api/auth/me</code>
+endpoint so the frontend has it</p>
+<p><strong>Admin UI:</strong>
+<code>frontend/src/pages/admin/AdminAgentsPage.jsx</code> - “SIP
+Extension” text input added to the agent edit modal - Admin assigns
+extension numbers to agents (e.g., “1000”)</p>
+<hr />
+<h3 id="frontend-sip.js-client-ui">5.6 Frontend: SIP.js Client &amp;
+UI</h3>
+<p><strong>Install:</strong></p>
+<div class="sourceCode" id="cb17"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> frontend <span class="kw">&amp;&amp;</span> <span class="ex">npm</span> install sip.js</span></code></pre></div>
+<p>Package: <code>sip.js@^0.21.2</code></p>
+<hr />
+<h2 id="configuration-files-reference">6. Configuration Files
+Reference</h2>
+<table>
+<colgroup>
+<col style="width: 24%" />
+<col style="width: 40%" />
+<col style="width: 36%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>File</th>
+<th>Location</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Nginx main config</td>
+<td><code>/etc/nginx/sites-enabled/helpdesk</code></td>
+<td>Server blocks for both domains</td>
+</tr>
+<tr class="even">
+<td>Nginx shared config</td>
+<td><code>/etc/nginx/snippets/helpdesk-common.conf</code></td>
+<td>Headers, locations, proxies</td>
+</tr>
+<tr class="odd">
+<td>Kamailio config</td>
+<td><code>/etc/kamailio/kamailio.cfg</code></td>
+<td>SIP proxy routing logic</td>
+</tr>
+<tr class="even">
+<td>Kamailio backup</td>
+<td><code>/etc/kamailio/kamailio.cfg.orig</code></td>
+<td>Original default config</td>
+</tr>
+<tr class="odd">
+<td>rtpengine config</td>
+<td><code>/etc/rtpengine/rtpengine.conf</code></td>
+<td>Media relay settings</td>
+</tr>
+<tr class="even">
+<td>SIP client</td>
+<td><code>frontend/src/lib/sipClient.js</code></td>
+<td>SIP.js wrapper</td>
+</tr>
+<tr class="odd">
+<td>Telephony store</td>
+<td><code>frontend/src/store/telephonyStore.js</code></td>
+<td>Zustand state store</td>
+</tr>
+<tr class="even">
+<td>Registration hook</td>
+<td><code>frontend/src/hooks/useSipRegistration.js</code></td>
+<td>Auto-register on login</td>
+</tr>
+<tr class="odd">
+<td>Phone widget</td>
+<td><code>frontend/src/components/telephony/PhoneWidget.jsx</code></td>
+<td>Main widget container</td>
+</tr>
+<tr class="even">
+<td>Dialer</td>
+<td><code>frontend/src/components/telephony/Dialer.jsx</code></td>
+<td>Keypad UI</td>
+</tr>
+<tr class="odd">
+<td>Active call</td>
+<td><code>frontend/src/components/telephony/ActiveCallView.jsx</code></td>
+<td>In-call controls</td>
+</tr>
+<tr class="even">
+<td>Incoming call</td>
+<td><code>frontend/src/components/telephony/IncomingCallView.jsx</code></td>
+<td>Ring/answer UI</td>
+</tr>
+<tr class="odd">
+<td>Credentials form</td>
+<td><code>frontend/src/components/telephony/SipCredentialsForm.jsx</code></td>
+<td>Auth ID + password entry</td>
+</tr>
+<tr class="even">
+<td>App shell</td>
+<td><code>frontend/src/components/layout/AppShell.jsx</code></td>
+<td>Mounts PhoneWidget</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="frontend-component-architecture">7. Frontend Component
+Architecture</h2>
+<h3 id="state-management-zustand">State Management (Zustand)</h3>
+<p><strong>Store:</strong>
+<code>frontend/src/store/telephonyStore.js</code></p>
+<pre><code>telephonyStore
+├── registrationState: &#39;unregistered&#39; | &#39;registering&#39; | &#39;registered&#39; | &#39;error&#39;
+├── registrationError: string | null
+├── callState: &#39;idle&#39; | &#39;ringing_in&#39; | &#39;ringing_out&#39; | &#39;active&#39; | &#39;on_hold&#39;
+├── callDirection: &#39;inbound&#39; | &#39;outbound&#39; | null
+├── remoteNumber: string | null
+├── remoteDisplayName: string | null
+├── callStartedAt: number | null (timestamp)
+├── isMuted: boolean
+├── isOnHold: boolean
+├── widgetExpanded: boolean
+├── activeTab: &#39;dialer&#39; | &#39;recent&#39;
+├── dialerInput: string
+├── showDtmfPad: boolean
+└── recentCalls: Array&lt;{ number, name, direction, duration, timestamp }&gt;</code></pre>
+<h3 id="component-tree">Component Tree</h3>
+<pre><code>AppShell
+├── useSipRegistration()          — auto-registers on page load if credentials saved
+└── PhoneWidget
+    ├── [collapsed] FloatingButton — 48px circle with status dot
+    └── [expanded] Card
+        ├── Header (status, extension, disconnect)
+        ├── SipCredentialsForm     — shown when unregistered
+        ├── Dialer                 — keypad + call button
+        ├── RecentCallsTab         — call history list
+        ├── IncomingCallView       — answer/reject incoming
+        └── ActiveCallView         — mute, hold, DTMF, hangup</code></pre>
+<h3 id="sip-client-api">SIP Client API</h3>
+<p><strong>File:</strong> <code>frontend/src/lib/sipClient.js</code></p>
+<table>
+<colgroup>
+<col style="width: 38%" />
+<col style="width: 61%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Method</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>register({ extension, authId, password, serverUrl })</code></td>
+<td>Initialize UserAgent, connect to WSS, send SIP REGISTER</td>
+</tr>
+<tr class="even">
+<td><code>unregister()</code></td>
+<td>Send SIP UNREGISTER, stop UserAgent, clean up</td>
+</tr>
+<tr class="odd">
+<td><code>makeCall(number)</code></td>
+<td>Create SIP INVITE to the given number</td>
+</tr>
+<tr class="even">
+<td><code>answer()</code></td>
+<td>Accept an incoming SIP INVITE</td>
+</tr>
+<tr class="odd">
+<td><code>reject()</code></td>
+<td>Reject an incoming call (486 Busy)</td>
+</tr>
+<tr class="even">
+<td><code>hangup()</code></td>
+<td>Send BYE (active) or CANCEL (ringing)</td>
+</tr>
+<tr class="odd">
+<td><code>toggleMute()</code></td>
+<td>Enable/disable local audio track</td>
+</tr>
+<tr class="even">
+<td><code>toggleHold()</code></td>
+<td>Enable/disable audio senders</td>
+</tr>
+<tr class="odd">
+<td><code>sendDtmf(digit)</code></td>
+<td>Send SIP INFO with DTMF relay body</td>
+</tr>
+</tbody>
+</table>
+<h3 id="credential-storage">Credential Storage</h3>
+<p>SIP credentials are stored in the browser’s <code>localStorage</code>
+(never sent to the server):</p>
+<ul>
+<li><code>sip_authid_{agentId}</code> — 3CX Authentication ID</li>
+<li><code>sip_pwd_{agentId}</code> — 3CX SIP password</li>
+</ul>
+<p>The <code>useSipRegistration</code> hook reads these on page load and
+auto-registers if present, along with: - 3CX settings from the backend
+(<code>server_url</code>, <code>enabled</code>) - The agent’s
+<code>sipExtension</code> from the auth context</p>
+<hr />
+<h2 id="how-sip-registration-works">8. How SIP Registration Works</h2>
+<p>Step-by-step flow when an agent clicks “Connect” in the widget:</p>
+<ol type="1">
+<li><strong>Agent enters credentials</strong> — Authentication ID and
+password in <code>SipCredentialsForm</code></li>
+<li><strong>Credentials saved</strong> — Stored in
+<code>localStorage</code> for auto-reconnect</li>
+<li><strong>SIP.js UserAgent created</strong> with:
+<ul>
+<li>URI: <code>sip:{extension}@{3cx-domain}</code> (e.g.,
+<code>sip:1000@ccs.nourison.net</code>)</li>
+<li>Transport: <code>wss://{current-host}/wss</code> (e.g.,
+<code>wss://deskpro.nourison.net/wss</code>)</li>
+<li>Auth username: the Authentication ID (not the extension number)</li>
+<li>Auth password: the SIP password</li>
+</ul></li>
+<li><strong>WebSocket connects</strong> — Browser opens WSS to
+nginx</li>
+<li><strong>Nginx proxies</strong> — Forwards to Kamailio port 8080 as
+plain WS</li>
+<li><strong>Kamailio handshake</strong> — <code>xhttp:request</code>
+event handles WS upgrade, validates Origin header</li>
+<li><strong>SIP REGISTER sent</strong> — SIP.js sends REGISTER through
+the WebSocket</li>
+<li><strong>Kamailio relays</strong> — Routes REGISTER to
+<code>ccs.nourison.net:5060</code> via TCP</li>
+<li><strong>3CX responds 407</strong> — Proxy Authentication Required
+(challenge)</li>
+<li><strong>SIP.js authenticates</strong> — Sends REGISTER again with
+auth credentials (digest auth)</li>
+<li><strong>3CX responds 200 OK</strong> — Registration successful</li>
+<li><strong>Kamailio relays 200</strong> — Back through WebSocket to
+browser</li>
+<li><strong>SIP.js Registerer</strong> — State changes to
+<code>Registered</code></li>
+<li><strong>Store updates</strong> —
+<code>registrationState: 'registered'</code>, green dot appears</li>
+<li><strong>Keepalive</strong> — SIP.js sends WebSocket pings every 30
+seconds; REGISTER refreshes every 300 seconds</li>
+</ol>
+<hr />
+<h2 id="how-a-call-works-end-to-end">9. How a Call Works
+(End-to-End)</h2>
+<h3 id="outbound-call">Outbound Call</h3>
+<ol type="1">
+<li>Agent types number in Dialer, clicks Call</li>
+<li><code>sipClient.makeCall(number)</code> creates a SIP
+<code>Inviter</code></li>
+<li>SIP INVITE sent through WebSocket → nginx → Kamailio</li>
+<li>Kamailio’s <code>RTPMANAGE</code> route processes the SDP:
+<ul>
+<li>Calls rtpengine: strips ICE/DTLS, converts to plain RTP</li>
+<li>rtpengine allocates port pair (e.g., 30001/30002)</li>
+<li>Rewrites SDP with rtpengine’s IP/port</li>
+</ul></li>
+<li>Kamailio forwards INVITE to 3CX via TCP</li>
+<li>3CX processes the call (rings the destination phone)</li>
+<li>3CX sends 180 Ringing → Kamailio → Browser (store:
+<code>ringing_out</code>)</li>
+<li>Destination answers → 3CX sends 200 OK with SDP</li>
+<li>Kamailio’s <code>REPLY_FROM_3CX</code> route processes the response
+SDP:
+<ul>
+<li>Calls rtpengine: adds ICE/DTLS, converts to SRTP</li>
+<li>Rewrites SDP for browser compatibility</li>
+</ul></li>
+<li>200 OK relayed to browser → SIP.js sends ACK</li>
+<li><strong>Media flows:</strong>
+<ul>
+<li>Browser sends DTLS-SRTP audio → rtpengine (public IP, allocated
+port)</li>
+<li>rtpengine decrypts → sends plain RTP to 3CX</li>
+<li>3CX sends plain RTP → rtpengine</li>
+<li>rtpengine encrypts → sends DTLS-SRTP to browser</li>
+</ul></li>
+<li>Store: <code>callState: 'active'</code>, timer starts</li>
+<li>Remote audio attached to hidden <code>&lt;audio&gt;</code> element
+via <code>attachRemoteAudio()</code></li>
+</ol>
+<h3 id="inbound-call">Inbound Call</h3>
+<ol type="1">
+<li>External caller dials the agent’s extension</li>
+<li>3CX sends SIP INVITE to Kamailio (TCP port 5060)</li>
+<li>Kamailio detects it’s for a registered WebSocket client</li>
+<li><code>RTPMANAGE</code> processes SDP (RTP → DTLS-SRTP
+conversion)</li>
+<li>INVITE relayed to browser through WebSocket</li>
+<li>SIP.js fires <code>ua.delegate.onInvite</code> callback</li>
+<li>Store: <code>callState: 'ringing_in'</code>, widget auto-expands,
+shows IncomingCallView</li>
+<li>Agent clicks Answer → <code>sipClient.answer()</code> → SIP.js sends
+200 OK</li>
+<li>Media path established (same as outbound, step 11)</li>
+<li>If agent clicks Reject → <code>sipClient.reject()</code> → SIP.js
+sends 486 Busy</li>
+</ol>
+<hr />
+<h2 id="security-considerations">10. Security Considerations</h2>
+<h3 id="credential-handling">Credential Handling</h3>
+<ul>
+<li>SIP passwords are stored <strong>only in the browser</strong>
+(<code>localStorage</code>)</li>
+<li>Credentials are <strong>never sent to the helpdesk backend
+server</strong></li>
+<li>Credentials are cleared on explicit disconnect or logout</li>
+<li>Authentication ID is separate from the extension number for
+security</li>
+</ul>
+<h3 id="transport-security">Transport Security</h3>
+<ul>
+<li>Browser-to-nginx: <strong>WSS (TLS-encrypted
+WebSocket)</strong></li>
+<li>nginx-to-Kamailio: Plain WS on localhost (same machine, no
+exposure)</li>
+<li>Kamailio-to-3CX: SIP over TCP (no TLS — standard for internal SIP
+trunks)</li>
+<li>Browser-to-rtpengine: <strong>DTLS-SRTP (encrypted
+media)</strong></li>
+<li>rtpengine-to-3CX: Plain RTP (standard for internal media)</li>
+</ul>
+<h3 id="origin-validation">Origin Validation</h3>
+<ul>
+<li>Kamailio validates the WebSocket <code>Origin</code> header must
+contain <code>nourison.net</code> or <code>nourison.com</code></li>
+<li>Rejects all other origins with 403 Forbidden</li>
+</ul>
+<h3 id="nginx-headers">Nginx Headers</h3>
+<ul>
+<li><code>Permissions-Policy: microphone=(self)</code> — only the
+helpdesk origin can access the microphone</li>
+<li>Content-Security-Policy restricts <code>connect-src</code> to known
+WebSocket endpoints</li>
+<li>All standard security headers (HSTS, X-Frame-Options, etc.) remain
+in place</li>
+</ul>
+<hr />
+<h2 id="troubleshooting">11. Troubleshooting</h2>
+<h3 id="registration-fails-with-websocket-1006">Registration Fails with
+WebSocket 1006</h3>
+<ul>
+<li>Check if Kamailio is running:
+<code>systemctl status kamailio</code></li>
+<li>Check nginx proxy:
+<code>curl -v https://deskpro.nourison.net/wss</code> (should get 400 or
+upgrade response)</li>
+<li>Check Kamailio logs: <code>journalctl -u kamailio -f</code></li>
+</ul>
+<h3 id="registration-fails-no-response-from-3cx">Registration Fails (No
+Response from 3CX)</h3>
+<ul>
+<li>Verify IP <code>20.51.210.213</code> is whitelisted in 3CX Security
+&gt; IP Blacklist</li>
+<li>Test TCP connectivity:
+<code>nc -zv ccs.nourison.net 5060</code></li>
+<li>Check Kamailio is relaying: look for “Relaying REGISTER to 3CX” in
+logs</li>
+</ul>
+<h3 id="registration-gets-403-or-401">Registration Gets 403 or 401</h3>
+<ul>
+<li>Verify the <strong>Authentication ID</strong> (not extension number)
+is entered correctly</li>
+<li>Verify the SIP password is correct</li>
+<li>Check in 3CX that the extension is active and not locked</li>
+</ul>
+<h3 id="no-audio-after-call-connects">No Audio After Call Connects</h3>
+<ul>
+<li>Verify rtpengine is running:
+<code>systemctl status rtpengine</code></li>
+<li>Check Azure NSG allows UDP 30000-40000 inbound</li>
+<li>Check rtpengine control:
+<code>echo 'd7:command4:pingi' | nc -u localhost 2223</code></li>
+<li>Verify browser microphone permission is granted</li>
+<li>Check browser console for WebRTC errors</li>
+</ul>
+<h3 id="widget-not-appearing">Widget Not Appearing</h3>
+<ul>
+<li>Verify 3CX is enabled in Admin &gt; Settings &gt; 3CX:
+<code>enabled = true</code>, <code>server_url</code> set</li>
+<li>Verify agent has a SIP extension assigned in Admin &gt; Agents</li>
+</ul>
+<h3 id="kamailio-wont-start">Kamailio Won’t Start</h3>
+<ul>
+<li>Syntax check:
+<code>kamailio -c /etc/kamailio/kamailio.cfg</code></li>
+<li>Check port conflicts:
+<code>ss -tlnp | grep -E '5060|8080'</code></li>
+<li>Review logs:
+<code>journalctl -u kamailio --no-pager -n 50</code></li>
+</ul>
+<h3 id="service-management-commands">Service Management Commands</h3>
+<div class="sourceCode" id="cb20"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Nginx</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> nginx <span class="at">-t</span> <span class="kw">&amp;&amp;</span> <span class="fu">sudo</span> systemctl reload nginx</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Kamailio</span></span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> systemctl restart kamailio</span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> journalctl <span class="at">-u</span> kamailio <span class="at">-f</span></span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a><span class="co"># rtpengine</span></span>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> systemctl restart rtpengine</span>
+<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> journalctl <span class="at">-u</span> rtpengine <span class="at">-f</span></span>
+<span id="cb20-11"><a href="#cb20-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-12"><a href="#cb20-12" aria-hidden="true" tabindex="-1"></a><span class="co"># Check all services</span></span>
+<span id="cb20-13"><a href="#cb20-13" aria-hidden="true" tabindex="-1"></a><span class="ex">systemctl</span> status nginx kamailio rtpengine</span></code></pre></div>
+<hr />
+<h2 id="known-limitations">12. Known Limitations</h2>
+<ol type="1">
+<li><p><strong>Single tab registration</strong> — If the agent has the
+helpdesk open in multiple tabs, only the last tab’s SIP registration is
+active. This is standard SIP behavior.</p></li>
+<li><p><strong>No TURN server</strong> — Currently only STUN is
+configured. Agents behind very restrictive NATs or corporate firewalls
+may not get media through. A TURN server could be added to the ICE
+configuration if needed.</p></li>
+<li><p><strong>Hold implementation</strong> — Hold is implemented by
+disabling local audio tracks rather than SIP re-INVITE with
+<code>sendonly</code>. The remote party may not see a “hold” indication
+on their phone, but audio stops flowing.</p></li>
+<li><p><strong>No call transfer</strong> — Blind/attended transfer is
+not implemented in v1. Agents need to use the 3CX app or phone for
+transfers.</p></li>
+<li><p><strong>No voicemail indicator</strong> — The softphone does not
+show MWI (Message Waiting Indicator).</p></li>
+<li><p><strong>Media port range</strong> — rtpengine uses ports
+30000-40000 (10,000 ports). Each call uses 2 ports. This supports up to
+~5,000 concurrent calls, which is far more than needed.</p></li>
+<li><p><strong>SIP over TCP to 3CX</strong> — All SIP signaling to 3CX
+is over TCP, not UDP. This is because 3CX v20 was found to only respond
+on TCP port 5060.</p></li>
+<li><p><strong>Debug logging</strong> — <code>traceSip: true</code> is
+currently enabled in sipClient.js for development. This should be
+disabled for production to reduce browser console noise.</p></li>
+</ol>
+</body>
+</html>

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Nourison IT Helpdesk</string>
+    <string name="title_activity_main">Nourison IT Helpdesk</string>
+    <string name="package_name">com.nourison.helpdesk</string>
+    <string name="custom_url_scheme">com.nourison.helpdesk</string>
+</resources>
