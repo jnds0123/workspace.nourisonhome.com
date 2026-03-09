@@ -128,6 +128,9 @@ app.use('/api/teams', require('./src/routes/teams.routes'));
 app.use('/api/notifications', require('./src/routes/notifications.routes'));
 app.use('/api/escalations', require('./src/routes/escalations.routes'));
 app.use('/api/mail', require('./src/integrations/outlook/outlook.routes'));
+app.use('/api/projects', require('./src/routes/projects.routes'));
+app.use('/api/crm', require('./src/routes/crm.routes'));
+app.use('/api/pbx', require('./src/routes/pbx.routes'));
 
 // Health check
 app.get('/api/health', (req, res) => {

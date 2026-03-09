@@ -14,7 +14,19 @@ import { ReportsPage } from '../pages/ReportsPage';
 import { KnowledgeBasePage } from '../pages/KnowledgeBasePage';
 import { CallLogPanel } from '../components/calls/CallLogPanel';
 import { CAMSPage } from '../pages/CAMSPage';
+import { ProjectsPage } from '../pages/ProjectsPage';
+import { ProjectDetailPage } from '../pages/ProjectDetailPage';
 import { MailboxPage } from '../pages/MailboxPage';
+import { CRMContactsPage } from '../pages/CRMContactsPage';
+import { CRMCompaniesPage } from '../pages/CRMCompaniesPage';
+import { CRMDealsPage } from '../pages/CRMDealsPage';
+import { CRMDetailPage } from '../pages/CRMDetailPage';
+import { PBXDashboardPage } from '../pages/PBXDashboardPage';
+import { PBXExtensionsPage } from '../pages/PBXExtensionsPage';
+import { PBXQueuesPage } from '../pages/PBXQueuesPage';
+import { PBXRingGroupsPage } from '../pages/PBXRingGroupsPage';
+import { PBXIVRPage } from '../pages/PBXIVRPage';
+import { PBXCDRPage } from '../pages/PBXCDRPage';
 
 // ─── Admin — original pages ───────────────────────────────────────────────────
 import { AdminAgentsPage } from '../pages/admin/AdminAgentsPage';
@@ -109,7 +121,21 @@ export default function AppRouter() {
             <Route path="/reports" element={<SupervisorRoute><ReportsPage /></SupervisorRoute>} />
             <Route path="/kb" element={<KnowledgeBasePage />} />
             <Route path="/calls" element={<CallLogPanel />} />
+            <Route path="/projects" element={<ProjectsPage />} />
+            <Route path="/projects/:id" element={<ProjectDetailPage />} />
             <Route path="/mailbox" element={<MailboxPage />} />
+            <Route path="/crm/contacts" element={<CRMContactsPage />} />
+            <Route path="/crm/companies" element={<CRMCompaniesPage />} />
+            <Route path="/crm/deals" element={<CRMDealsPage />} />
+            <Route path="/crm/:type/:id" element={<CRMDetailPage />} />
+
+            {/* ── PBX / Phone System ── */}
+            <Route path="/pbx" element={<AdminRoute><PBXDashboardPage /></AdminRoute>} />
+            <Route path="/pbx/extensions" element={<SuperAdminRoute><PBXExtensionsPage /></SuperAdminRoute>} />
+            <Route path="/pbx/queues" element={<SuperAdminRoute><PBXQueuesPage /></SuperAdminRoute>} />
+            <Route path="/pbx/ring-groups" element={<SuperAdminRoute><PBXRingGroupsPage /></SuperAdminRoute>} />
+            <Route path="/pbx/ivr" element={<SuperAdminRoute><PBXIVRPage /></SuperAdminRoute>} />
+            <Route path="/pbx/cdr" element={<AdminRoute><PBXCDRPage /></AdminRoute>} />
 
             {/* ── Agents section (supervisor+) ── */}
             <Route path="/admin/agents" element={<SupervisorRoute><AdminAgentsPage /></SupervisorRoute>} />

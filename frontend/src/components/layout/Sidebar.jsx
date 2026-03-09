@@ -4,13 +4,13 @@ import clsx from 'clsx';
 import {
   LayoutDashboard, Ticket, User, Building2, Settings,
   ChevronLeft, ChevronRight, Headphones, Users, Phone, Plug,
-  CheckSquare, BarChart3, BookOpen, Filter, Zap, MessageSquare,
+  CheckSquare, BarChart3, BookOpen, Filter, Zap, MessageSquare, FolderKanban,
   Clock, GitBranch, ChevronDown, ChevronUp, Inbox,
   Shield, AlertTriangle, Shuffle, FileText, List, Star,
   Layers, AlertCircle, Lightbulb, CheckCircle2, Mail,
   ScrollText, Moon, RefreshCw, Globe, Activity, Bug,
   AppWindow, PanelTop, Hash, BarChart, Webhook, Key, FileSearch, Lock, Puzzle, Link2,
-  Monitor
+  Monitor, Contact, Building, DollarSign, PhoneCall, Voicemail, Radio, GitMerge
 } from 'lucide-react';
 import { useAuth } from '../../auth/AuthProvider';
 import { useUiStore } from '../../store/uiStore';
@@ -34,6 +34,7 @@ const navItems = [
   { path: '/my-tickets', icon: Headphones, label: 'My Tickets' },
   { path: '/calls', icon: Phone, label: 'Calls', deptOrAdmin: true },
   { path: '/tasks', icon: CheckSquare, label: 'Tasks' },
+  { path: '/projects', icon: FolderKanban, label: 'Projects', hideDepts: ['CS Shipping'] },
   { path: '/reports', icon: BarChart3, label: 'Reports', roles: ['supervisor', 'admin', 'super_admin'] },
   { path: '/kb', icon: BookOpen, label: 'Knowledge Base' },
 ];
@@ -41,6 +42,17 @@ const navItems = [
 // ─── Admin sections — role-based visibility per spreadsheet ──────────────────
 // roles: which roles can see this section
 const adminSections = [
+  {
+    label: 'CRM',
+    roles: ['agent', 'supervisor', 'admin', 'super_admin'],
+    hideDepts: ['CS Shipping'],
+    defaultCollapsed: false,
+    items: [
+      { path: '/crm/contacts', icon: Contact, label: 'Contacts' },
+      { path: '/crm/companies', icon: Building, label: 'Companies' },
+      { path: '/crm/deals', icon: DollarSign, label: 'Deals' },
+    ],
+  },
   {
     label: 'Agents',
     roles: ['agent', 'supervisor', 'admin', 'super_admin'],
@@ -112,6 +124,19 @@ const adminSections = [
       { path: '/admin/api-keys', icon: Key, label: 'API Keys' },
       { path: '/admin/oauth', icon: Lock, label: 'OAuth / SSO' },
       { path: '/admin/zapier', icon: Puzzle, label: 'Zapier' },
+    ],
+  },
+  {
+    label: 'PBX / Phone System',
+    roles: ['admin', 'super_admin'],
+    defaultCollapsed: true,
+    items: [
+      { path: '/pbx', icon: PhoneCall, label: 'PBX Dashboard' },
+      { path: '/pbx/extensions', icon: Phone, label: 'Extensions', roles: ['super_admin'] },
+      { path: '/pbx/queues', icon: Users, label: 'Call Queues', roles: ['super_admin'] },
+      { path: '/pbx/ring-groups', icon: Radio, label: 'Ring Groups', roles: ['super_admin'] },
+      { path: '/pbx/ivr', icon: GitMerge, label: 'IVR Menus', roles: ['super_admin'] },
+      { path: '/pbx/cdr', icon: ScrollText, label: 'Call Records' },
     ],
   },
   {
@@ -252,6 +277,7 @@ export function Sidebar({ forceMobileOpen }) {
           .filter(item => {
             if (item.roles && !item.roles.includes(agent?.role)) return false;
             if (item.deptOrAdmin && agent?.role !== 'super_admin' && !['Customer Service', 'IT Support'].includes(agent?.departmentName)) return false;
+            if (item.hideDepts && agent?.role !== 'super_admin' && item.hideDepts.includes(agent?.departmentName)) return false;
             return true;
           })
           .map(({ path, icon: Icon, label, exact, newWindow }) => (
@@ -302,7 +328,7 @@ export function Sidebar({ forceMobileOpen }) {
 
         {/* Admin sections (role-based visibility) */}
         {adminSections
-          .filter(section => section.roles.includes(agent?.role))
+          .filter(section => section.roles.includes(agent?.role) && !(section.hideDepts && agent?.role !== 'super_admin' && section.hideDepts.includes(agent?.departmentName)))
           .map(section => (
             <AdminSection
               key={section.label}

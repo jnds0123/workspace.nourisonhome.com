@@ -1,52 +1,79 @@
 import { useEffect, useRef, useState } from 'react';
 import { Terminal } from '@xterm/xterm';
-import { FitAddon } from '@xterm/addon-fit';
 import { useAuth } from '../auth/AuthProvider';
 import '@xterm/xterm/css/xterm.css';
+
+// IBM 5250 standard: 80x24, wide: 132x27
+const TERM_COLS = 80;
+const TERM_ROWS = 24;
+const CHAR_WIDTH_RATIO = 0.6015; // monospace char width / fontSize
+const LINE_HEIGHT_RATIO = 1.2;   // line-height multiplier
 
 export function CAMSPage() {
   const { accessToken } = useAuth();
   const termRef = useRef(null);
   const termInstance = useRef(null);
   const wsRef = useRef(null);
-  const fitAddonRef = useRef(null);
   const [status, setStatus] = useState('connecting');
 
   useEffect(() => {
     if (!termRef.current || !accessToken) return;
 
-    // Calculate font size to ensure at least 80 cols fit the window width
-    const containerWidth = termRef.current.clientWidth;
-    // Approximate char width ratio for monospace: fontSize * 0.6
-    const idealFontSize = Math.floor(containerWidth / (80 * 0.602));
-    const fontSize = Math.max(12, Math.min(idealFontSize, 20));
+    const container = termRef.current;
+
+    // Calculate the largest font size that fits 80x24 in the container
+    function calcFontSize() {
+      const w = container.clientWidth - 20; // small padding
+      const h = container.clientHeight - 10;
+      const byWidth = Math.floor(w / (TERM_COLS * CHAR_WIDTH_RATIO));
+      const byHeight = Math.floor(h / (TERM_ROWS * LINE_HEIGHT_RATIO));
+      return Math.max(10, Math.min(byWidth, byHeight, 28));
+    }
+
+    const fontSize = calcFontSize();
 
     const term = new Terminal({
       cursorBlink: true,
+      cols: TERM_COLS,
+      rows: TERM_ROWS,
       fontSize,
-      fontFamily: '"Courier New", "Lucida Console", monospace',
+      lineHeight: LINE_HEIGHT_RATIO,
+      fontFamily: '"IBM Plex Mono", "Courier New", "Lucida Console", monospace',
       theme: {
-        background: '#000000',
-        foreground: '#00ff00',
-        cursor: '#00ff00',
-        cursorAccent: '#000000',
-        selectionBackground: '#00ff0040',
+        background: '#111827',
+        foreground: '#4ade80',
+        cursor: '#4ade80',
+        cursorAccent: '#111827',
+        selectionBackground: '#4ade8040',
+        black: '#111827',
+        brightBlack: '#374151',
+        white: '#e5e7eb',
+        brightWhite: '#f9fafb',
+        cyan: '#22d3ee',
+        brightCyan: '#67e8f9',
+        red: '#f87171',
+        brightRed: '#fca5a5',
+        green: '#4ade80',
+        brightGreen: '#86efac',
+        yellow: '#fbbf24',
+        brightYellow: '#fde68a',
+        blue: '#60a5fa',
+        brightBlue: '#93c5fd',
+        magenta: '#c084fc',
+        brightMagenta: '#d8b4fe',
       },
-      scrollback: 1000,
+      scrollback: 0,
       convertEol: true,
     });
 
-    const fitAddon = new FitAddon();
-    term.loadAddon(fitAddon);
-    term.open(termRef.current);
-
-    // Fit after a brief delay to ensure container is laid out
-    setTimeout(() => {
-      fitAddon.fit();
-    }, 50);
-
+    term.open(container);
     termInstance.current = term;
-    fitAddonRef.current = fitAddon;
+
+    // Center the terminal canvas inside the container
+    const termEl = container.querySelector('.xterm');
+    if (termEl) {
+      termEl.style.margin = '0 auto';
+    }
 
     term.writeln('Connecting to CAMS (camspri.nourison.com)...');
     term.writeln('');
@@ -58,21 +85,14 @@ export function CAMSPage() {
 
     const ws = new WebSocket(wsUrl);
     wsRef.current = ws;
-
     ws.binaryType = 'arraybuffer';
 
     ws.onopen = () => {
       setStatus('connected');
       term.clear();
       term.focus();
-      // Send initial size to server
       if (ws.readyState === WebSocket.OPEN) {
-        ws.send(`\x1b[RESIZE:${term.cols}:${term.rows}`);
-        // Send two Enter keys after a short delay to get past initial prompt
-        setTimeout(() => {
-          ws.send('\r');
-          setTimeout(() => ws.send('\r'), 300);
-        }, 500);
+        ws.send(`\x1b[RESIZE:${TERM_COLS}:${TERM_ROWS}`);
       }
     };
 
@@ -94,19 +114,19 @@ export function CAMSPage() {
       term.writeln('Close this window or refresh to reconnect.');
     };
 
-    // Send keystrokes to telnet
     term.onData((data) => {
       if (ws.readyState === WebSocket.OPEN) {
         ws.send(data);
       }
     });
 
-    // Handle window resize
+    // On window resize, recalculate font size to fill screen
     const handleResize = () => {
-      fitAddon.fit();
-      if (ws.readyState === WebSocket.OPEN) {
-        ws.send(`\x1b[RESIZE:${term.cols}:${term.rows}`);
-      }
+      const newSize = calcFontSize();
+      term.options.fontSize = newSize;
+      // Re-center
+      const el = container.querySelector('.xterm');
+      if (el) el.style.margin = '0 auto';
     };
     window.addEventListener('resize', handleResize);
 
@@ -122,7 +142,7 @@ export function CAMSPage() {
   };
 
   return (
-    <div style={{ height: '100vh', display: 'flex', flexDirection: 'column', background: '#000' }}>
+    <div style={{ height: '100vh', display: 'flex', flexDirection: 'column', background: '#111827' }}>
       {/* Toolbar */}
       <div style={{
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
@@ -143,7 +163,8 @@ export function CAMSPage() {
             {status}
           </span>
         </div>
-        <div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <span style={{ color: '#6b7280', fontSize: '11px', fontFamily: 'monospace' }}>{TERM_COLS}x{TERM_ROWS}</span>
           {(status === 'disconnected' || status === 'error') && (
             <button
               onClick={reconnect}
@@ -158,10 +179,17 @@ export function CAMSPage() {
         </div>
       </div>
 
-      {/* Terminal — fills remaining space */}
+      {/* Terminal — fixed 80x24 grid, font scaled to fill, centered */}
       <div
         ref={termRef}
-        style={{ flex: 1, overflow: 'hidden', cursor: 'text' }}
+        style={{
+          flex: 1,
+          overflow: 'hidden',
+          cursor: 'text',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
         onClick={() => termInstance.current?.focus()}
       />
     </div>
