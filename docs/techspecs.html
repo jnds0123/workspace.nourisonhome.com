@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nourison Workspace Platform &mdash; Technical Specifications</title>
+<style>
+  :root { --primary: #1e3a5f; --accent: #2980b9; --bg: #ffffff; --text: #333; --border: #ddd; --light-bg: #f8f9fa; --code-bg: #f4f4f4; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: var(--text); line-height: 1.6; max-width: 1100px; margin: 0 auto; padding: 40px 30px; }
+  h1 { color: var(--primary); font-size: 2em; border-bottom: 3px solid var(--accent); padding-bottom: 12px; margin-bottom: 8px; }
+  .subtitle { color: #666; font-size: 0.95em; margin-bottom: 30px; }
+  h2 { color: var(--primary); font-size: 1.45em; margin-top: 40px; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+  h3 { color: var(--accent); font-size: 1.15em; margin-top: 24px; margin-bottom: 10px; }
+  p, li { margin-bottom: 6px; font-size: 0.95em; }
+  ul, ol { padding-left: 24px; margin-bottom: 14px; }
+  table { width: 100%; border-collapse: collapse; margin: 14px 0 20px 0; font-size: 0.92em; }
+  th, td { border: 1px solid var(--border); padding: 10px 14px; text-align: left; }
+  th { background: var(--primary); color: #fff; font-weight: 600; }
+  tr:nth-child(even) { background: var(--light-bg); }
+  code { background: var(--code-bg); padding: 2px 6px; border-radius: 3px; font-family: 'Cascadia Code', 'Fira Code', Consolas, monospace; font-size: 0.88em; }
+  .info-box { background: #eaf4fd; border-left: 4px solid var(--accent); padding: 14px 18px; margin: 16px 0; border-radius: 4px; }
+  .warn-box { background: #fff8e1; border-left: 4px solid #f0a500; padding: 14px 18px; margin: 16px 0; border-radius: 4px; }
+  .section-divider { border: none; border-top: 2px solid var(--border); margin: 40px 0; }
+  .toc { background: var(--light-bg); border: 1px solid var(--border); border-radius: 6px; padding: 20px 28px; margin: 20px 0 30px 0; }
+  .toc ol { list-style-type: decimal; }
+  .toc li { margin-bottom: 4px; }
+  .toc a { color: var(--accent); text-decoration: none; }
+  .toc a:hover { text-decoration: underline; }
+  .capacity-card { display: inline-block; background: var(--light-bg); border: 1px solid var(--border); border-radius: 8px; padding: 16px 24px; margin: 8px 12px 8px 0; min-width: 180px; text-align: center; }
+  .capacity-card .number { font-size: 2em; font-weight: 700; color: var(--accent); }
+  .capacity-card .label { font-size: 0.85em; color: #666; }
+  @media print { body { padding: 20px; } h2 { page-break-after: avoid; } table { page-break-inside: avoid; } }
+</style>
+</head>
+<body>
+
+<h1>Nourison Workspace Platform &mdash; Technical Specifications</h1>
+<p class="subtitle">Document Version: 1.0 &nbsp;|&nbsp; Date: March 10, 2026 &nbsp;|&nbsp; Classification: Internal &nbsp;|&nbsp; Author: IT Department</p>
+
+<div class="toc">
+<strong>Table of Contents</strong>
+<ol>
+  <li><a href="#overview">Platform Overview</a></li>
+  <li><a href="#infrastructure">Server Infrastructure</a></li>
+  <li><a href="#stack">Installed Technology Stack</a></li>
+  <li><a href="#architecture">Application Architecture</a></li>
+  <li><a href="#security">Security Configuration</a></li>
+  <li><a href="#services">Service Modules</a></li>
+  <li><a href="#database">Database Configuration &amp; Schema</a></li>
+  <li><a href="#capacity">Capacity Analysis &amp; Concurrent User Limits</a></li>
+  <li><a href="#recommendations">Tuning Recommendations</a></li>
+</ol>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="overview">1. Platform Overview</h2>
+
+<p>The Nourison Workspace Platform is a unified enterprise application consolidating IT helpdesk ticketing, corporate email (Outlook webmail), IBM AS/400 CAMS terminal access, and telephony services into a single web-based interface. The platform is deployed on a single Azure Virtual Machine and serves all Nourison employees.</p>
+
+<table>
+  <tr><th>Attribute</th><th>Value</th></tr>
+  <tr><td>Primary FQDN</td><td><code>workspace.nourison.com</code></td></tr>
+  <tr><td>Legacy FQDN</td><td><code>deskpro.nourison.net</code></td></tr>
+  <tr><td>Deployment Model</td><td>Single-server, self-hosted (Azure IaaS)</td></tr>
+  <tr><td>Architecture Pattern</td><td>Monolithic Node.js API + React SPA</td></tr>
+  <tr><td>Process Manager</td><td>PM2 (cluster mode, 2 workers)</td></tr>
+  <tr><td>SSL/TLS</td><td>Let's Encrypt (auto-renew, expires 2026-05-31)</td></tr>
+  <tr><td>Git Repository</td><td><code>git@github.com:jnds0123/nourison.workspace.git</code> (main)</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="infrastructure">2. Server Infrastructure</h2>
+
+<h3>2.1 Compute Resources</h3>
+<table>
+  <tr><th>Resource</th><th>Specification</th></tr>
+  <tr><td>Cloud Provider</td><td>Microsoft Azure (IaaS VM)</td></tr>
+  <tr><td>Operating System</td><td>Ubuntu 24.04.4 LTS (Noble Numbat)</td></tr>
+  <tr><td>Kernel</td><td>6.14.0-1017-azure x86_64</td></tr>
+  <tr><td>CPU</td><td>AMD EPYC 7763 64-Core &mdash; 4 cores / 8 threads (hyper-threaded)</td></tr>
+  <tr><td>CPU Clock</td><td>~2445 MHz (BogoMIPS 4890.85)</td></tr>
+  <tr><td>L1d / L1i Cache</td><td>128 KiB / 128 KiB (4 instances)</td></tr>
+  <tr><td>L2 Cache</td><td>2 MiB (4 instances)</td></tr>
+  <tr><td>L3 Cache</td><td>32 MiB (shared)</td></tr>
+  <tr><td>RAM</td><td>32 GB DDR4 (currently ~2.3 GB used, ~28 GB available)</td></tr>
+  <tr><td>Swap</td><td>None configured</td></tr>
+  <tr><td>Root Disk</td><td>61 GB (8.4 GB used / 53 GB available &mdash; 14%)</td></tr>
+  <tr><td>Boot Partition</td><td>881 MB (115 MB used)</td></tr>
+  <tr><td>Private IP</td><td>172.18.0.4/24</td></tr>
+</table>
+
+<h3>2.2 Network &amp; Listening Ports</h3>
+<table>
+  <tr><th>Port</th><th>Protocol</th><th>Service</th><th>Binding</th></tr>
+  <tr><td>80</td><td>TCP</td><td>Nginx (HTTP &rarr; 301 redirect to HTTPS)</td><td>0.0.0.0</td></tr>
+  <tr><td>443</td><td>TCP</td><td>Nginx (HTTPS &mdash; TLS termination)</td><td>0.0.0.0</td></tr>
+  <tr><td>3001</td><td>TCP</td><td>Node.js / PM2 (helpdesk-api)</td><td>0.0.0.0</td></tr>
+  <tr><td>5060</td><td>UDP/TCP</td><td>Kamailio (SIP proxy)</td><td>172.18.0.4</td></tr>
+  <tr><td>5432</td><td>TCP</td><td>PostgreSQL 16</td><td>127.0.0.1</td></tr>
+  <tr><td>6379</td><td>TCP</td><td>Redis 7</td><td>127.0.0.1</td></tr>
+  <tr><td>8080</td><td>TCP</td><td>Auxiliary HTTP (proxy/alt)</td><td>172.18.0.4</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="stack">3. Installed Technology Stack</h2>
+
+<h3>3.1 Runtime &amp; System Services</h3>
+<table>
+  <tr><th>Component</th><th>Version</th><th>Role</th><th>Run Mode</th></tr>
+  <tr><td>Node.js</td><td>v20.20.0</td><td>Application runtime</td><td>PM2 cluster (2 workers)</td></tr>
+  <tr><td>npm</td><td>10.8.2</td><td>Package manager</td><td>&mdash;</td></tr>
+  <tr><td>PostgreSQL</td><td>16.13</td><td>Primary database</td><td>systemd service</td></tr>
+  <tr><td>Redis</td><td>7.0.15 (jemalloc)</td><td>Rate-limit store, caching</td><td>systemd service</td></tr>
+  <tr><td>Nginx</td><td>1.24.0</td><td>Reverse proxy, TLS termination, static files</td><td>systemd service</td></tr>
+  <tr><td>PM2</td><td>6.0.14</td><td>Process manager (cluster, auto-restart)</td><td>User daemon</td></tr>
+  <tr><td>Kamailio</td><td>5.7.4</td><td>SIP proxy (TCP, TLS, SCTP)</td><td>systemd service</td></tr>
+  <tr><td>Java (OpenJDK)</td><td>21</td><td>JT400 JDBC driver (IBM i / CAMS)</td><td>Embedded in Node</td></tr>
+  <tr><td>Certbot</td><td>Latest</td><td>Let's Encrypt certificate renewal</td><td>systemd timer</td></tr>
+  <tr><td>FreeSWITCH</td><td><em>Not yet installed</em></td><td>PBX media server (Phase 3)</td><td>&mdash;</td></tr>
+</table>
+
+<h3>3.2 Backend Dependencies (Node.js)</h3>
+<table>
+  <tr><th>Category</th><th>Package</th><th>Version</th><th>Purpose</th></tr>
+  <tr><td>Framework</td><td>express</td><td>^4.19.2</td><td>HTTP server &amp; routing</td></tr>
+  <tr><td>Security</td><td>helmet</td><td>^7.1.0</td><td>Security headers (CSP, HSTS, etc.)</td></tr>
+  <tr><td>Security</td><td>cors</td><td>^2.8.5</td><td>Cross-origin resource sharing</td></tr>
+  <tr><td>Rate Limiting</td><td>express-rate-limit</td><td>^7.3.1</td><td>Request throttling</td></tr>
+  <tr><td>Rate Limiting</td><td>express-slow-down</td><td>^3.0.1</td><td>Progressive delay on auth</td></tr>
+  <tr><td>Rate Limiting</td><td>rate-limit-redis</td><td>^4.3.1</td><td>Shared state across PM2 cluster</td></tr>
+  <tr><td>Cache / Store</td><td>ioredis</td><td>^5.10.0</td><td>Redis client</td></tr>
+  <tr><td>Auth</td><td>jsonwebtoken</td><td>^9.0.2</td><td>JWT sign &amp; verify</td></tr>
+  <tr><td>Auth</td><td>jwks-rsa</td><td>^3.1.0</td><td>Microsoft JWKS key verification</td></tr>
+  <tr><td>Database</td><td>pg</td><td>^8.12.0</td><td>PostgreSQL client</td></tr>
+  <tr><td>Database</td><td>mssql</td><td>^12.2.0</td><td>SQL Server (customer DB)</td></tr>
+  <tr><td>Database</td><td>node-jt400</td><td>^6.0.1</td><td>IBM i DB2 JDBC (CAMS)</td></tr>
+  <tr><td>Email</td><td>node-fetch</td><td>^2.7.0</td><td>Microsoft Graph API calls</td></tr>
+  <tr><td>File Upload</td><td>multer</td><td>^1.4.5</td><td>Multipart file upload</td></tr>
+  <tr><td>WebSocket</td><td>ws</td><td>^8.19.0</td><td>WebSocket server (CAMS terminal)</td></tr>
+  <tr><td>Telephony</td><td>modesl</td><td>^1.2.1</td><td>FreeSWITCH ESL client</td></tr>
+  <tr><td>Terminal</td><td>node-pty</td><td>^1.1.0</td><td>Pseudo-terminal for tn5250</td></tr>
+  <tr><td>Validation</td><td>express-validator</td><td>^7.1.0</td><td>Request input validation</td></tr>
+  <tr><td>Logging</td><td>morgan</td><td>^1.10.0</td><td>HTTP request logging</td></tr>
+  <tr><td>Utility</td><td>date-fns</td><td>^3.6.0</td><td>Date manipulation</td></tr>
+  <tr><td>Utility</td><td>uuid</td><td>^10.0.0</td><td>UUID generation</td></tr>
+  <tr><td>Utility</td><td>dotenv</td><td>^16.4.5</td><td>Environment variable loading</td></tr>
+</table>
+
+<h3>3.3 Frontend Dependencies (React)</h3>
+<table>
+  <tr><th>Category</th><th>Package</th><th>Version</th><th>Purpose</th></tr>
+  <tr><td>Framework</td><td>react / react-dom</td><td>^18.3.1</td><td>UI rendering</td></tr>
+  <tr><td>Routing</td><td>react-router-dom</td><td>^6.25.1</td><td>Client-side routing</td></tr>
+  <tr><td>State</td><td>zustand</td><td>^4.5.4</td><td>Global state management</td></tr>
+  <tr><td>Data Fetching</td><td>@tanstack/react-query</td><td>^5.51.1</td><td>Server state &amp; caching</td></tr>
+  <tr><td>HTTP</td><td>axios</td><td>^1.7.2</td><td>API client</td></tr>
+  <tr><td>Auth</td><td>@azure/msal-browser</td><td>^3.19.0</td><td>Azure AD SSO (MSAL)</td></tr>
+  <tr><td>Auth</td><td>@azure/msal-react</td><td>^2.1.0</td><td>React MSAL hooks</td></tr>
+  <tr><td>Icons</td><td>lucide-react</td><td>^0.408.0</td><td>Icon library</td></tr>
+  <tr><td>Toasts</td><td>react-hot-toast</td><td>^2.4.1</td><td>Notification toasts</td></tr>
+  <tr><td>UI</td><td>@headlessui/react</td><td>^2.1.0</td><td>Accessible UI primitives</td></tr>
+  <tr><td>Charts</td><td>recharts</td><td>^3.8.0</td><td>Dashboard charts</td></tr>
+  <tr><td>DnD</td><td>@dnd-kit/core + sortable</td><td>^6.3.1 / ^10.0.0</td><td>Drag-and-drop interactions</td></tr>
+  <tr><td>Telephony</td><td>sip.js</td><td>^0.21.2</td><td>WebRTC softphone</td></tr>
+  <tr><td>Terminal</td><td>@xterm/xterm</td><td>^6.0.0</td><td>Browser-based terminal (CAMS)</td></tr>
+  <tr><td>CSS</td><td>tailwindcss</td><td>^3.4.6</td><td>Utility-first CSS</td></tr>
+  <tr><td>Build</td><td>vite</td><td>^5.3.4</td><td>Build tooling &amp; dev server</td></tr>
+  <tr><td>PWA</td><td>vite-plugin-pwa</td><td>^1.2.0</td><td>Progressive Web App support</td></tr>
+  <tr><td>Mobile</td><td>@capacitor/core</td><td>^8.1.0</td><td>Native mobile (Android/iOS)</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="architecture">4. Application Architecture</h2>
+
+<h3>4.1 High-Level Architecture</h3>
+<pre style="background:#f4f4f4;padding:16px;border-radius:6px;overflow-x:auto;font-size:0.88em;">
+Client (Browser / Mobile)
+    |
+    | HTTPS :443 (TLS 1.2/1.3)
+    v
++-----------+
+|   Nginx   |  Reverse proxy, TLS termination, static assets, gzip
++-----------+
+    |
+    |--- /api/*          ---> PM2 Cluster (2x Node.js workers, port 3001)
+    |--- /api/cams/terminal --> WebSocket upgrade (3h timeout)
+    |--- /uploads/*      ---> Static file serving (alias, 7d cache)
+    |--- /*              ---> React SPA (frontend/dist/, try_files)
+    |
+PM2 Worker 0 &amp; 1
+    |--- Express.js middleware chain
+    |       helmet -> cors -> rate-limit -> json parser -> cookie-parser -> morgan -> apiLogger
+    |
+    |--- PostgreSQL 16 (pool: 20 connections, localhost:5432)
+    |--- Redis 7 (rate-limit store, localhost:6379)
+    |--- Microsoft Graph API (email ingestion &amp; Outlook webmail)
+    |--- IBM i / AS400 (CAMS via JT400 JDBC)
+    |--- Customer SQL Server DB (customer lookup)
+    |--- 3CX PBX (XAPI, webhooks)
+    |--- Kamailio 5.7 (SIP proxy, port 5060)
+</pre>
+
+<h3>4.2 PM2 Cluster Configuration</h3>
+<table>
+  <tr><th>Parameter</th><th>Value</th></tr>
+  <tr><td>Process Name</td><td><code>helpdesk-api</code></td></tr>
+  <tr><td>Execution Mode</td><td>Cluster (multi-process)</td></tr>
+  <tr><td>Worker Count</td><td>2</td></tr>
+  <tr><td>Max Memory per Worker</td><td>500 MB (auto-restart on breach)</td></tr>
+  <tr><td>Kill Timeout</td><td>5 seconds (graceful shutdown)</td></tr>
+  <tr><td>Listen Timeout</td><td>10 seconds (startup readiness)</td></tr>
+  <tr><td>Wait Ready</td><td>Enabled</td></tr>
+  <tr><td>Log Format</td><td>YYYY-MM-DD HH:mm:ss Z (merged logs)</td></tr>
+  <tr><td>Environment</td><td>NODE_ENV=production, PORT=3001</td></tr>
+</table>
+
+<h3>4.3 Nginx Proxy Configuration</h3>
+<table>
+  <tr><th>Parameter</th><th>Value</th></tr>
+  <tr><td>Upstream</td><td>127.0.0.1:3001 (keepalive: 32 connections)</td></tr>
+  <tr><td>SSL Protocols</td><td>TLSv1.2, TLSv1.3</td></tr>
+  <tr><td>SSL Ciphers</td><td>HIGH:!aNULL:!MD5</td></tr>
+  <tr><td>Client Max Body</td><td>30 MB</td></tr>
+  <tr><td>API Proxy Timeout</td><td>60 seconds</td></tr>
+  <tr><td>WebSocket Timeout</td><td>3 hours (CAMS terminal)</td></tr>
+  <tr><td>Gzip</td><td>Enabled (min 1024 bytes)</td></tr>
+  <tr><td>Static Asset Cache</td><td>1 year (hashed filenames)</td></tr>
+  <tr><td>Upload File Cache</td><td>7 days</td></tr>
+</table>
+
+<h3>4.4 Security Headers (Nginx + Helmet)</h3>
+<table>
+  <tr><th>Header</th><th>Value</th></tr>
+  <tr><td>X-Frame-Options</td><td>SAMEORIGIN</td></tr>
+  <tr><td>X-XSS-Protection</td><td>1; mode=block</td></tr>
+  <tr><td>X-Content-Type-Options</td><td>nosniff</td></tr>
+  <tr><td>Referrer-Policy</td><td>strict-origin-when-cross-origin</td></tr>
+  <tr><td>Permissions-Policy</td><td>camera=(), microphone=(), geolocation=()</td></tr>
+  <tr><td>Content-Security-Policy</td><td>default-src 'none'; frame-ancestors 'none'</td></tr>
+  <tr><td>Strict-Transport-Security</td><td>max-age=15552000; includeSubDomains</td></tr>
+  <tr><td>Cross-Origin-Resource-Policy</td><td>cross-origin</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="security">5. Security Configuration</h2>
+
+<h3>5.1 Authentication</h3>
+<table>
+  <tr><th>Attribute</th><th>Detail</th></tr>
+  <tr><td>Identity Provider</td><td>Microsoft Azure Active Directory (Entra ID)</td></tr>
+  <tr><td>Frontend Auth Library</td><td>MSAL.js (msal-browser + msal-react)</td></tr>
+  <tr><td>Token Type</td><td>JWT (RS256 signed by Microsoft)</td></tr>
+  <tr><td>JWKS Verification</td><td>jwks-rsa library, keys cached 10 minutes (max 10 entries)</td></tr>
+  <tr><td>Issuer Validation</td><td><code>https://login.microsoftonline.com/{tenant}/v2.0</code></td></tr>
+  <tr><td>Audience Validation</td><td>Azure Application (Client) ID</td></tr>
+  <tr><td>Session Token (Backend)</td><td>JWT signed with server secret, 8-hour expiry</td></tr>
+  <tr><td>Refresh Token</td><td>7-day expiry, stored in HTTP-only cookie</td></tr>
+  <tr><td>SSE/EventSource Auth</td><td>Token passed via <code>?token=</code> query parameter</td></tr>
+</table>
+
+<h3>5.2 Rate Limiting</h3>
+<table>
+  <tr><th>Zone</th><th>Window</th><th>Max Requests</th><th>Store</th><th>Notes</th></tr>
+  <tr><td>Global</td><td>15 minutes</td><td>5,000</td><td>Redis (shared across PM2 cluster)</td><td>Skips <code>/api/calls/live-status</code></td></tr>
+  <tr><td>Auth</td><td>15 minutes</td><td>100</td><td>Redis (prefix: <code>rl:auth:</code>)</td><td>Login/refresh endpoints only</td></tr>
+  <tr><td>Auth Slowdown</td><td>15 minutes</td><td>After 20 attempts</td><td>In-memory</td><td>+500ms per request, max 10s delay</td></tr>
+</table>
+
+<h3>5.3 TLS/SSL</h3>
+<table>
+  <tr><th>Attribute</th><th>Value</th></tr>
+  <tr><td>Certificate Authority</td><td>Let's Encrypt</td></tr>
+  <tr><td>Certificate Path</td><td><code>/etc/letsencrypt/live/deskpro.nourison.net/fullchain.pem</code></td></tr>
+  <tr><td>Key Path</td><td><code>/etc/letsencrypt/live/deskpro.nourison.net/privkey.pem</code></td></tr>
+  <tr><td>Expiry</td><td>2026-05-31</td></tr>
+  <tr><td>Auto-Renewal</td><td>Certbot systemd timer</td></tr>
+  <tr><td>Minimum Protocol</td><td>TLS 1.2</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="services">6. Service Modules</h2>
+
+<h3>6.1 IT Helpdesk Ticketing</h3>
+<p>Full-featured IT ticketing system with automated email-to-ticket conversion, SLA tracking, routing rules, agent assignment, and knowledge base.</p>
+<table>
+  <tr><th>Feature</th><th>Detail</th></tr>
+  <tr><td>Ticket Creation</td><td>Manual, email ingestion (Graph API), or API</td></tr>
+  <tr><td>Email Channels</td><td>3 active channels (Graph API polling every 10 seconds)</td></tr>
+  <tr><td>Email Batch Size</td><td>50 messages per poll cycle</td></tr>
+  <tr><td>Thread Detection</td><td>Subject pattern (TKT-XXXXX), Graph conversationId, Message-ID matching</td></tr>
+  <tr><td>Auto-Routing</td><td>Rule engine evaluates on ticket creation</td></tr>
+  <tr><td>SLA Engine</td><td>Auto-assigned on ticket creation, tracked per priority</td></tr>
+  <tr><td>Notifications</td><td>SSE (real-time), Microsoft Teams webhook, email reply</td></tr>
+  <tr><td>Email Replies</td><td>Graph API sendMail as <code>itsupport@nourison.com</code> (IT dept only)</td></tr>
+  <tr><td>File Attachments</td><td>Multer upload, max 25 MB per file, stored at <code>/uploads/</code></td></tr>
+  <tr><td>Knowledge Base</td><td>Internal KB articles accessible via <code>/api/kb</code></td></tr>
+  <tr><td>Automation Engine</td><td>Triggered actions on ticket state changes</td></tr>
+  <tr><td>Escalation Rules</td><td>Time-based escalation with configurable rules</td></tr>
+</table>
+
+<h3>6.2 Outlook Webmail Integration</h3>
+<p>Full-featured webmail client integrated into the workspace, powered by Microsoft Graph API v1.0 with client credentials OAuth2 flow.</p>
+<table>
+  <tr><th>Feature</th><th>Detail</th></tr>
+  <tr><td>Protocol</td><td>Microsoft Graph API v1.0 (REST)</td></tr>
+  <tr><td>Auth Flow</td><td>OAuth2 Client Credentials (app-level access)</td></tr>
+  <tr><td>Token Caching</td><td>Cached with 5-minute refresh buffer</td></tr>
+  <tr><td>Mailbox Operations</td><td>List folders, list/search/read messages, attachments</td></tr>
+  <tr><td>Compose Operations</td><td>Send, reply, reply-all, forward with attachments</td></tr>
+  <tr><td>Management</td><td>Move, delete, flag, mark read/unread</td></tr>
+  <tr><td>Page Size</td><td>25 messages per request</td></tr>
+  <tr><td>Search Limitation</td><td><code>$skip</code> not supported with <code>$search</code> (Graph API constraint)</td></tr>
+  <tr><td>Batch Delete</td><td>Sequential, 500ms pause between batches (max 4 concurrent)</td></tr>
+</table>
+
+<h3>6.3 CAMS Terminal (IBM AS/400)</h3>
+<p>Browser-based 5250 terminal emulation providing access to the Nourison CAMS inventory/order system running on IBM i (AS/400).</p>
+<table>
+  <tr><th>Feature</th><th>Detail</th></tr>
+  <tr><td>Transport</td><td>WebSocket (wss://) via Nginx upgrade</td></tr>
+  <tr><td>Backend</td><td><code>node-pty</code> spawning <code>tn5250</code> binary</td></tr>
+  <tr><td>Terminal Size</td><td>80 columns x 24 rows (IBM-3179-2 emulation)</td></tr>
+  <tr><td>Color Mode</td><td>xterm-256color with VT100/ANSI output</td></tr>
+  <tr><td>Target Host</td><td><code>camspri.nourison.com</code></td></tr>
+  <tr><td>Session Timeout</td><td>3 hours (hard limit)</td></tr>
+  <tr><td>WebSocket Ping</td><td>Every 30 seconds</td></tr>
+  <tr><td>Nginx Proxy Timeout</td><td>3 hours (read + send)</td></tr>
+  <tr><td>Frontend Emulator</td><td>xterm.js (@xterm/xterm ^6.0.0) with fit addon</td></tr>
+  <tr><td>JDBC Access</td><td>JT400 driver for DB2 queries (DRDA protocol)</td></tr>
+</table>
+
+<h3>6.4 Telephony Services</h3>
+
+<h4>6.4.1 Current: 3CX Integration</h4>
+<table>
+  <tr><th>Feature</th><th>Detail</th></tr>
+  <tr><td>PBX</td><td>3CX (external, XAPI v1)</td></tr>
+  <tr><td>Webhook Events</td><td>call_start, call_answered, call_ended</td></tr>
+  <tr><td>Webhook Auth</td><td>HMAC signature (X-3CX-Signature, timing-safe)</td></tr>
+  <tr><td>Real-Time Events</td><td>SSE broadcast to all agents (call_ringing, call_answered, call_ended)</td></tr>
+  <tr><td>Customer Lookup</td><td>Automatic CID lookup from customer DB on incoming calls</td></tr>
+  <tr><td>XAPI Queries</td><td>Active calls, users, system status, trunks, queues (5 parallel)</td></tr>
+  <tr><td>Call History</td><td>OData pagination with full CDR details</td></tr>
+  <tr><td>Token Caching</td><td>Cached with 5-minute refresh buffer</td></tr>
+  <tr><td>Frontend</td><td>sip.js ^0.21.2 (WebRTC softphone)</td></tr>
+</table>
+
+<h4>6.4.2 Planned: FreeSWITCH PBX (Phase 3)</h4>
+<table>
+  <tr><th>Component</th><th>Status</th></tr>
+  <tr><td>Kamailio SIP Proxy</td><td>Installed (v5.7.4, listening on :5060)</td></tr>
+  <tr><td>FreeSWITCH Media Server</td><td>Not yet installed</td></tr>
+  <tr><td>Database Schema (034_pbx.sql)</td><td>Designed &mdash; extensions, ring groups, queues, IVR, CDR, recordings, agent status</td></tr>
+  <tr><td>API Routes</td><td>Scaffolded at <code>/api/pbx/*</code></td></tr>
+  <tr><td>Backend ESL Client</td><td><code>modesl</code> library installed</td></tr>
+</table>
+
+<h3>6.5 Project Management (Phase 1)</h3>
+<table>
+  <tr><th>Feature</th><th>Detail</th></tr>
+  <tr><td>Database Migration</td><td>032_project_management.sql</td></tr>
+  <tr><td>Tables</td><td>projects, project_members, project_sections, project_tasks, project_task_dependencies, project_task_assignees</td></tr>
+  <tr><td>API Endpoint</td><td><code>/api/projects</code></td></tr>
+  <tr><td>Task Statuses</td><td>todo, in_progress, in_review, done, cancelled</td></tr>
+  <tr><td>Dependency Types</td><td>Finish-to-Start, Start-to-Start, Finish-to-Finish, Start-to-Finish</td></tr>
+</table>
+
+<h3>6.6 CRM (Phase 2)</h3>
+<table>
+  <tr><th>Feature</th><th>Detail</th></tr>
+  <tr><td>Database Migration</td><td>033_crm.sql</td></tr>
+  <tr><td>Tables</td><td>crm_contacts, crm_companies, crm_deals, crm_activities, crm_notes, crm_documents</td></tr>
+  <tr><td>API Endpoint</td><td><code>/api/crm</code></td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="database">7. Database Configuration &amp; Schema</h2>
+
+<h3>7.1 PostgreSQL Tuning Parameters</h3>
+<table>
+  <tr><th>Parameter</th><th>Current Value</th><th>Description</th></tr>
+  <tr><td>max_connections</td><td>100</td><td>Maximum simultaneous database connections</td></tr>
+  <tr><td>shared_buffers</td><td>128 MB</td><td>Memory for shared buffer cache</td></tr>
+  <tr><td>effective_cache_size</td><td>4 GB</td><td>Planner estimate of OS cache</td></tr>
+  <tr><td>work_mem</td><td>4 MB</td><td>Memory per sort/hash operation</td></tr>
+  <tr><td>maintenance_work_mem</td><td>64 MB</td><td>Memory for VACUUM, CREATE INDEX</td></tr>
+  <tr><td>wal_buffers</td><td>4 MB</td><td>Write-ahead log buffer size</td></tr>
+  <tr><td>max_wal_size</td><td>1024 MB</td><td>Maximum WAL size before checkpoint</td></tr>
+  <tr><td>max_worker_processes</td><td>8</td><td>Background worker processes</td></tr>
+  <tr><td>max_parallel_workers</td><td>8</td><td>Parallel query workers</td></tr>
+  <tr><td>max_parallel_workers_per_gather</td><td>2</td><td>Workers per parallel scan</td></tr>
+  <tr><td>effective_io_concurrency</td><td>1</td><td>Concurrent I/O operations (default)</td></tr>
+  <tr><td>random_page_cost</td><td>4.0</td><td>Planner cost for random page fetch</td></tr>
+</table>
+
+<h3>7.2 Application Connection Pools</h3>
+<table>
+  <tr><th>Pool</th><th>Max Connections</th><th>Idle Timeout</th><th>Connect Timeout</th><th>Target</th></tr>
+  <tr><td>Primary (helpdesk DB)</td><td>20</td><td>30 seconds</td><td>2 seconds</td><td>PostgreSQL (localhost)</td></tr>
+  <tr><td>Customer DB</td><td>5</td><td>30 seconds</td><td>3 seconds</td><td>External SQL Server</td></tr>
+  <tr><td>CAMS (IBM i DB2)</td><td>JT400 managed</td><td>JT400 managed</td><td>JT400 managed</td><td>camspri.nourison.com (DRDA)</td></tr>
+</table>
+
+<div class="info-box">
+<strong>Note:</strong> With 2 PM2 cluster workers, the effective maximum PostgreSQL connections from the application is <strong>2 &times; 20 = 40</strong> connections (out of 100 max_connections). This leaves 60 connections for maintenance, monitoring, and direct psql access.
+</div>
+
+<h3>7.3 Database Migrations</h3>
+<p>The schema is managed via 34 sequential SQL migration files at <code>backend/src/db/migrations/</code>, covering:</p>
+<ul>
+  <li>001&ndash;027: Core helpdesk (tickets, agents, departments, SLAs, automations, KB, notifications, queues, macros, teams, tasks)</li>
+  <li>028: Agent SIP extensions</li>
+  <li>029: Escalation rules</li>
+  <li>030: Email delete-after-import</li>
+  <li>031: Task department bridging</li>
+  <li>032: Project management (Phase 1)</li>
+  <li>033: CRM (Phase 2)</li>
+  <li>034: PBX/telephony (Phase 3)</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="capacity">8. Capacity Analysis &amp; Concurrent User Limits</h2>
+
+<div class="info-box">
+<strong>Methodology:</strong> The following capacity estimates are calculated based on actual server resource limits, connection pool sizes, rate limiting configuration, and service-specific constraints. All figures represent <em>theoretical maximums</em> under the current configuration. Real-world capacity may vary based on usage patterns and feature mix.
+</div>
+
+<h3>8.1 Summary: Maximum Concurrent Users</h3>
+
+<div style="margin: 20px 0;">
+  <div class="capacity-card"><div class="number">150&ndash;200</div><div class="label">Overall Platform<br>(all features combined)</div></div>
+  <div class="capacity-card"><div class="number">200+</div><div class="label">Ticketing Only</div></div>
+  <div class="capacity-card"><div class="number">150&ndash;200</div><div class="label">Email / Webmail</div></div>
+  <div class="capacity-card"><div class="number">~50</div><div class="label">CAMS Terminal<br>(simultaneous sessions)</div></div>
+  <div class="capacity-card"><div class="number">100&ndash;150</div><div class="label">Telephony (3CX/PBX)</div></div>
+</div>
+
+<h3>8.2 Detailed Capacity Breakdown by Resource</h3>
+
+<h4>8.2.1 CPU &amp; Memory</h4>
+<table>
+  <tr><th>Resource</th><th>Total</th><th>Used (Idle)</th><th>Available</th><th>Capacity Impact</th></tr>
+  <tr><td>CPU Cores</td><td>8 threads</td><td>~0.5 cores (idle)</td><td>~7.5 cores</td><td>Not a bottleneck. Node.js is single-threaded per worker; 2 PM2 workers use 2 cores, leaving 6 for PostgreSQL, Redis, Nginx, Kamailio.</td></tr>
+  <tr><td>RAM</td><td>32 GB</td><td>~2.3 GB</td><td>~28 GB</td><td>Not a bottleneck. Each PM2 worker uses ~80&ndash;100 MB (capped at 500 MB). PostgreSQL shared_buffers at 128 MB is conservative.</td></tr>
+  <tr><td>Disk</td><td>61 GB</td><td>8.4 GB</td><td>53 GB</td><td>Not a bottleneck for current usage. File uploads and call recordings will consume disk over time.</td></tr>
+</table>
+
+<h4>8.2.2 Connection Pool Limits (Primary Bottleneck)</h4>
+<table>
+  <tr><th>Resource</th><th>Limit</th><th>Per-User Cost</th><th>Max Concurrent Users</th><th>Notes</th></tr>
+  <tr><td>PostgreSQL max_connections</td><td>100</td><td>Pooled (shared)</td><td>N/A (pooled)</td><td>App uses connection pooling; connections are checked out briefly per query</td></tr>
+  <tr><td>App DB Pool (per worker)</td><td>20</td><td>~0.1 sustained</td><td>~400 (2 workers &times; 200)</td><td>Each API request holds a connection for ~5&ndash;50ms. At 200ms avg think time, 20 pool connections can serve ~200 users per worker.</td></tr>
+  <tr><td>Customer DB Pool (per worker)</td><td>5</td><td>On-demand</td><td>~100</td><td>Only used for caller ID lookup on incoming calls. Short-lived connections.</td></tr>
+  <tr><td>Redis</td><td>10,000 max clients</td><td>Minimal</td><td>Not a bottleneck</td><td>Only used for rate-limit counters. 1 MB memory usage.</td></tr>
+  <tr><td>Nginx Upstream Keepalive</td><td>32</td><td>Shared</td><td>~300+</td><td>HTTP/1.1 keepalive connections to backend. Nginx can multiplex many clients over 32 keepalive connections.</td></tr>
+</table>
+
+<h4>8.2.3 Rate Limiting Constraints</h4>
+<table>
+  <tr><th>Zone</th><th>Limit</th><th>Window</th><th>Per-User Budget</th><th>Impact</th></tr>
+  <tr><td>Global</td><td>5,000 requests</td><td>15 minutes</td><td>~25 req/min per user (for 200 users)</td><td>Adequate for normal browsing (typical user generates 5&ndash;15 req/min). Heavy email/ticketing use may approach this.</td></tr>
+  <tr><td>Auth</td><td>100 requests</td><td>15 minutes</td><td>~0.5 req/min per user (for 200 users)</td><td>Per-IP limit. Covers login + token refresh. Ample for normal use.</td></tr>
+</table>
+
+<h4>8.2.4 Per-Service Capacity Details</h4>
+
+<h4>A) Ticketing System</h4>
+<table>
+  <tr><th>Factor</th><th>Limit</th><th>Reasoning</th></tr>
+  <tr><td>Concurrent agents viewing/updating tickets</td><td><strong>200+</strong></td><td>Ticket CRUD operations are lightweight DB queries (&lt;50ms). With 40 pooled connections and short query times, the system can handle 200+ active agents comfortably.</td></tr>
+  <tr><td>SSE notification connections</td><td><strong>~1,000</strong></td><td>SSE connections are long-lived but lightweight (30-second keepalive heartbeat). Node.js can hold thousands of open connections. Limited by file descriptor limit and memory.</td></tr>
+  <tr><td>Email ingestion throughput</td><td><strong>50 emails/10s</strong></td><td>Graph API polled every 10 seconds, 50 messages per batch. Sequential processing per channel. Only runs on PM2 worker 0.</td></tr>
+  <tr><td>File upload concurrency</td><td><strong>~30 simultaneous</strong></td><td>Limited by Nginx client_max_body_size (30 MB) and Express body limit (10 MB). Disk I/O bound for large files.</td></tr>
+</table>
+
+<h4>B) Outlook Webmail</h4>
+<table>
+  <tr><th>Factor</th><th>Limit</th><th>Reasoning</th></tr>
+  <tr><td>Concurrent mailbox users</td><td><strong>150&ndash;200</strong></td><td>Each webmail action triggers 1&ndash;3 Graph API calls. Microsoft Graph API throttling is the external limit (~2,000 req/10min per app). With 200 users averaging 5 actions/min = 1,000 req/min &mdash; within Graph limits.</td></tr>
+  <tr><td>Microsoft Graph API rate limit</td><td>~10,000 req/10 min</td><td>Microsoft's tenant-level throttling. Shared across all Graph API consumers (email ingestion + webmail).</td></tr>
+  <tr><td>OAuth2 token cache</td><td>Single token</td><td>One token for the entire app (client credentials flow). Refreshed 5 minutes before expiry. No per-user token overhead.</td></tr>
+  <tr><td>Message page size</td><td>25 per request</td><td>Pagination for inbox listing. Subsequent pages require additional Graph API calls.</td></tr>
+</table>
+
+<h4>C) CAMS Terminal (IBM AS/400)</h4>
+<table>
+  <tr><th>Factor</th><th>Limit</th><th>Reasoning</th></tr>
+  <tr><td>Concurrent terminal sessions</td><td><strong>~50</strong></td><td>Each session spawns a <code>tn5250</code> process + <code>node-pty</code> pseudo-terminal + WebSocket connection. Each session consumes ~5&ndash;10 MB RAM. At 50 sessions: ~500 MB RAM, which is within the 28 GB available. The true limit is IBM i license/session capacity on camspri.nourison.com.</td></tr>
+  <tr><td>WebSocket connections (Nginx)</td><td>Effectively unlimited</td><td>Nginx handles WebSocket upgrades. 3-hour timeout per session. Limited by worker_connections (typically 1024 default).</td></tr>
+  <tr><td>Session timeout</td><td>3 hours</td><td>Hard limit in backend. Sessions auto-terminate after 3 hours of inactivity.</td></tr>
+  <tr><td>IBM i device names</td><td>WEBTERM*</td><td>Each session gets a WEBTERM device name. IBM i may have device license limits.</td></tr>
+</table>
+
+<h4>D) Telephony Services</h4>
+<table>
+  <tr><th>Factor</th><th>Limit</th><th>Reasoning</th></tr>
+  <tr><td>3CX: Concurrent call events</td><td><strong>100&ndash;150 agents</strong></td><td>Call events are webhook-driven (push model). Each event is a single HTTP POST processed in &lt;50ms. SSE broadcasts to all connected agents. No significant server load per event.</td></tr>
+  <tr><td>3CX: SSE event listeners</td><td><strong>~1,000</strong></td><td>Agents keep SSE connection open for real-time call notifications. Lightweight, long-lived connections.</td></tr>
+  <tr><td>3CX: XAPI concurrent queries</td><td>5 parallel</td><td>Dashboard polling fetches 5 endpoints simultaneously (ActiveCalls, Users, SystemStatus, Trunks, Queues).</td></tr>
+  <tr><td>WebRTC softphone (sip.js)</td><td>Per-user (browser)</td><td>Audio/media is peer-to-peer via WebRTC. Server only handles signaling. No media server load.</td></tr>
+  <tr><td>Kamailio SIP proxy</td><td><strong>~1,000+ registrations</strong></td><td>Kamailio 5.7 is designed for high-performance SIP routing. Easily handles 1,000+ concurrent SIP registrations on this hardware.</td></tr>
+  <tr><td>FreeSWITCH (planned)</td><td>TBD</td><td>Not yet installed. Expected capacity: ~200 concurrent calls with transcoding on this hardware.</td></tr>
+</table>
+
+<h3>8.3 Bottleneck Summary</h3>
+<table>
+  <tr><th>Component</th><th>Current Limit</th><th>Bottleneck?</th><th>Impact</th></tr>
+  <tr><td>CPU (8 threads)</td><td>~7.5 available</td><td style="color:green;">No</td><td>Ample headroom</td></tr>
+  <tr><td>RAM (32 GB)</td><td>~28 GB available</td><td style="color:green;">No</td><td>Ample headroom</td></tr>
+  <tr><td>Disk (61 GB)</td><td>53 GB available</td><td style="color:orange;">Monitor</td><td>Call recordings and uploads will grow</td></tr>
+  <tr><td>PostgreSQL max_connections</td><td>100</td><td style="color:orange;">Moderate</td><td>2 workers &times; 20 pool = 40 used. Adequate for 200 users. Could be raised.</td></tr>
+  <tr><td>PostgreSQL shared_buffers</td><td>128 MB</td><td style="color:red;">Undertunded</td><td>Should be ~8 GB for 32 GB RAM server. Affects query cache hit rate.</td></tr>
+  <tr><td>PM2 Workers</td><td>2 instances</td><td style="color:orange;">Moderate</td><td>Could scale to 4&ndash;6 workers for higher throughput</td></tr>
+  <tr><td>Global Rate Limit</td><td>5,000/15min per IP</td><td style="color:green;">No</td><td>Per-IP, not per-server. Adequate.</td></tr>
+  <tr><td>Microsoft Graph API</td><td>~10K/10min (tenant)</td><td style="color:orange;">External</td><td>Shared limit. Heavy webmail + ingestion could approach this.</td></tr>
+  <tr><td>IBM i Sessions</td><td>License-dependent</td><td style="color:orange;">External</td><td>Depends on AS/400 license capacity</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="recommendations">9. Tuning Recommendations</h2>
+
+<p>The following optimizations would increase capacity without hardware changes:</p>
+
+<table>
+  <tr><th>#</th><th>Change</th><th>Current</th><th>Recommended</th><th>Impact</th></tr>
+  <tr><td>1</td><td>PostgreSQL <code>shared_buffers</code></td><td>128 MB</td><td>8 GB</td><td>Dramatically improve query cache hit rate. Standard recommendation: 25% of RAM.</td></tr>
+  <tr><td>2</td><td>PostgreSQL <code>work_mem</code></td><td>4 MB</td><td>32 MB</td><td>Faster sorts/joins for complex ticket queries and reports.</td></tr>
+  <tr><td>3</td><td>PostgreSQL <code>maintenance_work_mem</code></td><td>64 MB</td><td>512 MB</td><td>Faster VACUUM and index rebuilds.</td></tr>
+  <tr><td>4</td><td>PostgreSQL <code>effective_io_concurrency</code></td><td>1</td><td>200</td><td>Azure Premium SSD supports high concurrent I/O.</td></tr>
+  <tr><td>5</td><td>PostgreSQL <code>random_page_cost</code></td><td>4.0</td><td>1.1</td><td>Encourage index scans on SSD storage.</td></tr>
+  <tr><td>6</td><td>PM2 instances</td><td>2</td><td>4</td><td>Double API throughput. DB pool would become 4 &times; 20 = 80 connections.</td></tr>
+  <tr><td>7</td><td>App DB pool <code>max</code></td><td>20</td><td>15 (if scaling to 4 workers)</td><td>Keep total connections under PostgreSQL max (4 &times; 15 = 60 + headroom).</td></tr>
+  <tr><td>8</td><td>PostgreSQL <code>max_connections</code></td><td>100</td><td>200</td><td>If scaling PM2 workers or adding monitoring tools.</td></tr>
+  <tr><td>9</td><td>Redis <code>maxmemory</code></td><td>Unlimited</td><td>256 MB + eviction policy</td><td>Prevent unbounded memory growth. Set <code>allkeys-lru</code> eviction.</td></tr>
+  <tr><td>10</td><td>Add swap space</td><td>0</td><td>4&ndash;8 GB</td><td>Safety net against OOM kills during memory spikes.</td></tr>
+</table>
+
+<div class="warn-box">
+<strong>Estimated capacity after tuning:</strong> With recommendations 1&ndash;6 applied, the platform could support <strong>300&ndash;400 concurrent users</strong> across all features on the same hardware.
+</div>
+
+<hr class="section-divider">
+
+<p style="text-align:center;color:#999;font-size:0.85em;">
+  Nourison Workspace Platform &mdash; Technical Specifications v1.0<br>
+  Generated: March 10, 2026 &nbsp;|&nbsp; Nourison IT Department<br>
+  Confidential &mdash; Internal Use Only
+</p>
+
+</body>
+</html>

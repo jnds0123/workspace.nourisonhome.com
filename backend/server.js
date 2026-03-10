@@ -37,14 +37,17 @@ app.options('*', cors(corsOptions));
 const redisClient = new Redis({
   host: '127.0.0.1',
   port: 6379,
-  enableOfflineQueue: false,
-  lazyConnect: true,
+  enableOfflineQueue: true,
+  maxRetriesPerRequest: 3,
+  retryStrategy(times) {
+    return Math.min(times * 200, 2000);
+  },
 });
 redisClient.on('error', (err) => {
   console.error('[Redis] Rate limiter client error:', err.message);
 });
-redisClient.connect().catch((err) => {
-  console.error('[Redis] Failed to connect:', err.message);
+redisClient.on('connect', () => {
+  console.log('[Redis] Rate limiter connected');
 });
 
 // Global rate limiter: shared across PM2 cluster workers via Redis
