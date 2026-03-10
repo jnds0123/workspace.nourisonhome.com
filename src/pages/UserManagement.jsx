@@ -75,7 +75,7 @@ async function loadUsersFromAPI() {
 
 const BLANK = {
   name: '', email: '', mobile: '', password: '',
-  role: 'user', twofa: false, syncFusion: true, createVoicemail: true, createAgent: false, enabled: true,
+  role: 'user', twofa: false, syncFusion: true, createVoicemail: true, createAgent: true, enabled: true,
   sipExtension: '', sipPassword: '',
 }
 
@@ -234,6 +234,7 @@ export default function UserManagement({ view = 'all' }) {
   const [chExtensions, setChExtensions]     = useState([])
   const [chRecordings, setChRecordings]     = useState([])
   const [chAgents, setChAgents]             = useState([])
+  const [confCenters, setConfCenters]       = useState([])
   const [rgSearch, setRgSearch]             = useState('')
   const [rgSearchOpen, setRgSearchOpen]     = useState(false)
   const [qSearch, setQSearch]               = useState('')
@@ -824,12 +825,13 @@ export default function UserManagement({ view = 'all' }) {
 
   async function fetchChHelpers() {
     try {
-      const [ext, rec, ag] = await Promise.all([
-        chPost('extensions_list'), chPost('recordings_list'), chPost('agents_list')
+      const [ext, rec, ag, conf] = await Promise.all([
+        chPost('extensions_list'), chPost('recordings_list'), chPost('agents_list'), chPost('conference_list')
       ])
       if (ext.ok) setChExtensions(ext.extensions || [])
       if (rec.ok) setChRecordings(rec.recordings || [])
       if (ag.ok) setChAgents(ag.agents || [])
+      if (conf.ok) setConfCenters(conf.centers || [])
     } catch { /* silent */ }
   }
 
@@ -1345,6 +1347,9 @@ export default function UserManagement({ view = 'all' }) {
           <p className="um-sub">Manage workspace accounts, SIP extensions, and user settings</p>
         </div>
         <div style={{ display: 'flex', gap: 8 }}>
+          <button className="um-btn-import" title="Refresh" onClick={refreshUsers} style={{ minWidth: 'auto', padding: '0 12px' }}>
+            <i className="fa-solid fa-arrows-rotate" />
+          </button>
           <button className="um-btn-import" onClick={openFusionUsers}>
             <i className="fa-solid fa-phone-volume" /> FusionPBX Users
           </button>
@@ -1715,6 +1720,9 @@ export default function UserManagement({ view = 'all' }) {
                         <optgroup label="Queues">
                           {queues.map(q => <option key={'q'+q.call_center_queue_uuid} value={`transfer ${q.queue_extension} XML fusion.jedapps.com`}>{(q.queue_name || '').replace(/@.*$/, '')} (ext {q.queue_extension})</option>)}
                         </optgroup>
+                        <optgroup label="Conference Bridge">
+                          {confCenters.map(cc => <option key={'cc'+cc.conference_center_uuid} value={`transfer ${cc.conference_center_extension} XML fusion.jedapps.com`}>{cc.conference_center_name} (ext {cc.conference_center_extension})</option>)}
+                        </optgroup>
                         <optgroup label="Extensions (Users)">
                           {chExtensions.map(ext => <option key={'ext'+ext.extension} value={`transfer ${ext.extension} XML fusion.jedapps.com`}>{ext.extension} - {ext.effective_caller_id_name || ext.description}</option>)}
                         </optgroup>
@@ -1788,6 +1796,9 @@ export default function UserManagement({ view = 'all' }) {
                         </optgroup>
                         <optgroup label="Queues">
                           {queues.map(q => <option key={'q'+q.call_center_queue_uuid} value={`transfer ${q.queue_extension} XML fusion.jedapps.com`}>{(q.queue_name || '').replace(/@.*$/, '')} (ext {q.queue_extension})</option>)}
+                        </optgroup>
+                        <optgroup label="Conference Bridge">
+                          {confCenters.map(cc => <option key={'cc'+cc.conference_center_uuid} value={`transfer ${cc.conference_center_extension} XML fusion.jedapps.com`}>{cc.conference_center_name} (ext {cc.conference_center_extension})</option>)}
                         </optgroup>
                         <optgroup label="Extensions (Users)">
                           {chExtensions.map(ext => <option key={'ext'+ext.extension} value={`transfer ${ext.extension} XML fusion.jedapps.com`}>{ext.extension} - {ext.effective_caller_id_name || ext.description}</option>)}

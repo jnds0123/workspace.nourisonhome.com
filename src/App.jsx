@@ -7,6 +7,7 @@ import FusionAdmin from './pages/FusionAdmin'
 import UserManagement from './pages/UserManagement'
 import CallHistory from './pages/CallHistory'
 import OutboundRules from './pages/OutboundRules'
+import ConferenceBridge from './pages/ConferenceBridge'
 import UserProfile from './components/UserProfile'
 import { KB_ARTICLES, KB_CATEGORIES } from './data/kbArticles'
 import './App.css'
@@ -16,11 +17,42 @@ const KB_TOPIC_COUNT = [...new Set(KB_ARTICLES.flatMap(a => a.tags))].length
 const NAV_CATEGORIES = [
   { key: 'telephony', label: 'Telephony Services', icon: 'fa-phone-volume', items: [
     { name: 'Users',                icon: 'fa-users' },
-    { name: 'Carrier Connections',  icon: 'fa-tower-cell' },
     { name: 'Call Routing',         icon: 'fa-headset' },
     { name: 'Inbound Rules',       icon: 'fa-arrow-right-to-bracket' },
     { name: 'Outbound Rules',      icon: 'fa-route' },
     { name: 'Call History',         icon: 'fa-clock-rotate-left' },
+    { name: 'Conference Bridge',   icon: 'fa-users-between-lines' },
+    { name: 'Call Reporting',         icon: 'fa-chart-line' },
+    { name: 'Call Recordings',       icon: 'fa-record-vinyl' },
+    { name: 'Carrier Connections',  icon: 'fa-tower-cell' },
+  ]},
+  { key: 'callcenter', label: 'Call Center Workforce', icon: 'fa-headphones-simple', items: [
+    { name: 'Queues',               icon: 'fa-layer-group' },
+    { name: 'Agents',               icon: 'fa-user-gear' },
+    { name: 'Wallboard',            icon: 'fa-tv' },
+    { name: 'Schedules',            icon: 'fa-calendar-days' },
+    { name: 'CC Recordings',        icon: 'fa-record-vinyl' },
+  ]},
+  { key: 'finance', label: 'Financial Services', icon: 'fa-coins', items: [
+    { name: 'Invoicing',            icon: 'fa-file-invoice-dollar' },
+    { name: 'Payments',             icon: 'fa-credit-card' },
+    { name: 'Billing Plans',        icon: 'fa-receipt' },
+  ]},
+  { key: 'company', label: 'Company Settings', icon: 'fa-building', items: [
+    { name: 'Company Profile',     icon: 'fa-address-card' },
+    { name: 'Departments',         icon: 'fa-sitemap' },
+    { name: 'Locations',           icon: 'fa-location-dot' },
+  ]},
+  { key: 'system', label: 'System Settings', icon: 'fa-gears', items: [
+    { name: 'General',             icon: 'fa-sliders' },
+    { name: 'Security',            icon: 'fa-shield-halved' },
+    { name: 'Integrations',        icon: 'fa-puzzle-piece' },
+    { name: 'Login Module',         icon: 'fa-right-to-bracket' },
+  ]},
+  { key: 'website', label: 'Website Settings', icon: 'fa-globe', items: [
+    { name: 'Pages',               icon: 'fa-file-lines' },
+    { name: 'Themes',              icon: 'fa-palette' },
+    { name: 'Menus',               icon: 'fa-bars' },
   ]},
 ]
 
@@ -215,7 +247,7 @@ function Dashboard() {
   const [collapsed, setCollapsed] = useState(false)
   const [activeNav, setActiveNav] = useState('Dashboard')
   const [showProfile, setShowProfile] = useState(false)
-  const [catOpen, setCatOpen] = useState({ telephony: false })
+  const [catOpen, setCatOpen] = useState({ telephony: false, callcenter: false, finance: false, company: false, website: false, erp: false, system: false })
 
   const initials = user?.name
     ? user.name.split(' ').map(p => p[0]).join('').slice(0, 2).toUpperCase()
@@ -280,6 +312,39 @@ function Dashboard() {
               ))}
             </div>
           ))}
+
+          {/* ERP Module Activations */}
+          <div className="nav-cat-group">
+            <button
+              className={`nav-category${catOpen.erp ? ' open' : ''}`}
+              onClick={() => setCatOpen(prev => ({ ...prev, erp: !prev.erp }))}
+              title={collapsed ? 'ERP Module Activations' : ''}
+            >
+              {!collapsed ? (
+                <>
+                  <span className="nav-category-label">ERP Module Activations</span>
+                  <i className={`fa-solid fa-chevron-down nav-category-arrow${catOpen.erp ? ' open' : ''}`} />
+                </>
+              ) : (
+                <i className="fa-solid fa-cubes" />
+              )}
+            </button>
+            {(catOpen.erp || collapsed) && [
+              { name: 'Active Modules', icon: 'fa-cube' },
+              { name: 'Licensing',      icon: 'fa-key' },
+              { name: 'Module Store',   icon: 'fa-store' },
+            ].map(item => (
+              <button
+                key={item.name}
+                className={`nav-item nav-item-child${activeNav === item.name ? ' active' : ''}`}
+                onClick={() => setActiveNav(item.name)}
+                title={collapsed ? item.name : ''}
+              >
+                <i className={`fa-solid ${item.icon}`} />
+                {!collapsed && <span>{item.name}</span>}
+              </button>
+            ))}
+          </div>
 
           {NAV_BOTTOM.map(item => (
             <button
@@ -355,6 +420,7 @@ function Dashboard() {
           {activeNav === 'Inbound Rules'         && <UserManagement view="inbound" />}
           {activeNav === 'Outbound Rules'        && <OutboundRules />}
           {activeNav === 'Call History'           && <CallHistory />}
+          {activeNav === 'Conference Bridge'      && <ConferenceBridge />}
           {activeNav === 'Telephony Mockup'      && <FusionAdmin theme={theme} />}
           {activeNav === 'Knowledge Base'         && <KnowledgeBase theme={theme} />}
 

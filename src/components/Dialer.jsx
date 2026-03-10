@@ -258,6 +258,32 @@ export default function Dialer() {
     return () => window.removeEventListener('ws:dial', onDial)
   }, [regState, addLog])
 
+  // ── Keyboard input for dialer ──
+  useEffect(() => {
+    if (!open) return
+    function onKeyDown(e) {
+      // Skip if user is typing in an input/textarea
+      const tag = e.target.tagName
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return
+
+      const key = e.key
+      if (/^[0-9*#]$/.test(key)) {
+        e.preventDefault()
+        handleKey(key)
+      } else if (key === 'Backspace') {
+        e.preventDefault()
+        setDigits(d => d.slice(0, -1))
+      } else if (key === 'Enter') {
+        e.preventDefault()
+        if (digits && regState === 'registered' && status === 'idle') {
+          placeCall(digits)
+        }
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [open, digits, regState, status])
+
   // ── WebSocket reconnect logic ──
   function scheduleReconnect() {
     if (intentionalRef.current) return
@@ -513,8 +539,42 @@ export default function Dialer() {
     }
   }
 
+  // DTMF tone frequencies
+  const DTMF_FREQS = {
+    '1': [697, 1209], '2': [697, 1336], '3': [697, 1477],
+    '4': [770, 1209], '5': [770, 1336], '6': [770, 1477],
+    '7': [852, 1209], '8': [852, 1336], '9': [852, 1477],
+    '*': [941, 1209], '0': [941, 1336], '#': [941, 1477],
+  }
+  const audioCtxRef = useRef(null)
+
+  function playDtmfTone(key) {
+    const freqs = DTMF_FREQS[key]
+    if (!freqs) return
+    try {
+      if (!audioCtxRef.current) audioCtxRef.current = new (window.AudioContext || window.webkitAudioContext)()
+      const ctx = audioCtxRef.current
+      const gain = ctx.createGain()
+      gain.gain.value = 0.15
+      gain.connect(ctx.destination)
+      const osc1 = ctx.createOscillator()
+      const osc2 = ctx.createOscillator()
+      osc1.frequency.value = freqs[0]
+      osc2.frequency.value = freqs[1]
+      osc1.connect(gain)
+      osc2.connect(gain)
+      osc1.start()
+      osc2.start()
+      osc1.stop(ctx.currentTime + 0.15)
+      osc2.stop(ctx.currentTime + 0.15)
+      gain.gain.setValueAtTime(0.15, ctx.currentTime + 0.13)
+      gain.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.15)
+    } catch { /* silent */ }
+  }
+
   function handleKey(k) {
     setDigits(d => d + k)
+    playDtmfTone(k)
     // Send DTMF if in-call
     if (status === 'in-call' && sessionRef.current) {
       sessionRef.current.sessionDescriptionHandler?.sendDtmf?.(k)
@@ -820,8 +880,10 @@ export default function Dialer() {
 
       {/* FAB trigger */}
       {!open && (
-        <button className={`dialer-fab ${regState === 'registered' ? 'dialer-fab-reg' : 'dialer-fab-unreg'}`} onClick={() => { setOpen(true); setSipActive(true) }} title={regState === 'registered' ? `Registered - Ext ${sipCfgRef.current?.extension}` : 'Open Dialer'}>
-          <i className="fa-solid fa-phone" />
+        <button className={`dialer-fab ${regState === 'registered' ? 'dialer-fab-reg' : 'dialer-fab-unreg'}${isRinging ? ' dialer-fab-ringing' : ''}${isActive ? ' dialer-fab-active' : ''}`} onClick={() => { setOpen(true); setSipActive(true) }} title={isRinging ? 'Incoming Call!' : isActive ? 'Call In Progress' : regState === 'registered' ? `Registered - Ext ${sipCfgRef.current?.extension}` : 'Open Dialer'}>
+          <i className={`fa-solid ${isRinging ? 'fa-phone-volume' : isActive ? 'fa-phone-flip' : 'fa-phone'}`} />
+          {isRinging && <span className="dialer-fab-badge"><i className="fa-solid fa-bell" /></span>}
+          {isActive && <span className="dialer-fab-badge dialer-fab-badge-active"><i className="fa-solid fa-circle" /></span>}
         </button>
       )}
 
