@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>jedapps.workspace — Installation Documentation</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      font-size: 15px;
+      line-height: 1.6;
+      color: #1e293b;
+      background: #f8fafc;
+    }
+
+    .page {
+      max-width: 960px;
+      margin: 0 auto;
+      background: #fff;
+      padding: 48px 56px 64px;
+      box-shadow: 0 1px 4px rgba(0,0,0,.08);
+    }
+
+    /* ── Header ── */
+    .doc-header {
+      border-bottom: 3px solid #2563eb;
+      padding-bottom: 24px;
+      margin-bottom: 40px;
+    }
+    .doc-header h1 {
+      font-size: 36px;
+      font-weight: 700;
+      color: #1e3a5f;
+      letter-spacing: -.5px;
+    }
+    .doc-header .subtitle {
+      font-size: 18px;
+      color: #2563eb;
+      margin-top: 4px;
+    }
+    .doc-header .meta {
+      font-size: 13px;
+      color: #64748b;
+      margin-top: 10px;
+    }
+
+    /* ── Sections ── */
+    h2 {
+      font-size: 22px;
+      font-weight: 700;
+      color: #1e3a5f;
+      margin: 48px 0 16px;
+      padding-bottom: 6px;
+      border-bottom: 2px solid #e2e8f0;
+    }
+    h3 {
+      font-size: 17px;
+      font-weight: 600;
+      color: #2563eb;
+      margin: 28px 0 10px;
+    }
+    p { margin-bottom: 12px; }
+
+    ul {
+      margin: 8px 0 16px 24px;
+    }
+    ul li { margin-bottom: 5px; }
+
+    /* ── Tables ── */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0 24px;
+      font-size: 14px;
+    }
+    thead tr {
+      background: #2563eb;
+      color: #fff;
+    }
+    thead th {
+      padding: 10px 14px;
+      text-align: left;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    tbody tr:nth-child(even) { background: #eff6ff; }
+    tbody tr:hover { background: #dbeafe; }
+    tbody td {
+      padding: 9px 14px;
+      border-bottom: 1px solid #e2e8f0;
+      vertical-align: top;
+    }
+    .status-ok {
+      color: #16a34a;
+      font-weight: 700;
+    }
+
+    /* ── Code ── */
+    code {
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      border-radius: 4px;
+      padding: 2px 7px;
+      font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+      font-size: 13px;
+      color: #1e3a5f;
+    }
+    pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 16px 20px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+      font-size: 13px;
+      line-height: 1.7;
+      margin: 8px 0 20px;
+    }
+
+    /* ── Notes / callouts ── */
+    .callout {
+      background: #fffbeb;
+      border-left: 4px solid #f59e0b;
+      padding: 12px 16px;
+      border-radius: 0 6px 6px 0;
+      margin: 12px 0 20px;
+      font-size: 14px;
+    }
+
+    /* ── Footer ── */
+    .doc-footer {
+      margin-top: 64px;
+      padding-top: 20px;
+      border-top: 1px solid #e2e8f0;
+      font-size: 13px;
+      color: #94a3b8;
+      text-align: center;
+    }
+
+    @media print {
+      body { background: #fff; }
+      .page { box-shadow: none; padding: 24px; }
+      h2 { page-break-before: auto; }
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <!-- ── Header ── -->
+  <header class="doc-header">
+    <h1>jedapps.workspace</h1>
+    <div class="subtitle">Installation &amp; Dependency Documentation</div>
+    <div class="meta">
+      Date: 2026-03-10 &nbsp;|&nbsp;
+      Platform: Azure VM — Ubuntu 24.04 (Noble) &nbsp;|&nbsp;
+      Prepared by: jnds0123
+    </div>
+  </header>
+
+  <!-- ── 1. Overview ── -->
+  <h2>1. Overview</h2>
+  <p>
+    This document records all software dependencies and infrastructure components installed for the
+    <strong>jedapps.workspace</strong> project on an Azure Ubuntu 24.04 VM. The stack spans a
+    React 19 / Vite 7 frontend, VoIP/Telecom middleware (Kamailio + FreeSWITCH + FusionPBX),
+    a PHP/PostgreSQL backend API, and an nginx-based reverse proxy with Let&rsquo;s Encrypt SSL.
+  </p>
+
+  <!-- ── 2. Architecture ── -->
+  <h2>2. Architecture Summary</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Layer</th>
+        <th>Technology</th>
+        <th>Role</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>Frontend</td><td>React 19 + Vite 7 + Tailwind CSS 4</td><td>SPA served via Vite dev / production build</td></tr>
+      <tr><td>Mobile</td><td>Capacitor 8</td><td>iOS / Android wrapper</td></tr>
+      <tr><td>PWA</td><td>vite-plugin-pwa + Workbox</td><td>Offline-capable progressive web app</td></tr>
+      <tr><td>VoIP Client</td><td>SIP.js 0.21.2</td><td>WebRTC softphone in browser</td></tr>
+      <tr><td>SIP Proxy</td><td>Kamailio 5.8 (ports 5060, 8088)</td><td>SIP routing and WebSocket transport</td></tr>
+      <tr><td>Media Server</td><td>FreeSWITCH 1.10 (built from source)</td><td>PBX engine, RTP/media handling</td></tr>
+      <tr><td>PBX Admin</td><td>FusionPBX</td><td>Web GUI + Lua XML handler scripts</td></tr>
+      <tr><td>Auth</td><td>MSAL (Azure AD) + Google OAuth + Yahoo OAuth (OIDC)</td><td>Single Sign-On</td></tr>
+      <tr><td>Backend API</td><td>PHP 8.3 on Apache (port 8080)</td><td>user_api.php endpoints</td></tr>
+      <tr><td>Database</td><td>PostgreSQL 16</td><td>FusionPBX native tables + app data</td></tr>
+      <tr><td>Reverse Proxy</td><td>nginx (port 80/443)</td><td>SSL termination, WSS proxy, Vite proxy</td></tr>
+      <tr><td>SSL</td><td>Let&rsquo;s Encrypt via Certbot</td><td>Auto-renewing HTTPS certificates</td></tr>
+      <tr><td>Infrastructure</td><td>Azure VM — Ubuntu 24.04</td><td>Host environment</td></tr>
+    </tbody>
+  </table>
+
+  <!-- ── 3. Full Component List ── -->
+  <h2>3. Installed Components</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Component</th>
+        <th>Version</th>
+        <th>Category</th>
+        <th>Source</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>Node.js</td><td>22.22.1</td><td>Runtime</td><td>NodeSource apt repo</td><td class="status-ok">✓</td></tr>
+      <tr><td>npm</td><td>10.9.4</td><td>Runtime</td><td>Bundled with Node.js</td><td class="status-ok">✓</td></tr>
+      <tr><td>React</td><td>19.2.0</td><td>Frontend</td><td>npm (package.json)</td><td class="status-ok">✓</td></tr>
+      <tr><td>Vite</td><td>7.3.1</td><td>Frontend</td><td>npm (package.json)</td><td class="status-ok">✓</td></tr>
+      <tr><td>Tailwind CSS</td><td>4.2.1</td><td>Frontend</td><td>npm (package.json)</td><td class="status-ok">✓</td></tr>
+      <tr><td>SIP.js</td><td>0.21.2</td><td>VoIP/Frontend</td><td>npm (package.json)</td><td class="status-ok">✓</td></tr>
+      <tr><td>@azure/msal-browser</td><td>5.4.0</td><td>Auth/Frontend</td><td>npm (package.json)</td><td class="status-ok">✓</td></tr>
+      <tr><td>@azure/msal-react</td><td>5.0.6</td><td>Auth/Frontend</td><td>npm (package.json)</td><td class="status-ok">✓</td></tr>
+      <tr><td>@react-oauth/google</td><td>0.13.4</td><td>Auth/Frontend</td><td>npm (package.json)</td><td class="status-ok">✓</td></tr>
+      <tr><td>oidc-client-ts (Yahoo OAuth)</td><td>latest</td><td>Auth/Frontend</td><td>npm</td><td class="status-ok">✓</td></tr>
+      <tr><td>Capacitor</td><td>8.2.0</td><td>Mobile/Frontend</td><td>npm (package.json)</td><td class="status-ok">✓</td></tr>
+      <tr><td>vite-plugin-pwa</td><td>1.2.0</td><td>PWA/Frontend</td><td>npm (package.json)</td><td class="status-ok">✓</td></tr>
+      <tr><td>workbox-window</td><td>7.4.0</td><td>PWA/Frontend</td><td>npm (package.json)</td><td class="status-ok">✓</td></tr>
+      <tr><td>docx</td><td>9.6.0</td><td>Dev Tool</td><td>npm (package.json)</td><td class="status-ok">✓</td></tr>
+      <tr><td>geoip-lite</td><td>1.4.10</td><td>Backend/Frontend</td><td>npm (package.json)</td><td class="status-ok">✓</td></tr>
+      <tr><td>PHP 8.3</td><td>8.3.6</td><td>Backend</td><td>apt (Ubuntu)</td><td class="status-ok">✓</td></tr>
+      <tr><td>Apache 2.4</td><td>2.4.x</td><td>Backend</td><td>apt (Ubuntu)</td><td class="status-ok">✓</td></tr>
+      <tr><td>PostgreSQL</td><td>16.x</td><td>Database</td><td>apt (Ubuntu)</td><td class="status-ok">✓</td></tr>
+      <tr><td>nginx</td><td>latest</td><td>Infrastructure</td><td>apt (Ubuntu)</td><td class="status-ok">✓</td></tr>
+      <tr><td>Certbot</td><td>latest</td><td>Infrastructure</td><td>apt (Ubuntu)</td><td class="status-ok">✓</td></tr>
+      <tr><td>Kamailio</td><td>5.8.8</td><td>VoIP/Telecom</td><td>deb.kamailio.org</td><td class="status-ok">✓</td></tr>
+      <tr><td>FreeSWITCH</td><td>1.10.12</td><td>VoIP/Telecom</td><td>Built from source</td><td class="status-ok">✓</td></tr>
+      <tr><td>FusionPBX</td><td>latest</td><td>VoIP/Telecom</td><td>GitHub (cloned)</td><td class="status-ok">✓</td></tr>
+      <tr><td>GitHub CLI (gh)</td><td>2.45.0</td><td>Dev Tool</td><td>apt (cli.github.com)</td><td class="status-ok">✓</td></tr>
+    </tbody>
+  </table>
+
+  <!-- ── 4. Frontend npm Packages ── -->
+  <h2>4. Frontend npm Packages</h2>
+  <h3>4.1 Dependencies</h3>
+  <ul>
+    <li><code>@azure/msal-browser ^5.4.0</code> — Microsoft Authentication Library (browser)</li>
+    <li><code>@azure/msal-react ^5.0.6</code> — Microsoft Authentication Library (React)</li>
+    <li><code>@capacitor/android ^8.2.0</code> — Capacitor Android platform</li>
+    <li><code>@capacitor/cli ^8.2.0</code> — Capacitor CLI</li>
+    <li><code>@capacitor/core ^8.2.0</code> — Capacitor core runtime</li>
+    <li><code>@capacitor/ios ^8.2.0</code> — Capacitor iOS platform</li>
+    <li><code>@react-oauth/google ^0.13.4</code> — Google OAuth for React</li>
+    <li><code>geoip-lite ^1.4.10</code> — IP geolocation lookup</li>
+    <li><code>oidc-client-ts latest</code> — Generic OIDC/OAuth2 (Yahoo SSO)</li>
+    <li><code>react ^19.2.0</code> — React UI library</li>
+    <li><code>react-dom ^19.2.0</code> — React DOM renderer</li>
+    <li><code>sip.js ^0.21.2</code> — SIP/WebRTC softphone</li>
+  </ul>
+
+  <h3>4.2 Dev Dependencies</h3>
+  <ul>
+    <li><code>@eslint/js, eslint, eslint-plugin-react-hooks, eslint-plugin-react-refresh</code> — Linting</li>
+    <li><code>@tailwindcss/vite ^4.2.1, tailwindcss ^4.2.1</code> — CSS framework + Vite plugin</li>
+    <li><code>@types/react ^19.2.7, @types/react-dom ^19.2.3</code> — TypeScript types</li>
+    <li><code>@vitejs/plugin-react ^5.1.1, vite ^7.3.1</code> — Build toolchain</li>
+    <li><code>docx ^9.6.0</code> — Word document generation</li>
+    <li><code>exceljs ^4.4.0</code> — Excel file generation</li>
+    <li><code>globals ^16.5.0</code> — ESLint globals configuration</li>
+    <li><code>vite-plugin-pwa ^1.2.0, workbox-window ^7.4.0</code> — PWA support</li>
+  </ul>
+
+  <!-- ── 5. VoIP/Telecom ── -->
+  <h2>5. VoIP / Telecom Stack</h2>
+
+  <h3>5.1 Kamailio 5.8</h3>
+  <ul>
+    <li><strong>Installed from:</strong> <code>deb.kamailio.org/kamailio58</code> (noble)</li>
+    <li><strong>Version:</strong> 5.8.8+ubuntu24.04</li>
+    <li><strong>Modules:</strong> kamailio-postgres-modules, kamailio-websocket-modules, kamailio-tls-modules</li>
+    <li><strong>Ports:</strong> 5060 UDP/TCP (SIP), 8088 (WebSocket)</li>
+  </ul>
+
+  <h3>5.2 FreeSWITCH 1.10</h3>
+  <ul>
+    <li><strong>Version:</strong> 1.10.12-release (git a88d069, 2024-08-02)</li>
+    <li><strong>Install method:</strong> Built from source — SignalWire token required for pre-built packages</li>
+    <li><strong>Install path:</strong> <code>/usr/local/freeswitch/</code></li>
+    <li><strong>Systemd service:</strong> <code>freeswitch.service</code> (enabled)</li>
+    <li><strong>PostgreSQL support:</strong> enabled via <code>--enable-core-pgsql-support</code></li>
+    <li><strong>Dependencies built from source:</strong> spandsp3, sofia-sip 1.13.x, libks</li>
+    <li><strong>Disabled modules:</strong> mod_spandsp (API mismatch), mod_verto (requires libks2), mod_signalwire, mod_av</li>
+  </ul>
+  <div class="callout">
+    <strong>Note:</strong> mod_spandsp was disabled due to an API mismatch between FreeSWITCH 1.10 and the
+    spandsp3 HEAD build. Fax/TDD features are not available until a compatible spandsp version is configured.
+    mod_verto can be re-enabled once libks2 is installed from a SignalWire-authenticated source.
+  </div>
+
+  <h3>5.3 FusionPBX</h3>
+  <ul>
+    <li><strong>Source:</strong> <code>github.com/fusionpbx/fusionpbx</code> (latest)</li>
+    <li><strong>Web root:</strong> <code>/var/www/fusionpbx/</code></li>
+    <li><strong>Served by:</strong> Apache 2.4 on port 8080, proxied via nginx on port 80</li>
+    <li><strong>PHP extensions:</strong> php-pgsql, php-curl, php-mbstring, php-xml, php-zip, php-gd</li>
+    <li><strong>Remaining step:</strong> Visit server IP in browser to run web installer (DB credentials, admin user)</li>
+  </ul>
+
+  <!-- ── 6. Infrastructure ── -->
+  <h2>6. Infrastructure</h2>
+
+  <h3>6.1 nginx (Reverse Proxy)</h3>
+  <table>
+    <thead><tr><th>Route</th><th>Upstream</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td><code>/</code></td><td><code>http://127.0.0.1:8080</code></td><td>FusionPBX web admin (Apache)</td></tr>
+      <tr><td><code>/ws</code></td><td><code>http://127.0.0.1:8088</code></td><td>FreeSWITCH WebSocket (WSS)</td></tr>
+      <tr><td><code>/vite/</code></td><td><code>http://127.0.0.1:5173</code></td><td>Vite dev server</td></tr>
+    </tbody>
+  </table>
+  <p>Config file: <code>/etc/nginx/sites-available/fusionpbx.conf</code></p>
+
+  <h3>6.2 Apache 2.4</h3>
+  <ul>
+    <li>Listens on port <strong>8080</strong> (moved from 80 to allow nginx as front-end)</li>
+    <li>Enabled modules: mod_rewrite, mod_ssl, mod_headers, mod_php8.3</li>
+    <li>Virtual host: <code>/etc/apache2/sites-available/fusionpbx.conf</code></li>
+  </ul>
+
+  <h3>6.3 PostgreSQL 16</h3>
+  <ul>
+    <li>Systemd service: <code>postgresql.service</code> (enabled, auto-start)</li>
+    <li>Used by FusionPBX (native tables) and PHP backend API</li>
+  </ul>
+
+  <h3>6.4 Let&rsquo;s Encrypt / Certbot</h3>
+  <ul>
+    <li>Packages: <code>certbot</code> + <code>python3-certbot-nginx</code></li>
+    <li>To issue certificate:</li>
+  </ul>
+  <pre>sudo certbot --nginx -d yourdomain.com</pre>
+
+  <!-- ── 7. Source Control ── -->
+  <h2>7. Source Control</h2>
+  <table>
+    <thead><tr><th>Item</th><th>Value</th></tr></thead>
+    <tbody>
+      <tr><td>GitHub CLI</td><td>gh 2.45.0</td></tr>
+      <tr><td>SSH Key</td><td><code>~/.ssh/id_ed25519</code> (ED25519)</td></tr>
+      <tr><td>GitHub Account</td><td>jnds0123</td></tr>
+      <tr><td>Repository</td><td><code>git@github.com:jnds0123/jedapps.workspace.git</code></td></tr>
+      <tr><td>Local Clone</td><td><code>/home/jmallari/jedapps.workspace/</code></td></tr>
+      <tr><td>Git User</td><td>jnds0123 &lt;jnds0123@github.com&gt;</td></tr>
+    </tbody>
+  </table>
+
+  <!-- ── 8. Quick Start ── -->
+  <h2>8. Quick Start Commands</h2>
+
+  <h3>Frontend Dev Server</h3>
+  <pre>cd ~/jedapps.workspace
+npm run dev</pre>
+
+  <h3>Start All Services</h3>
+  <pre>sudo systemctl start postgresql apache2 nginx freeswitch kamailio</pre>
+
+  <h3>Build for Production</h3>
+  <pre>cd ~/jedapps.workspace
+npm run build</pre>
+
+  <h3>Issue SSL Certificate</h3>
+  <pre>sudo certbot --nginx -d yourdomain.com</pre>
+
+  <h3>FusionPBX Web Installer</h3>
+  <p>Navigate to <code>http://&lt;server-ip&gt;/</code> in a browser to complete the FusionPBX setup wizard (database credentials, admin user, license, etc.).</p>
+
+  <!-- ── Footer ── -->
+  <div class="doc-footer">
+    Generated: 2026-03-10 &nbsp;|&nbsp; jedapps.workspace &nbsp;|&nbsp; jnds0123
+  </div>
+
+</div>
+</body>
+</html>
