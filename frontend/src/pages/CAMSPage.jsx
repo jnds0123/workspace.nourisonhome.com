@@ -9,11 +9,17 @@ const TERM_ROWS = 24;
 const CHAR_WIDTH_RATIO = 0.6015; // monospace char width / fontSize
 const LINE_HEIGHT_RATIO = 1.2;   // line-height multiplier
 
+const MAX_RECONNECT_ATTEMPTS = 3;
+const RECONNECT_DELAY_MS = 2000;
+
 export function CAMSPage() {
   const { accessToken } = useAuth();
   const termRef = useRef(null);
   const termInstance = useRef(null);
   const wsRef = useRef(null);
+  const reconnectAttempts = useRef(0);
+  const reconnectTimer = useRef(null);
+  const intentionalClose = useRef(false);
   const [status, setStatus] = useState('connecting');
 
   useEffect(() => {
@@ -75,50 +81,66 @@ export function CAMSPage() {
       termEl.style.margin = '0 auto';
     }
 
-    term.writeln('Connecting to CAMS (camspri.nourison.com)...');
-    term.writeln('');
-
     // Build WebSocket URL
     const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
     const host = window.location.host;
     const wsUrl = `${protocol}//${host}/api/cams/terminal?token=${encodeURIComponent(accessToken)}`;
 
-    const ws = new WebSocket(wsUrl);
-    wsRef.current = ws;
-    ws.binaryType = 'arraybuffer';
+    function connect() {
+      setStatus('connecting');
+      term.writeln('Connecting to CAMS (camspri.nourison.com)...');
+      term.writeln('');
 
-    ws.onopen = () => {
-      setStatus('connected');
-      term.clear();
-      term.focus();
-      if (ws.readyState === WebSocket.OPEN) {
-        ws.send(`\x1b[RESIZE:${TERM_COLS}:${TERM_ROWS}`);
-      }
-    };
+      const ws = new WebSocket(wsUrl);
+      wsRef.current = ws;
+      ws.binaryType = 'arraybuffer';
 
-    ws.onmessage = (event) => {
-      const data = event.data instanceof ArrayBuffer
-        ? new TextDecoder('utf-8').decode(new Uint8Array(event.data))
-        : event.data;
-      term.write(data);
-    };
+      ws.onopen = () => {
+        reconnectAttempts.current = 0;
+        setStatus('connected');
+        term.clear();
+        term.focus();
+        if (ws.readyState === WebSocket.OPEN) {
+          ws.send(`\x1b[RESIZE:${TERM_COLS}:${TERM_ROWS}`);
+        }
+      };
 
-    ws.onerror = () => {
-      setStatus('error');
-      term.writeln('\r\n*** WebSocket error ***');
-    };
+      ws.onmessage = (event) => {
+        const data = event.data instanceof ArrayBuffer
+          ? new TextDecoder('utf-8').decode(new Uint8Array(event.data))
+          : event.data;
+        term.write(data);
+      };
 
-    ws.onclose = () => {
-      setStatus('disconnected');
-      term.writeln('\r\n*** Disconnected from CAMS ***');
-      term.writeln('Close this window or refresh to reconnect.');
-    };
+      ws.onerror = () => {
+        setStatus('error');
+        term.writeln('\r\n*** WebSocket error ***');
+      };
 
-    term.onData((data) => {
-      if (ws.readyState === WebSocket.OPEN) {
-        ws.send(data);
-      }
-    });
+      ws.onclose = () => {
+        if (intentionalClose.current) return;
+
+        if (reconnectAttempts.current < MAX_RECONNECT_ATTEMPTS) {
+          reconnectAttempts.current += 1;
+          const attempt = reconnectAttempts.current;
+          setStatus('reconnecting');
+          term.writeln(`\r\n*** Disconnected — reconnecting (${attempt}/${MAX_RECONNECT_ATTEMPTS}) in ${RECONNECT_DELAY_MS / 1000}s... ***`);
+          reconnectTimer.current = setTimeout(connect, RECONNECT_DELAY_MS);
+        } else {
+          setStatus('disconnected');
+          term.writeln('\r\n*** Disconnected from CAMS ***');
+          term.writeln('Reconnect attempts exhausted. Click Reconnect or refresh.');
+        }
+      };
+
+      term.onData((data) => {
+        if (ws.readyState === WebSocket.OPEN) {
+          ws.send(data);
+        }
+      });
+    }
+
+    connect();
 
     // On window resize, recalculate font size to fill screen
     const handleResize = () => {
@@ -131,13 +153,19 @@ export function CAMSPage() {
     window.addEventListener('resize', handleResize);
 
     return () => {
+      intentionalClose.current = true;
+      clearTimeout(reconnectTimer.current);
       window.removeEventListener('resize', handleResize);
-      ws.close();
+      wsRef.current?.close();
       term.dispose();
     };
   }, [accessToken]);
 
   const reconnect = () => {
+    reconnectAttempts.current = 0;
+    intentionalClose.current = false;
+    wsRef.current?.close();
+    // Small delay to let close complete, then reload
     window.location.reload();
   };
 
@@ -154,11 +182,11 @@ export function CAMSPage() {
           <span style={{ color: '#6b7280', fontSize: '12px', fontFamily: 'monospace' }}>camspri.nourison.com</span>
           <span style={{
             display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontFamily: 'monospace',
-            color: status === 'connected' ? '#4ade80' : status === 'connecting' ? '#facc15' : status === 'error' ? '#f87171' : '#6b7280',
+            color: status === 'connected' ? '#4ade80' : (status === 'connecting' || status === 'reconnecting') ? '#facc15' : status === 'error' ? '#f87171' : '#6b7280',
           }}>
             <span style={{
               width: '8px', height: '8px', borderRadius: '50%', display: 'inline-block',
-              background: status === 'connected' ? '#4ade80' : status === 'connecting' ? '#facc15' : status === 'error' ? '#f87171' : '#6b7280',
+              background: status === 'connected' ? '#4ade80' : (status === 'connecting' || status === 'reconnecting') ? '#facc15' : status === 'error' ? '#f87171' : '#6b7280',
             }} />
             {status}
           </span>
