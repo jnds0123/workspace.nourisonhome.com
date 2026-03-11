@@ -1140,8 +1140,8 @@ Non-admin agents get access to:
 
 ### Critical Files for Implementation
 
-- `/home/jmallari/helpdesk/frontend/src/components/layout/Sidebar.jsx` - Navigation hub: must add new module entries (Projects, CRM, PBX) to navItems and adminSections arrays
-- `/home/jmallari/helpdesk/frontend/src/router/index.jsx` - Route definitions: must add all new routes for the three modules with proper role guards
-- `/home/jmallari/helpdesk/backend/server.js` - API mount point: must register new route files (`/api/projects`, `/api/crm`, `/api/pbx`) and initialize ESL service
-- `/home/jmallari/helpdesk/backend/src/db/migrations/009_tasks_kb.sql` - Pattern reference: shows existing migration style (CREATE TABLE, indexes, triggers) to follow for migrations 032-034
-- `/home/jmallari/helpdesk/frontend/src/lib/sipClient.js` - SIP client: must be updated to register with FreeSWITCH instead of 3CX, core integration point for Phase 3 telephony
+- `/home/jmallari/workspace/frontend/src/components/layout/Sidebar.jsx` - Navigation hub: must add new module entries (Projects, CRM, PBX) to navItems and adminSections arrays
+- `/home/jmallari/workspace/frontend/src/router/index.jsx` - Route definitions: must add all new routes for the three modules with proper role guards
+- `/home/jmallari/workspace/backend/server.js` - API mount point: must register new route files (`/api/projects`, `/api/crm`, `/api/pbx`) and initialize ESL service
+- `/home/jmallari/workspace/backend/src/db/migrations/009_tasks_kb.sql` - Pattern reference: shows existing migration style (CREATE TABLE, indexes, triggers) to follow for migrations 032-034
+- `/home/jmallari/workspace/frontend/src/lib/sipClient.js` - SIP client: must be updated to register with FreeSWITCH instead of 3CX, core integration point for Phase 3 telephony

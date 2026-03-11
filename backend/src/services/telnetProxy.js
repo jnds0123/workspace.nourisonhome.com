@@ -9,6 +9,25 @@ const TERM_ROWS = 24;
 const SESSION_TIMEOUT_MS = 3 * 60 * 60 * 1000; // 3 hours max session
 const WS_PING_INTERVAL_MS = 30 * 1000;         // ping every 30s to keep alive
 
+// Per-agent sequential counter for unique IBM i device names
+// Format: <initials><seq> e.g. JM0001, JM0002, AB0001
+// Max 10 chars for IBM i device names; initials(2) + seq(4) = 6 chars
+const agentSessionCounters = new Map(); // agentId -> next sequence number
+
+function getDeviceName(agent) {
+  // Extract first initial of first name + first initial of last name
+  const parts = (agent.display_name || 'XX').trim().split(/\s+/);
+  const first = (parts[0] || 'X')[0].toUpperCase();
+  const last = (parts.length > 1 ? parts[parts.length - 1] : 'X')[0].toUpperCase();
+  const initials = first + last;
+
+  const seq = (agentSessionCounters.get(agent.id) || 0) + 1;
+  agentSessionCounters.set(agent.id, seq);
+
+  // Pad to 4 digits: JM0001, JM0002, etc.
+  return `${initials}${String(seq).padStart(4, '0')}`;
+}
+
 function createTelnetProxy(server) {
   const wss = new WebSocket.Server({ noServer: true });
 
@@ -53,13 +72,16 @@ function createTelnetProxy(server) {
 
   wss.on('connection', (ws, req) => {
     const agent = req.agent;
-    console.log(`[TelnetProxy] ${agent.display_name} connecting via tn5250 to ${TELNET_HOST}`);
+    // Unique device name per session: initials + sequential counter
+    // e.g. John Mallari → JM0001, JM0002; Alice Brown → AB0001
+    const devName = getDeviceName(agent);
+    console.log(`[TelnetProxy] ${agent.display_name} connecting via tn5250 to ${TELNET_HOST} (dev: ${devName})`);
 
     // Spawn tn5250 in a pseudo-terminal
     // tn5250 handles the full 5250 data stream protocol and outputs VT100/ANSI
     const ptyProcess = pty.spawn('/usr/local/bin/tn5250', [
       'env.TERM=IBM-3179-2',
-      'env.DEVNAME=WEBTERM',
+      `env.DEVNAME=${devName}`,
       `map=37`,
       TELNET_HOST,
     ], {

@@ -5,7 +5,7 @@
 
 set -e
 
-HELPDESK_DIR="/home/jmallari/helpdesk"
+HELPDESK_DIR="/home/jmallari/workspace"
 
 echo "=== Nourison IT Helpdesk Setup ==="
 echo ""

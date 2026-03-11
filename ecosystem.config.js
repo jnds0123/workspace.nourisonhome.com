@@ -3,7 +3,7 @@ module.exports = {
     {
       name: 'helpdesk-api',
       script: './backend/server.js',
-      cwd: '/home/jmallari/helpdesk',
+      cwd: '/home/jmallari/workspace',
       instances: 2,
       exec_mode: 'cluster',
       watch: false,
@@ -15,8 +15,8 @@ module.exports = {
       },
 
       // Log files
-      out_file: '/home/jmallari/helpdesk/logs/api-out.log',
-      error_file: '/home/jmallari/helpdesk/logs/api-error.log',
+      out_file: '/home/jmallari/workspace/logs/api-out.log',
+      error_file: '/home/jmallari/workspace/logs/api-error.log',
       log_date_format: 'YYYY-MM-DD HH:mm:ss Z',
       merge_logs: true,
 
