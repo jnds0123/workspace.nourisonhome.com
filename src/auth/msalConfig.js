@@ -1,8 +1,11 @@
 import { PublicClientApplication, LogLevel } from '@azure/msal-browser'
 
+const clientId = import.meta.env.VITE_MSAL_CLIENT_ID || ''
+export const msalEnabled = Boolean(clientId)
+
 export const msalConfig = {
   auth: {
-    clientId: import.meta.env.VITE_MSAL_CLIENT_ID || '',
+    clientId: clientId || 'placeholder',
     // 'common' supports both work/school (M365) and personal (Hotmail/Outlook) accounts
     authority: 'https://login.microsoftonline.com/common',
     redirectUri: window.location.origin,
@@ -20,7 +23,7 @@ export const msalConfig = {
   },
 }
 
-export const msalInstance = new PublicClientApplication(msalConfig)
+export const msalInstance = msalEnabled ? new PublicClientApplication(msalConfig) : null
 
 // M365 work/school accounts
 export const M365_REQUEST = {

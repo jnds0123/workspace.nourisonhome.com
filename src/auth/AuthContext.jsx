@@ -1,6 +1,6 @@
 import { createContext, useContext, useState, useEffect } from 'react'
 import { useMsal } from '@azure/msal-react'
-import { M365_REQUEST, HOTMAIL_REQUEST } from './msalConfig'
+import { M365_REQUEST, HOTMAIL_REQUEST, msalEnabled } from './msalConfig'
 
 const AuthContext = createContext(null)
 const STORAGE_KEY = 'ws_auth_user'
@@ -14,7 +14,8 @@ function parseJwt(token) {
 }
 
 export function AuthProvider({ children }) {
-  const { instance, accounts } = useMsal()
+  const msal = msalEnabled ? useMsal() : { instance: null, accounts: [] }
+  const { instance, accounts } = msal
 
   const [user, setUser] = useState(() => {
     try {

@@ -9,7 +9,7 @@ export default defineConfig({
   server: {
     host: '0.0.0.0',
     port: 5173,
-    allowedHosts: ['workspace.jedapps.com'],
+    allowedHosts: ['workspace.nourisonhome.com'],
   },
   plugins: [
     geoipGuard(['PH', 'US']),
