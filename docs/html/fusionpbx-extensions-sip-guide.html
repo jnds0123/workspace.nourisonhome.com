@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FusionPBX — Extensions, SIP Dial & SIP Trunk Setup Guide</title>
+  <style>
+    :root {
+      --primary: #1a56db;
+      --accent:  #f59e0b;
+      --success: #10b981;
+      --danger:  #ef4444;
+      --warn:    #f97316;
+      --bg:      #f8fafc;
+      --card:    #ffffff;
+      --border:  #e2e8f0;
+      --text:    #1e293b;
+      --muted:   #64748b;
+      --code-bg: #0f172a;
+      --code-fg: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.7; }
+    a { color: var(--primary); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* ── Header ── */
+    header {
+      background: linear-gradient(135deg, #1e3a8a 0%, #1a56db 60%, #0ea5e9 100%);
+      color: #fff; padding: 48px 40px 36px; border-bottom: 4px solid var(--accent);
+    }
+    header h1 { font-size: 2rem; font-weight: 800; letter-spacing: -.5px; }
+    header p  { margin-top: 8px; opacity: .85; font-size: 1.05rem; }
+    .badges { margin-top: 16px; display: flex; gap: 10px; flex-wrap: wrap; }
+    .badge {
+      display: inline-block; padding: 4px 12px; border-radius: 999px;
+      font-size: .78rem; font-weight: 700; letter-spacing: .4px;
+      background: rgba(255,255,255,.18); color: #fff; border: 1px solid rgba(255,255,255,.3);
+    }
+
+    /* ── Layout ── */
+    .wrap { max-width: 960px; margin: 0 auto; padding: 40px 24px 80px; }
+
+    /* ── TOC ── */
+    .toc {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 24px 28px; margin-bottom: 40px;
+    }
+    .toc h2 { font-size: 1rem; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); margin-bottom: 14px; }
+    .toc ol { padding-left: 20px; }
+    .toc li { margin: 4px 0; font-size: .95rem; }
+
+    /* ── Section ── */
+    section { margin-bottom: 52px; }
+    .section-header {
+      display: flex; align-items: center; gap: 14px;
+      border-bottom: 2px solid var(--border); padding-bottom: 12px; margin-bottom: 24px;
+    }
+    .section-num {
+      width: 36px; height: 36px; border-radius: 50%; background: var(--primary);
+      color: #fff; font-weight: 800; font-size: .95rem;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    h2.sh { font-size: 1.35rem; font-weight: 700; }
+
+    h3 { font-size: 1.05rem; font-weight: 700; margin: 22px 0 10px; color: var(--primary); }
+    p  { margin: 10px 0; }
+    ul, ol { padding-left: 22px; margin: 10px 0; }
+    li { margin: 5px 0; }
+
+    /* ── Cards ── */
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 10px; padding: 20px 24px; margin: 14px 0;
+    }
+    .card-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 14px 0; }
+    @media (max-width: 600px) { .card-grid { grid-template-columns: 1fr; } }
+
+    /* ── Callouts ── */
+    .callout {
+      border-left: 4px solid; border-radius: 8px;
+      padding: 14px 18px; margin: 16px 0; font-size: .93rem;
+    }
+    .callout.info   { border-color: var(--primary); background: #eff6ff; }
+    .callout.warn   { border-color: var(--warn);    background: #fff7ed; }
+    .callout.tip    { border-color: var(--success);  background: #f0fdf4; }
+    .callout.danger { border-color: var(--danger);   background: #fef2f2; }
+    .callout strong { display: block; margin-bottom: 4px; }
+
+    /* ── Steps ── */
+    .steps { counter-reset: step; list-style: none; padding: 0; margin: 14px 0; }
+    .steps li {
+      counter-increment: step; position: relative;
+      padding: 12px 16px 12px 52px; margin: 8px 0;
+      background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+    }
+    .steps li::before {
+      content: counter(step);
+      position: absolute; left: 14px; top: 12px;
+      width: 24px; height: 24px; border-radius: 50%;
+      background: var(--primary); color: #fff;
+      font-size: .78rem; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    /* ── Code ── */
+    code {
+      font-family: 'Fira Code', 'Courier New', monospace;
+      font-size: .88em; background: #f1f5f9;
+      padding: 2px 6px; border-radius: 4px; color: #0f172a;
+    }
+    pre {
+      background: var(--code-bg); color: var(--code-fg);
+      border-radius: 10px; padding: 18px 20px; overflow-x: auto;
+      font-family: 'Fira Code', 'Courier New', monospace;
+      font-size: .87rem; line-height: 1.65; margin: 14px 0;
+    }
+    pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
+
+    /* ── Table ── */
+    table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: .92rem; }
+    th { background: #f1f5f9; padding: 10px 14px; text-align: left; font-weight: 700; border: 1px solid var(--border); }
+    td { padding: 9px 14px; border: 1px solid var(--border); vertical-align: top; }
+    tr:nth-child(even) td { background: #f8fafc; }
+
+    /* ── Pill badges ── */
+    .pill {
+      display: inline-block; padding: 2px 10px; border-radius: 999px;
+      font-size: .75rem; font-weight: 700; margin-left: 6px; vertical-align: middle;
+    }
+    .pill-blue   { background: #dbeafe; color: #1e40af; }
+    .pill-green  { background: #dcfce7; color: #166534; }
+    .pill-amber  { background: #fef9c3; color: #854d0e; }
+    .pill-red    { background: #fee2e2; color: #991b1b; }
+
+    /* ── Flow diagram ── */
+    .flow {
+      display: flex; align-items: center; gap: 0; flex-wrap: wrap;
+      margin: 16px 0; font-size: .88rem;
+    }
+    .flow-box {
+      background: var(--card); border: 2px solid var(--primary);
+      border-radius: 8px; padding: 8px 14px; font-weight: 600; white-space: nowrap;
+    }
+    .flow-arrow {
+      padding: 0 8px; color: var(--muted); font-size: 1.1rem; font-weight: 700;
+    }
+
+    /* ── Footer ── */
+    footer {
+      text-align: center; padding: 24px; font-size: .82rem;
+      color: var(--muted); border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>FusionPBX — Extensions, SIP Dial &amp; SIP Trunk Guide</h1>
+  <p>Step-by-step instructions to create extensions, connect SIP clients, enable extension-to-extension calling, and configure inbound/outbound SIP trunks.</p>
+  <div class="badges">
+    <span class="badge">FusionPBX</span>
+    <span class="badge">FreeSWITCH</span>
+    <span class="badge">SIP/RTP</span>
+    <span class="badge">fusion.jedapps.com</span>
+    <span class="badge">March 2026</span>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- TOC -->
+  <div class="toc">
+    <h2>Table of Contents</h2>
+    <ol>
+      <li><a href="#overview">How It All Works — Big Picture</a></li>
+      <li><a href="#create-extension">Create a FusionPBX Extension</a></li>
+      <li><a href="#link-user">Link Extension to a FusionPBX User</a></li>
+      <li><a href="#sip-dial">Connect a SIP Client (Softphone / Hardphone)</a></li>
+      <li><a href="#ext-to-ext">Extension-to-Extension Calling (Internal)</a></li>
+      <li><a href="#sip-trunk">Set Up a SIP Trunk (Inbound &amp; Outbound)</a></li>
+      <li><a href="#inbound-route">Create an Inbound Route (DID)</a></li>
+      <li><a href="#outbound-route">Create an Outbound Route (Dial Plan)</a></li>
+      <li><a href="#test-calls">Testing &amp; Troubleshooting</a></li>
+      <li><a href="#reference">Quick Reference</a></li>
+    </ol>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════════ -->
+  <section id="overview">
+    <div class="section-header">
+      <div class="section-num">1</div>
+      <h2 class="sh">How It All Works — Big Picture</h2>
+    </div>
+
+    <p>FusionPBX is a web GUI that manages <strong>FreeSWITCH</strong>, an open-source telephony engine. Here is how the pieces fit together:</p>
+
+    <div class="flow" style="margin:24px 0;">
+      <div class="flow-box">SIP Client<br><small>(phone/app)</small></div>
+      <div class="flow-arrow">&#8594;</div>
+      <div class="flow-box">Extension<br><small>1001–1099</small></div>
+      <div class="flow-arrow">&#8594;</div>
+      <div class="flow-box">FreeSWITCH<br><small>core engine</small></div>
+      <div class="flow-arrow">&#8594;</div>
+      <div class="flow-box">SIP Trunk<br><small>(ITSP/carrier)</small></div>
+      <div class="flow-arrow">&#8594;</div>
+      <div class="flow-box">PSTN<br><small>(real phone)</small></div>
+    </div>
+
+    <div class="card-grid">
+      <div class="card">
+        <h3 style="margin-top:0">Extension</h3>
+        <p>A 4-digit internal number (e.g., <code>1001</code>). Each extension has SIP credentials that a phone/app uses to register.</p>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">SIP Trunk</h3>
+        <p>A connection to an Internet Telephony Service Provider (ITSP) like Twilio, VoIP.ms, or Telnyx that lets you make/receive real PSTN calls.</p>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">Inbound Route</h3>
+        <p>Maps a DID (your phone number from the carrier) to a destination — an extension, ring group, IVR, or voicemail.</p>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">Outbound Route</h3>
+        <p>A dial-plan rule that tells FreeSWITCH which trunk to use when a dialed number matches a pattern (e.g., 10-digit US numbers).</p>
+      </div>
+    </div>
+
+    <div class="callout tip">
+      <strong>Good news about internal calls</strong>
+      Extensions can call each other immediately after registration — no trunk needed. Extension 1001 dials 1002, FreeSWITCH handles it locally. A trunk is only needed to reach real PSTN numbers.
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════════ -->
+  <section id="create-extension">
+    <div class="section-header">
+      <div class="section-num">2</div>
+      <h2 class="sh">Create a FusionPBX Extension</h2>
+    </div>
+
+    <p>Log in to <strong>FusionPBX</strong> at <code>https://fusion.jedapps.com</code> with an admin account.</p>
+
+    <h3>Step-by-Step</h3>
+    <ol class="steps">
+      <li>In the left sidebar go to <strong>Accounts &rarr; Extensions</strong>.</li>
+      <li>Click the <strong>+ Add</strong> button (top-right).</li>
+      <li>Fill in the key fields (see table below).</li>
+      <li>Click <strong>Save</strong>. FusionPBX auto-generates the FreeSWITCH XML config immediately — no restart needed.</li>
+    </ol>
+
+    <h3>Key Fields Explained</h3>
+    <table>
+      <tr>
+        <th>Field</th><th>What to Enter</th><th>Notes</th>
+      </tr>
+      <tr>
+        <td><strong>Extension</strong></td>
+        <td><code>1001</code> (or 1002, 1003 …)</td>
+        <td>This is the internal dial number. Use 4-digit range 1000–1999 by convention.</td>
+      </tr>
+      <tr>
+        <td><strong>Password</strong></td>
+        <td>A strong SIP password</td>
+        <td>This is separate from the web-login password. Used only by the SIP client to register. Use a generated password — SIP is exposed to the internet.</td>
+      </tr>
+      <tr>
+        <td><strong>Outbound Caller ID Name</strong></td>
+        <td>e.g., <code>John Doe</code></td>
+        <td>Shows on the recipient's screen for outbound calls.</td>
+      </tr>
+      <tr>
+        <td><strong>Outbound Caller ID Number</strong></td>
+        <td>Your DID, e.g., <code>+18005551234</code></td>
+        <td>Should match the number registered with your SIP trunk carrier.</td>
+      </tr>
+      <tr>
+        <td><strong>Directory</strong></td>
+        <td>Enabled / Yes</td>
+        <td>Makes this extension appear in the internal phone directory.</td>
+      </tr>
+      <tr>
+        <td><strong>Voicemail</strong></td>
+        <td>Enabled (optional)</td>
+        <td>Assign a voicemail PIN. Caller reaches voicemail after ring timeout.</td>
+      </tr>
+      <tr>
+        <td><strong>Enabled</strong></td>
+        <td>True</td>
+        <td>Must be enabled for the extension to accept registrations.</td>
+      </tr>
+    </table>
+
+    <div class="callout warn">
+      <strong>SIP Password Security</strong>
+      Never use simple passwords like <code>1234</code> or the extension number itself. SIP scanners probe the internet constantly. Use at least 16 random characters (mix of letters, numbers, symbols).
+    </div>
+
+    <h3>Verify the Extension Exists</h3>
+    <p>After saving, the extension row appears in <strong>Accounts &rarr; Extensions</strong>. You can click it to edit. The extension is now active in FreeSWITCH — no daemon restart needed.</p>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════════ -->
+  <section id="link-user">
+    <div class="section-header">
+      <div class="section-num">3</div>
+      <h2 class="sh">Link an Extension to a FusionPBX User (Optional)</h2>
+    </div>
+
+    <p>Linking is optional but useful — it associates a web-portal user with their extension for call history, voicemail access, and the user portal.</p>
+
+    <ol class="steps">
+      <li>Go to <strong>Accounts &rarr; Users</strong> and open the user's record.</li>
+      <li>In the user form find the <strong>Extension</strong> field (or look under the <em>User Settings</em> section).</li>
+      <li>Select the extension number you created (e.g., <code>1001</code>).</li>
+      <li>Save. The user can now see their own call records in the portal.</li>
+    </ol>
+
+    <div class="callout info">
+      <strong>Not required for calling</strong>
+      A SIP phone can register to an extension without the extension being linked to a FusionPBX user account. Linking only enables portal features.
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════════ -->
+  <section id="sip-dial">
+    <div class="section-header">
+      <div class="section-num">4</div>
+      <h2 class="sh">Connect a SIP Client (Softphone / Hardphone)</h2>
+    </div>
+
+    <p>Use these credentials in any SIP-compatible app (Zoiper, MicroSIP, Grandstream, Yealink, Bria, Linphone, etc.).</p>
+
+    <h3>SIP Credentials to Enter in Your Phone/App</h3>
+    <table>
+      <tr><th>Field</th><th>Value</th></tr>
+      <tr><td><strong>SIP Username / Account</strong></td><td>The extension number, e.g., <code>1001</code></td></tr>
+      <tr><td><strong>SIP Password / Auth Password</strong></td><td>The password you set on the extension</td></tr>
+      <tr><td><strong>SIP Domain / Server / Proxy</strong></td><td><code>fusion.jedapps.com</code></td></tr>
+      <tr><td><strong>SIP Port</strong></td><td><code>5060</code> (UDP/TCP) or <code>5061</code> (TLS)</td></tr>
+      <tr><td><strong>Auth Username</strong></td><td>Same as SIP Username (<code>1001</code>) — some apps ask separately</td></tr>
+      <tr><td><strong>Transport</strong></td><td>UDP (default) or TLS for encrypted signaling</td></tr>
+      <tr><td><strong>STUN Server</strong></td><td><code>stun.l.google.com:19302</code> (only if behind NAT)</td></tr>
+    </table>
+
+    <h3>App-Specific Notes</h3>
+
+    <div class="card">
+      <strong>Zoiper 5 (iOS / Android / Desktop)</strong>
+      <ol style="margin-top:8px">
+        <li>Open Zoiper &rarr; Settings &rarr; Accounts &rarr; Add Account</li>
+        <li>Choose <em>SIP</em></li>
+        <li>Enter username as <code>1001@fusion.jedapps.com</code> (combined format)</li>
+        <li>Enter password</li>
+        <li>Tap Register — green checkmark confirms success</li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <strong>MicroSIP (Windows Desktop)</strong>
+      <ol style="margin-top:8px">
+        <li>Menu &rarr; Add Account</li>
+        <li>SIP Server: <code>fusion.jedapps.com</code></li>
+        <li>Username: <code>1001</code> &nbsp;|&nbsp; Password: (extension password)</li>
+        <li>Domain: <code>fusion.jedapps.com</code></li>
+        <li>Click OK. The status icon turns green when registered.</li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <strong>Grandstream / Yealink Hardphone</strong>
+      <ol style="margin-top:8px">
+        <li>Log into the phone's web UI (find IP on phone screen)</li>
+        <li>Go to Account &rarr; Account 1 &rarr; SIP Settings</li>
+        <li>SIP Server: <code>fusion.jedapps.com</code></li>
+        <li>Auth ID &amp; Username: <code>1001</code></li>
+        <li>Password: (extension password)</li>
+        <li>Save &amp; Apply. Phone reboots and registers.</li>
+      </ol>
+    </div>
+
+    <h3>How to Confirm Registration</h3>
+    <p>In FusionPBX go to <strong>Status &rarr; Registrations</strong>. Your extension should appear in the list with a <code>Registered</code> status and the client IP address.</p>
+
+    <div class="callout warn">
+      <strong>Firewall / NAT</strong>
+      If registering from outside the server's LAN, make sure these ports are open on the server firewall:
+      <ul>
+        <li><code>5060</code> UDP/TCP — SIP signaling</li>
+        <li><code>5061</code> TCP — SIP over TLS</li>
+        <li><code>16384–32768</code> UDP — RTP media (audio)</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════════ -->
+  <section id="ext-to-ext">
+    <div class="section-header">
+      <div class="section-num">5</div>
+      <h2 class="sh">Extension-to-Extension Calling (Internal)</h2>
+    </div>
+
+    <div class="callout tip">
+      <strong>This works out of the box.</strong>
+      Once two extensions are created and their SIP clients are registered, they can call each other immediately. No trunk, no dial plan changes needed.
+    </div>
+
+    <h3>How to Call Another Extension</h3>
+    <p>Simply dial the extension number from your SIP app:</p>
+    <ul>
+      <li>Extension 1001 dials <code>1002</code> &rarr; 1002's phone rings</li>
+      <li>Extension 1002 dials <code>1001</code> &rarr; 1001's phone rings</li>
+    </ul>
+    <p>FreeSWITCH handles the routing internally — audio never leaves your server.</p>
+
+    <h3>Default Dial Plan for Internal Calls</h3>
+    <p>FusionPBX ships with a built-in dial plan context called <strong>default</strong> that routes 4-digit extensions (and other patterns) automatically. You can verify it under <strong>Dialplan &rarr; Dialplan Manager</strong> — look for the <em>Local Extension</em> entry.</p>
+
+    <h3>Ring Groups (Call Multiple Extensions)</h3>
+    <p>To ring a group of extensions simultaneously (e.g., a support queue), go to <strong>Accounts &rarr; Ring Groups</strong> and create a ring group with a new number (e.g., <code>2000</code>). Add extensions 1001, 1002, 1003 as members. Dialing 2000 rings all of them.</p>
+
+    <h3>Testing Tip</h3>
+    <p>FusionPBX includes built-in test extensions. Dial <code>9196</code> from any registered extension — it plays back your own audio (echo test). If you hear yourself, your SIP registration and audio path are working correctly.</p>
+
+    <table>
+      <tr><th>Number</th><th>What It Does</th></tr>
+      <tr><td><code>9196</code></td><td>Echo test — plays back your voice</td></tr>
+      <tr><td><code>9664</code></td><td>Music on hold test</td></tr>
+      <tr><td><code>9170</code></td><td>Tone test</td></tr>
+    </table>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════════ -->
+  <section id="sip-trunk">
+    <div class="section-header">
+      <div class="section-num">6</div>
+      <h2 class="sh">Set Up a SIP Trunk (Inbound &amp; Outbound)</h2>
+    </div>
+
+    <p>A SIP trunk connects your FusionPBX to an ITSP (Internet Telephony Service Provider) so your extensions can make and receive real phone calls. Popular ITSPs: <strong>Telnyx</strong>, <strong>Twilio</strong>, <strong>VoIP.ms</strong>, <strong>Vonage</strong>, <strong>SignalWire</strong>.</p>
+
+    <h3>What You Need from Your ITSP</h3>
+    <ul>
+      <li>SIP trunk hostname/IP (e.g., <code>sip.telnyx.com</code>)</li>
+      <li>Trunk username and password (or IP-based auth)</li>
+      <li>Your DID (phone number) provisioned on their platform</li>
+      <li>Codec preferences (G.711u/a, G.729)</li>
+    </ul>
+
+    <h3>Create a Gateway in FusionPBX</h3>
+
+    <ol class="steps">
+      <li>Go to <strong>Accounts &rarr; Gateways</strong> and click <strong>+ Add</strong>.</li>
+      <li>Fill in the gateway fields (see table below).</li>
+      <li>Click <strong>Save</strong>.</li>
+      <li>Go to <strong>Status &rarr; Gateways</strong> — the status should change to <span class="pill pill-green">REGED</span> (Registered) within 30 seconds.</li>
+    </ol>
+
+    <h3>Gateway Fields</h3>
+    <table>
+      <tr><th>Field</th><th>What to Enter</th><th>Notes</th></tr>
+      <tr>
+        <td><strong>Gateway Name</strong></td>
+        <td>e.g., <code>telnyx-main</code></td>
+        <td>Internal label — use something descriptive.</td>
+      </tr>
+      <tr>
+        <td><strong>Username</strong></td>
+        <td>SIP username from ITSP</td>
+        <td>Usually a number or credential ID.</td>
+      </tr>
+      <tr>
+        <td><strong>Password</strong></td>
+        <td>SIP password from ITSP</td>
+        <td>Keep secure.</td>
+      </tr>
+      <tr>
+        <td><strong>Proxy</strong></td>
+        <td><code>sip.telnyx.com</code></td>
+        <td>SIP server hostname of your ITSP.</td>
+      </tr>
+      <tr>
+        <td><strong>Register</strong></td>
+        <td>True (for auth-based) / False (for IP-based)</td>
+        <td>Some carriers use IP allowlisting instead of SIP registration.</td>
+      </tr>
+      <tr>
+        <td><strong>From User</strong></td>
+        <td>Your DID, e.g., <code>+18005551234</code></td>
+        <td>The phone number assigned by your carrier.</td>
+      </tr>
+      <tr>
+        <td><strong>From Domain</strong></td>
+        <td><code>sip.telnyx.com</code></td>
+        <td>Usually same as proxy.</td>
+      </tr>
+      <tr>
+        <td><strong>Codec</strong></td>
+        <td><code>PCMU,PCMA</code></td>
+        <td>G.711 (PCMU/PCMA) is universally supported. Add G.729 if carrier supports it.</td>
+      </tr>
+      <tr>
+        <td><strong>Enabled</strong></td>
+        <td>True</td>
+        <td>Must be enabled.</td>
+      </tr>
+    </table>
+
+    <h3>ITSP-Specific Settings</h3>
+
+    <div class="card-grid">
+      <div class="card">
+        <strong>Telnyx</strong>
+        <ul style="margin-top:8px; font-size:.9rem">
+          <li>Proxy: <code>sip.telnyx.com</code></li>
+          <li>Port: 5060</li>
+          <li>Auth: username + password</li>
+          <li>Register: True</li>
+          <li>Set outbound caller ID in Telnyx portal</li>
+        </ul>
+      </div>
+      <div class="card">
+        <strong>VoIP.ms</strong>
+        <ul style="margin-top:8px; font-size:.9rem">
+          <li>Proxy: <code>chicago.voip.ms</code> (pick nearest POP)</li>
+          <li>Auth: VoIP.ms account + sub-account password</li>
+          <li>Register: True</li>
+          <li>Enable "Allow all codecs" in VoIP.ms portal</li>
+        </ul>
+      </div>
+      <div class="card">
+        <strong>Twilio Elastic SIP</strong>
+        <ul style="margin-top:8px; font-size:.9rem">
+          <li>Proxy: your Twilio SIP domain, e.g., <code>yourname.pstn.twilio.com</code></li>
+          <li>Auth: IP-based (add server IP to Twilio IP ACL)</li>
+          <li>Register: False</li>
+          <li>Inbound: configure Twilio SIP trunk to point to your server IP</li>
+        </ul>
+      </div>
+      <div class="card">
+        <strong>SignalWire</strong>
+        <ul style="margin-top:8px; font-size:.9rem">
+          <li>Proxy: <code>yourspace.signalwire.com</code></li>
+          <li>Auth: username + password from SIP endpoint</li>
+          <li>Register: True</li>
+          <li>Similar setup to Telnyx</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>Verify Gateway Status</h3>
+    <p>Go to <strong>Status &rarr; Gateways</strong>. Look for your gateway name — it should show:</p>
+    <table>
+      <tr><th>Status</th><th>Meaning</th></tr>
+      <tr><td><span class="pill pill-green">REGED</span></td><td>Registered successfully — trunk is active</td></tr>
+      <tr><td><span class="pill pill-amber">TRYING</span></td><td>Attempting to register — wait 30s</td></tr>
+      <tr><td><span class="pill pill-red">FAILED</span></td><td>Wrong credentials, wrong proxy, or firewall blocking port 5060</td></tr>
+      <tr><td><span class="pill pill-amber">NOREG</span></td><td>Register=False (IP auth) — check if ITSP shows your IP as authorized</td></tr>
+    </table>
+
+    <div class="callout danger">
+      <strong>Outbound port 5060 must be open</strong>
+      Your server must be able to initiate connections to the ITSP's SIP server on port 5060 UDP outbound. Check UFW/iptables if registration stays in TRYING.
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════════ -->
+  <section id="inbound-route">
+    <div class="section-header">
+      <div class="section-num">7</div>
+      <h2 class="sh">Create an Inbound Route (DID)</h2>
+    </div>
+
+    <p>An inbound route tells FusionPBX what to do when a call arrives on your DID (phone number). You map the DID to a destination — extension, ring group, IVR, or voicemail.</p>
+
+    <ol class="steps">
+      <li>Go to <strong>Dialplan &rarr; Inbound Routes</strong> and click <strong>+ Add</strong>.</li>
+      <li>Set <strong>DID Pattern</strong> to your phone number. Use E.164 format: <code>+18005551234</code> or just the digits <code>18005551234</code>. Some carriers send just the 10-digit number, so try <code>8005551234</code> if the full format doesn't match.</li>
+      <li>Set <strong>Destination</strong> to your desired target:
+        <ul>
+          <li><em>Extensions</em> → pick an extension number</li>
+          <li><em>Ring Groups</em> → picks a ring group</li>
+          <li><em>IVR Menu</em> → plays a menu</li>
+          <li><em>Voicemail</em> → drops to voicemail directly</li>
+        </ul>
+      </li>
+      <li>Click <strong>Save</strong>.</li>
+    </ol>
+
+    <h3>DID Pattern Tips</h3>
+    <table>
+      <tr><th>Pattern</th><th>Matches</th></tr>
+      <tr><td><code>+18005551234</code></td><td>E.164 full number (most carriers)</td></tr>
+      <tr><td><code>18005551234</code></td><td>Without leading +</td></tr>
+      <tr><td><code>8005551234</code></td><td>10-digit US (some carriers strip country code)</td></tr>
+      <tr><td><code>5551234</code></td><td>7-digit (rare)</td></tr>
+      <tr><td><code>^\\+1(8005551234)$</code></td><td>Regex — most specific, use when other formats conflict</td></tr>
+    </table>
+
+    <div class="callout info">
+      <strong>How to find what your carrier sends</strong>
+      Make a test inbound call, then check <strong>Reporting &rarr; Call Detail Records</strong>. Look at the <em>Destination</em> column for that call — it shows exactly what string the carrier sent. Use that exact value as your DID Pattern.
+    </div>
+
+    <h3>Multiple DIDs</h3>
+    <p>Create one inbound route per DID. Each can route to a different destination — e.g., your main number goes to an IVR, your direct line goes straight to extension 1001.</p>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════════ -->
+  <section id="outbound-route">
+    <div class="section-header">
+      <div class="section-num">8</div>
+      <h2 class="sh">Create an Outbound Route (Dial Plan)</h2>
+    </div>
+
+    <p>An outbound route defines which trunk to use when an extension dials an outside number. You match a dial pattern and route it through your gateway.</p>
+
+    <ol class="steps">
+      <li>Go to <strong>Dialplan &rarr; Outbound Routes</strong> and click <strong>+ Add</strong>.</li>
+      <li>Set <strong>Name</strong>: e.g., <code>US Outbound</code></li>
+      <li>Set <strong>Dial Prefix</strong>: usually leave blank, or enter <code>9</code> if you want users to dial 9 first to get an outside line (optional).</li>
+      <li>Add a <strong>Dial Pattern</strong> (see examples below).</li>
+      <li>Select your <strong>Gateway</strong> (the trunk you created in Step 6).</li>
+      <li>Click <strong>Save</strong>.</li>
+    </ol>
+
+    <h3>Common Dial Patterns</h3>
+    <table>
+      <tr><th>Pattern</th><th>Matches</th><th>Strips</th><th>Prepend</th></tr>
+      <tr>
+        <td><code>^(1[2-9]\d{9})$</code></td>
+        <td>11-digit US/Canada (starts with 1)</td>
+        <td>nothing</td>
+        <td><code>+</code></td>
+      </tr>
+      <tr>
+        <td><code>^([2-9]\d{9})$</code></td>
+        <td>10-digit US (no leading 1)</td>
+        <td>nothing</td>
+        <td><code>1</code></td>
+      </tr>
+      <tr>
+        <td><code>^(011\d+)$</code></td>
+        <td>International (dial 011 prefix)</td>
+        <td><code>011</code></td>
+        <td><code>+</code></td>
+      </tr>
+      <tr>
+        <td><code>^(9[2-9]\d{9})$</code></td>
+        <td>Dial 9 + 10-digit US (if using prefix 9)</td>
+        <td><code>9</code></td>
+        <td><code>1</code></td>
+      </tr>
+    </table>
+
+    <h3>Caller ID on Outbound</h3>
+    <p>The outbound caller ID can be set at multiple levels:</p>
+    <ul>
+      <li><strong>Extension level</strong>: Outbound Caller ID Number field on the extension record</li>
+      <li><strong>Outbound Route level</strong>: Override caller ID for all calls through that route</li>
+      <li><strong>Gateway level</strong>: From User field — the number the carrier expects</li>
+    </ul>
+    <p>Your ITSP may restrict which caller IDs you can present to numbers they have verified/assigned to your account.</p>
+
+    <div class="callout tip">
+      <strong>Order matters</strong>
+      FusionPBX evaluates outbound routes top-to-bottom by their order number. More specific patterns (longer digit matches) should have a lower order number (higher priority) than catch-all patterns.
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════════ -->
+  <section id="test-calls">
+    <div class="section-header">
+      <div class="section-num">9</div>
+      <h2 class="sh">Testing &amp; Troubleshooting</h2>
+    </div>
+
+    <h3>Test Sequence</h3>
+    <ol class="steps">
+      <li><strong>Internal echo test</strong>: Dial <code>9196</code> from extension 1001. You should hear your voice echoed back. Confirms SIP registration and audio work.</li>
+      <li><strong>Extension-to-extension</strong>: From extension 1001 dial <code>1002</code>. Extension 1002's phone should ring.</li>
+      <li><strong>Outbound call</strong>: Dial a real phone number (e.g., your mobile). Confirm audio both ways.</li>
+      <li><strong>Inbound call</strong>: Call your DID from an external phone. Confirm it routes to the correct destination.</li>
+    </ol>
+
+    <h3>FreeSWITCH Console Logs</h3>
+    <p>SSH into the server and run the FS console for real-time logs:</p>
+    <pre><code># Connect to FreeSWITCH console
+fs_cli -H localhost -P 8021 -p ClueCon
+
+# Inside fs_cli, set log level to see SIP messages
+/log 7
+
+# Watch for REGISTER, INVITE, BYE messages
+# Exit with /exit or Ctrl+D</code></pre>
+
+    <h3>Common Issues</h3>
+    <table>
+      <tr><th>Symptom</th><th>Likely Cause</th><th>Fix</th></tr>
+      <tr>
+        <td>SIP client won't register</td>
+        <td>Wrong password, wrong server address, port blocked</td>
+        <td>Verify credentials in FusionPBX extension record; check UFW allows port 5060</td>
+      </tr>
+      <tr>
+        <td>One-way audio</td>
+        <td>NAT issue — RTP packets blocked or wrong IP advertised</td>
+        <td>Check <strong>Advanced &rarr; SIP Profiles</strong> &rarr; ext-rtp-ip and ext-sip-ip are set to your public IP; enable STUN on client</td>
+      </tr>
+      <tr>
+        <td>No audio at all</td>
+        <td>RTP ports not open</td>
+        <td>Open UDP 16384–32768 on firewall</td>
+      </tr>
+      <tr>
+        <td>Gateway FAILED status</td>
+        <td>Wrong ITSP credentials or proxy address</td>
+        <td>Double-check username/password from ITSP portal; verify proxy hostname resolves</td>
+      </tr>
+      <tr>
+        <td>Inbound call not matching</td>
+        <td>DID pattern doesn't match what carrier sends</td>
+        <td>Check CDR for exact destination string; update inbound route pattern</td>
+      </tr>
+      <tr>
+        <td>Outbound call fails (no route)</td>
+        <td>Dial pattern doesn't match dialed number</td>
+        <td>Check outbound route patterns; verify gateway is REGED; check CDR for error message</td>
+      </tr>
+      <tr>
+        <td>Call drops after 30s</td>
+        <td>SIP reinvite issue / NAT timeout</td>
+        <td>Enable <em>NATHACK</em> or adjust SIP profile <code>rtp-timeout-sec</code></td>
+      </tr>
+    </table>
+
+    <h3>Useful Admin URLs</h3>
+    <table>
+      <tr><th>Section</th><th>Path</th></tr>
+      <tr><td>Registrations (live)</td><td><strong>Status &rarr; Registrations</strong></td></tr>
+      <tr><td>Gateway status</td><td><strong>Status &rarr; Gateways</strong></td></tr>
+      <tr><td>Active calls</td><td><strong>Status &rarr; Active Calls</strong></td></tr>
+      <tr><td>Call history (CDR)</td><td><strong>Reporting &rarr; Call Detail Records</strong></td></tr>
+      <tr><td>SIP profiles</td><td><strong>Advanced &rarr; SIP Profiles</strong></td></tr>
+      <tr><td>Firewall check</td><td>SSH: <code>sudo ufw status verbose</code></td></tr>
+    </table>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════════ -->
+  <section id="reference">
+    <div class="section-header">
+      <div class="section-num">10</div>
+      <h2 class="sh">Quick Reference</h2>
+    </div>
+
+    <h3>Ports to Open on Server Firewall</h3>
+    <table>
+      <tr><th>Port</th><th>Protocol</th><th>Direction</th><th>Purpose</th></tr>
+      <tr><td>5060</td><td>UDP + TCP</td><td>In &amp; Out</td><td>SIP signaling</td></tr>
+      <tr><td>5061</td><td>TCP</td><td>In &amp; Out</td><td>SIP over TLS</td></tr>
+      <tr><td>16384–32768</td><td>UDP</td><td>In &amp; Out</td><td>RTP media (voice audio)</td></tr>
+      <tr><td>8021</td><td>TCP</td><td>Local only</td><td>FreeSWITCH ESL (fs_cli)</td></tr>
+    </table>
+
+    <h3>Built-In Test Numbers</h3>
+    <table>
+      <tr><th>Number</th><th>Description</th></tr>
+      <tr><td><code>9196</code></td><td>Echo test — hear your own voice back</td></tr>
+      <tr><td><code>9664</code></td><td>Music on hold</td></tr>
+      <tr><td><code>9170</code></td><td>Milliwatt tone</td></tr>
+      <tr><td><code>*97</code></td><td>Check your own voicemail</td></tr>
+      <tr><td><code>*98</code></td><td>Check any voicemail (with box number)</td></tr>
+    </table>
+
+    <h3>UFW Firewall Commands (SSH)</h3>
+    <pre><code># Allow SIP
+sudo ufw allow 5060/udp
+sudo ufw allow 5060/tcp
+sudo ufw allow 5061/tcp
+
+# Allow RTP media
+sudo ufw allow 16384:32768/udp
+
+# Check current rules
+sudo ufw status verbose</code></pre>
+
+    <h3>End-to-End Setup Checklist</h3>
+    <div class="card">
+      <ul style="list-style:none; padding:0;">
+        <li>&#9744; Extension created in <strong>Accounts &rarr; Extensions</strong></li>
+        <li>&#9744; SIP client configured with correct server/username/password</li>
+        <li>&#9744; Extension appears in <strong>Status &rarr; Registrations</strong> as Registered</li>
+        <li>&#9744; Echo test (<code>9196</code>) works — confirms audio path</li>
+        <li>&#9744; Extension-to-extension calls work</li>
+        <li>&#9744; ITSP account created, DID purchased</li>
+        <li>&#9744; Gateway created in <strong>Accounts &rarr; Gateways</strong></li>
+        <li>&#9744; Gateway shows <strong>REGED</strong> in <strong>Status &rarr; Gateways</strong></li>
+        <li>&#9744; Inbound route created with correct DID pattern</li>
+        <li>&#9744; Outbound route created with dial pattern pointing to gateway</li>
+        <li>&#9744; Test inbound call from mobile — routes correctly</li>
+        <li>&#9744; Test outbound call to mobile — audio both ways</li>
+      </ul>
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  FusionPBX Extensions &amp; SIP Trunk Guide &mdash; fusion.jedapps.com &mdash; Generated March 2026
+</footer>
+
+</body>
+</html>

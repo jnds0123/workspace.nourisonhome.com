@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Workspace Bug Fixes &mdash; March 8, 2026</title>
+  <style>
+    :root { --bg: #ffffff; --fg: #1e293b; --muted: #64748b; --accent: #4f46e5; --border: #e2e8f0; --code-bg: #f1f5f9; --card-bg: #f8fafc; }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--fg); line-height: 1.7; padding: 40px 24px; max-width: 860px; margin: 0 auto; }
+    h1 { font-size: 1.8rem; margin-bottom: 4px; }
+    .meta { color: var(--muted); font-size: 0.9rem; margin-bottom: 32px; }
+    h2 { font-size: 1.3rem; margin: 32px 0 12px; padding-bottom: 6px; border-bottom: 2px solid var(--accent); }
+    h3 { font-size: 1.1rem; margin: 20px 0 8px; }
+    p { margin: 8px 0; }
+    ul, ol { margin: 8px 0 8px 24px; }
+    li { margin: 4px 0; }
+    code { background: var(--code-bg); padding: 2px 6px; border-radius: 4px; font-size: 0.9em; }
+    pre { background: var(--code-bg); padding: 16px; border-radius: 8px; overflow-x: auto; margin: 12px 0; font-size: 0.88em; line-height: 1.5; }
+    pre code { background: none; padding: 0; }
+    .fix-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 10px; padding: 20px 24px; margin: 16px 0; }
+    .fix-card h3 { margin-top: 0; }
+    .label { display: inline-block; font-size: 0.75rem; font-weight: 600; padding: 2px 10px; border-radius: 12px; margin-right: 6px; }
+    .label-bug { background: #fef2f2; color: #dc2626; }
+    .label-feature { background: #f0fdf4; color: #16a34a; }
+    .label-ui { background: #eff6ff; color: #2563eb; }
+    .label-infra { background: #fef9c3; color: #a16207; }
+    strong { font-weight: 600; }
+    .files { color: var(--muted); font-size: 0.85rem; margin-top: 8px; }
+    footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.85rem; }
+    table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.9rem; }
+    th, td { padding: 8px 12px; border: 1px solid var(--border); text-align: left; }
+    th { background: var(--card-bg); font-weight: 600; }
+  </style>
+</head>
+<body>
+
+<h1>Workspace Bug Fixes &mdash; March 8, 2026</h1>
+<p class="meta">Author: Jim Mallari &nbsp;|&nbsp; Date: 2026-03-08 &nbsp;|&nbsp; Version: 1.1</p>
+
+<h2>Overview</h2>
+<p>This document covers nine fixes and improvements applied to the Workspace Management System on March 8, 2026. Changes address DND enforcement, voicemail routing, dashboard status display, call transfer reliability, login duration tracking, a data-loss bug in user management, a Send to Voicemail button for incoming calls, and voicemail download/forward capabilities.</p>
+
+<h2>Fixes</h2>
+
+<!-- Fix 1 -->
+<div class="fix-card">
+  <h3><span class="label label-bug">Bug Fix</span> DND Not Working &mdash; Profile Save Overwriting Status-Based DND</h3>
+  <p><strong>Problem:</strong> Setting an extension to Break/DND status via User Profile had no effect &mdash; calls still rang through instead of being rejected.</p>
+  <p><strong>Root Cause:</strong> The <code>profile_save</code> API action correctly set <code>do_not_disturb</code> based on <code>user_status</code> (busy/break/dnd = true), but then the extension UPDATE query on the next line <strong>overwrote</strong> it with the Telephony tab's DND toggle value (which was OFF).</p>
+  <p><strong>Solution:</strong> Removed <code>do_not_disturb</code> from the extension UPDATE query. DND is now controlled exclusively by user status.</p>
+<pre><code>// BEFORE (broken): two competing writes
+UPDATE v_extensions SET call_timeout = ?, do_not_disturb = ?, ...
+// $params included: !empty($e['dnd']) ? 'true' : 'false'  &lt;-- always 'false'
+
+// AFTER (fixed): DND only set by status
+UPDATE v_extensions SET call_timeout = ?, ...
+// do_not_disturb removed from this query entirely</code></pre>
+  <p class="files"><strong>Files modified:</strong> /var/www/fusionpbx/app/workspace/user_api.php</p>
+</div>
+
+<!-- Fix 2 -->
+<div class="fix-card">
+  <h3><span class="label label-ui">UI</span> Removed Redundant DND Toggle from User Profile</h3>
+  <p><strong>Problem:</strong> The Telephony tab in User Profile had a "Do Not Disturb" toggle that conflicted with the status-based DND enforcement. Users could set status to "Break" (DND on) while the toggle showed "Off", causing confusion.</p>
+  <p><strong>Solution:</strong> Removed the DND toggle from the Telephony tab. DND is now managed solely through the user status selector (Available/Busy/Break/DND) at the top of the profile.</p>
+  <p class="files"><strong>Files modified:</strong> src/components/UserProfile.jsx</p>
+</div>
+
+<!-- Fix 3 -->
+<div class="fix-card">
+  <h3><span class="label label-bug">Bug Fix</span> Dashboard Showing "Available" for All Users Regardless of Status</h3>
+  <p><strong>Problem:</strong> The Dashboard Live Telephony section displayed "Available" badges for all registered users, even when their actual status was Busy, Break, or DND.</p>
+  <p><strong>Root Cause:</strong> The <code>live_status</code> API query only selected from <code>v_extensions</code> without joining <code>ws_users</code>, so <code>user_status</code> was never returned.</p>
+  <p><strong>Solution:</strong></p>
+  <ul>
+    <li><strong>Backend:</strong> Updated the extensions query to LEFT JOIN <code>ws_users</code> and include <code>COALESCE(w.user_status, 'available') as user_status</code></li>
+    <li><strong>Frontend (App.jsx):</strong> Pass <code>status</code> to the loggedIn list and render color-coded badges: green (Available), orange (Busy), amber (On Break), purple (DND)</li>
+  </ul>
+<pre><code>-- Backend query (updated)
+SELECT e.extension, e.effective_caller_id_name, e.description, e.enabled,
+       COALESCE(w.user_status, 'available') as user_status
+FROM v_extensions e
+LEFT JOIN ws_users w ON w.sip_extension = e.extension
+WHERE e.domain_uuid = ? ORDER BY e.extension</code></pre>
+  <p class="files"><strong>Files modified:</strong> user_api.php (live_status), src/App.jsx, src/App.css</p>
+</div>
+
+<!-- Fix 4 -->
+<div class="fix-card">
+  <h3><span class="label label-infra">Infrastructure</span> Voicemail Routing for DND/Offline Extensions</h3>
+  <p><strong>Problem:</strong> Calls to DND or offline extensions were rejected outright instead of going to voicemail. The caller heard nothing or the call simply dropped.</p>
+  <p><strong>Root Cause:</strong> The Local_Extension dialplan (<code>v_dialplan_details</code>) had <strong>zero rows</strong>. Without <code>continue_on_fail=true</code> and voicemail fallback actions, bridge failures (from DND or unregistered status) terminated the call immediately.</p>
+  <p><strong>Solution:</strong> Populated the Local_Extension dialplan with 10 detail rows:</p>
+  <table>
+    <tr><th>Order</th><th>Tag</th><th>Type</th><th>Data</th></tr>
+    <tr><td>5</td><td>condition</td><td>destination_number</td><td><code>^(10[0-9][0-9])$</code></td></tr>
+    <tr><td>10</td><td>action</td><td>set</td><td><code>hangup_after_bridge=true</code></td></tr>
+    <tr><td>15</td><td>action</td><td>set</td><td><code>call_timeout=30</code></td></tr>
+    <tr><td>20</td><td>action</td><td>set</td><td><code>continue_on_fail=true</code></td></tr>
+    <tr><td>25</td><td>action</td><td>export</td><td><code>sip_h_X-accountcode=${accountcode}</code></td></tr>
+    <tr><td>28</td><td>action</td><td>set</td><td><code>sip_refer_bridge=false</code></td></tr>
+    <tr><td>30</td><td>action</td><td>bridge</td><td><code>{media_webrtc=true,sip_refer_bridge=false}sofia/internal/sip:$1@172.17.0.4:5060</code></td></tr>
+    <tr><td>35</td><td>action</td><td>answer</td><td>&mdash;</td></tr>
+    <tr><td>40</td><td>action</td><td>sleep</td><td><code>1000</code></td></tr>
+    <tr><td>45</td><td>action</td><td>voicemail</td><td><code>default ${domain_name} $1</code></td></tr>
+  </table>
+  <p><strong>Call flow with DND:</strong> Bridge fails (error/user_busy) &rarr; <code>continue_on_fail</code> catches &rarr; answer &rarr; voicemail greeting &rarr; record message.</p>
+  <p class="files"><strong>Files modified:</strong> PostgreSQL v_dialplan_details (dialplan_uuid: c8085df2-...)</p>
+</div>
+
+<!-- Fix 5 -->
+<div class="fix-card">
+  <h3><span class="label label-feature">Feature</span> API-Based Call Transfers (Replacing SIP REFER)</h3>
+  <p><strong>Problem:</strong> Blind transfers to offline or DND extensions dropped the call instead of routing to voicemail. Attended transfers also failed. Both used SIP REFER which bypasses the FreeSWITCH dialplan entirely.</p>
+  <p><strong>Root Cause:</strong> SIP REFER creates a direct bridge outside the dialplan. When the target extension is unregistered, Kamailio returns 480/483 and there is no voicemail fallback path.</p>
+  <p><strong>Solution:</strong> Replaced SIP REFER with API-based transfers using FreeSWITCH <code>uuid_transfer</code>:</p>
+  <ul>
+    <li><strong>Backend:</strong> Added <code>call_transfer</code> action to <code>user_api.php</code>. It finds the active call UUID via <code>fs_cli show channels</code>, identifies the bridge partner, and executes <code>uuid_transfer &lt;uuid&gt; &lt;ext&gt; XML fusion.jedapps.com</code></li>
+    <li><strong>Frontend (Dialer.jsx):</strong> Both blind and attended transfer buttons now call the API instead of <code>session.refer()</code>. The transfer goes through the Local_Extension dialplan, so <code>continue_on_fail</code> and voicemail fallback apply.</li>
+    <li><strong>Attended transfer flow:</strong> Hold current call &rarr; place consultation call via SIP &rarr; talk to target &rarr; click "Complete" &rarr; API transfers original caller via dialplan</li>
+  </ul>
+<pre><code>// API request (blind transfer)
+POST /pbx/app/workspace/user_api.php
+{ token, action: "call_transfer",
+  from_extension: "1002", to_extension: "1008", mode: "blind" }
+
+// Backend executes:
+fs_cli -x "uuid_transfer &lt;bridge_uuid&gt; 1008 XML fusion.jedapps.com"</code></pre>
+  <p class="files"><strong>Files modified:</strong> user_api.php (call_transfer, call_channels), src/components/Dialer.jsx</p>
+</div>
+
+<!-- Fix 6 -->
+<div class="fix-card">
+  <h3><span class="label label-bug">Bug Fix</span> LOGIN DURATION Showing "Offline" for Active Users</h3>
+  <p><strong>Problem:</strong> The Telephony page showed "Offline" in the LOGIN DURATION column for some users even though they were SIP-registered and set to Available status.</p>
+  <p><strong>Root Cause:</strong> The <code>ws_users.logged_in_at</code> column was NULL for users who logged in via SSO (MSAL/Google). The <code>logged_in_at</code> timestamp was only set in the <code>ws_users_auth</code> action (local login), never during SSO login flows.</p>
+  <p><strong>Solution:</strong> Added <code>logged_in_at = COALESCE(logged_in_at, NOW())</code> to the <code>profile_save</code> UPDATE query. Since every login triggers a profile save (to set status), this ensures <code>logged_in_at</code> is populated for all auth methods.</p>
+<pre><code>// profile_save action — ws_users UPDATE
+if ($updates) {
+    // Set logged_in_at if not already set (handles SSO users)
+    $updates[] = 'logged_in_at = COALESCE(logged_in_at, NOW())';
+    $updates[] = 'updated_at = NOW()';
+    ...
+}</code></pre>
+  <p class="files"><strong>Files modified:</strong> /var/www/fusionpbx/app/workspace/user_api.php (profile_save)</p>
+</div>
+
+<!-- Fix 7 -->
+<div class="fix-card">
+  <h3><span class="label label-bug">Bug Fix</span> Password Reset Clearing Extension and Other User Fields</h3>
+  <p><strong>Problem:</strong> Using the key icon to reset a user's login password also cleared their SIP extension, role, mobile number, and other fields. For example, changing a user from "user" to "superadmin" role and back wiped the extension assignment.</p>
+  <p><strong>Root Cause:</strong> The <code>handleResetPwd</code> function called <code>ws_users_save</code> with only <code>id</code>, <code>name</code>, <code>email</code>, and <code>password</code>. All other fields (<code>sip_extension</code>, <code>role</code>, <code>mobile</code>, <code>twofa</code>, etc.) defaulted to empty/null values in the backend, overwriting existing data.</p>
+  <p><strong>Solution:</strong> Updated <code>handleResetPwd</code> to include all existing user fields in the save request:</p>
+<pre><code>// BEFORE (broken): only 4 fields sent
+body: JSON.stringify({
+  token, action: 'ws_users_save',
+  id: resetTarget.id, name: resetTarget.name,
+  email: resetTarget.email, password: resetNewPwd.trim()
+})
+
+// AFTER (fixed): all fields preserved
+body: JSON.stringify({
+  token, action: 'ws_users_save',
+  id: resetTarget.id, name: resetTarget.name,
+  email: resetTarget.email, password: resetNewPwd.trim(),
+  mobile: resetTarget.mobile || '', role: resetTarget.role || 'user',
+  twofa: !!resetTarget.twofa, sync_fusion: !!resetTarget.sync_fusion,
+  enabled: resetTarget.enabled !== false,
+  sip_extension: resetTarget.sip_extension || '',
+})</code></pre>
+  <p class="files"><strong>Files modified:</strong> src/pages/UserManagement.jsx (handleResetPwd)</p>
+</div>
+
+<!-- Fix 8 -->
+<div class="fix-card">
+  <h3><span class="label label-feature">Feature</span> Send to Voicemail Button on Incoming Calls</h3>
+  <p><strong>Problem:</strong> When an incoming call arrived via the Dialer FAB, users could only Answer or Decline. Declining the call dropped it entirely with no voicemail fallback.</p>
+  <p><strong>Solution:</strong> Added a purple "Send to Voicemail" button between the Answer and Decline buttons on the incoming call banner. Clicking it rejects the call with SIP 486 (Busy Here), which triggers FreeSWITCH's <code>continue_on_fail</code> in the Local_Extension Lua script, routing the caller to voicemail.</p>
+  <ul>
+    <li><strong>handleSendToVM():</strong> Rejects the incoming SIP session with 486, stops the ringtone, logs the event as missed, and resets the dialer to idle state.</li>
+    <li><strong>UI:</strong> Three buttons in a row &mdash; green Answer, purple Voicemail (fa-voicemail icon), red Decline.</li>
+  </ul>
+<pre><code>// SIP 486 reject triggers voicemail via Lua script
+incomingSession.reject({ statusCode: 486 })
+// FreeSWITCH bridge result: USER_BUSY &rarr; continue_on_fail &rarr; voicemail</code></pre>
+  <p class="files"><strong>Files modified:</strong> src/components/Dialer.jsx, src/components/Dialer.css</p>
+</div>
+
+<!-- Fix 9 -->
+<div class="fix-card">
+  <h3><span class="label label-feature">Feature</span> Voicemail Download and Forward</h3>
+  <p><strong>Problem:</strong> The Voicemail Inbox modal only supported playback, mark read/unread, and delete. Users had no way to download voicemail audio files or forward messages to another extension.</p>
+  <p><strong>Solution:</strong> Added two new action buttons to each voicemail message row:</p>
+  <ul>
+    <li><strong>Download (fa-download):</strong> Fetches the audio via the existing <code>voicemail_audio</code> API, converts from base64 to a Blob, and triggers a browser file download. Files are named <code>voicemail-{caller}-{date}.wav</code>.</li>
+    <li><strong>Forward (fa-share):</strong> Opens a modal overlay with an extension dropdown (excluding admin 1001 and the current extension). Selecting a target and clicking Forward copies the voicemail message to the target's mailbox via a new <code>voicemail_forward</code> API action. Forwarded messages are prefixed with "Fwd:" in the caller name.</li>
+  </ul>
+  <p><strong>Backend (voicemail_forward):</strong> Copies the <code>v_voicemail_messages</code> row to the target extension's voicemail_uuid with a new UUID and current timestamp. Also copies audio files on disk if present.</p>
+<pre><code>// Forward flow:
+// 1. User clicks share icon &rarr; forward modal opens
+// 2. Select target extension from dropdown
+// 3. API: INSERT INTO v_voicemail_messages (new_uuid, target_vm_uuid, ...)
+// 4. Copy audio files: msg_{src_uuid}.wav &rarr; msg_{new_uuid}.wav</code></pre>
+  <p class="files"><strong>Files modified:</strong> src/components/VoicemailInbox.jsx, src/components/VoicemailInbox.css, user_api.php (voicemail_forward)</p>
+</div>
+
+<h2>Summary of Files Changed</h2>
+<ul>
+  <li><code>/var/www/fusionpbx/app/workspace/user_api.php</code> &mdash; DND fix, live_status join, logged_in_at fix, call_transfer/call_channels API actions</li>
+  <li><code>src/components/UserProfile.jsx</code> &mdash; removed redundant DND toggle</li>
+  <li><code>src/App.jsx</code> &mdash; status badge rendering with correct colors</li>
+  <li><code>src/App.css</code> &mdash; new badge styles (badge-status-busy, badge-status-break, badge-status-dnd)</li>
+  <li><code>src/components/Dialer.jsx</code> &mdash; API-based blind and attended transfers, Send to VM button</li>
+  <li><code>src/components/Dialer.css</code> &mdash; VM button styling (purple)</li>
+  <li><code>src/components/VoicemailInbox.jsx</code> &mdash; download and forward voicemail features</li>
+  <li><code>src/components/VoicemailInbox.css</code> &mdash; download/forward button styles, forward modal</li>
+  <li><code>src/pages/UserManagement.jsx</code> &mdash; password reset data preservation</li>
+  <li><code>v_dialplan_details</code> (PostgreSQL) &mdash; Local_Extension populated with voicemail fallback</li>
+  <li><code>directory.lua</code> &mdash; added sip_refer_bridge=false variable</li>
+</ul>
+
+<h2>Database Changes</h2>
+<table>
+  <tr><th>Table</th><th>Change</th><th>Purpose</th></tr>
+  <tr><td>v_dialplan_details</td><td>10 rows inserted for Local_Extension</td><td>Voicemail fallback on bridge failure</td></tr>
+  <tr><td>v_voicemail_messages</td><td>10 sample messages for ext 1007</td><td>Test voicemail playback</td></tr>
+  <tr><td>ws_users</td><td>logged_in_at populated for SSO users</td><td>Fix LOGIN DURATION display</td></tr>
+</table>
+
+<footer>
+  Workspace Management System &mdash; workspace.jedapps.com &mdash; Generated 2026-03-08
+</footer>
+
+</body>
+</html>

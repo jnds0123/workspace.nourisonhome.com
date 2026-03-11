@@ -1,0 +1,77 @@
+# Redirect HTTP to HTTPS
+server {
+    listen 80;
+    server_name workspace.jedapps.com;
+    return 301 https://$host$request_uri;
+}
+
+# HTTPS — Workspace React app + WSS proxy for SIP.js → Kamailio
+server {
+    listen 443 ssl;
+    server_name workspace.jedapps.com;
+
+    ssl_certificate     /etc/letsencrypt/live/workspace.jedapps.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/workspace.jedapps.com/privkey.pem;
+    include             /etc/letsencrypt/options-ssl-nginx.conf;
+    ssl_dhparam         /etc/letsencrypt/ssl-dhparams.pem;
+
+    # ── FusionPBX auto-login entry point ──────────────────────────────────────
+    location /pbx/ {
+        proxy_pass          https://fusion.jedapps.com/;
+        proxy_http_version  1.1;
+        proxy_set_header    Host fusion.jedapps.com;
+        proxy_set_header    X-Real-IP $remote_addr;
+        proxy_set_header    X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header    X-Forwarded-Proto https;
+        proxy_ssl_verify    off;
+        proxy_hide_header   X-Frame-Options;
+        proxy_hide_header   Content-Security-Policy;
+        proxy_cookie_path   / /;
+        proxy_cookie_domain fusion.jedapps.com workspace.jedapps.com;
+        proxy_redirect      https://fusion.jedapps.com/ /;
+        proxy_redirect      http://fusion.jedapps.com/  /;
+    }
+
+    # ── FusionPBX root-relative paths (CSS, JS, app pages, core pages) ────────
+    # FusionPBX generates absolute paths (/themes/, /resources/, /app/, /core/)
+    # which the iframe resolves against workspace.jedapps.com — proxy them here.
+    location ~ ^/(themes|resources|app|core|images|favicon\.ico)(/|$) {
+        proxy_pass          https://fusion.jedapps.com;
+        proxy_http_version  1.1;
+        proxy_set_header    Host fusion.jedapps.com;
+        proxy_set_header    X-Real-IP $remote_addr;
+        proxy_set_header    X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header    X-Forwarded-Proto https;
+        proxy_ssl_verify    off;
+        proxy_hide_header   X-Frame-Options;
+        proxy_hide_header   Content-Security-Policy;
+        proxy_cookie_domain fusion.jedapps.com workspace.jedapps.com;
+    }
+
+    # ── WSS → Kamailio WebSocket port 8088 ───────────────────────────────────
+    location /wss {
+        proxy_pass          http://127.0.0.1:8088;
+        proxy_http_version  1.1;
+        proxy_set_header    Upgrade $http_upgrade;
+        proxy_set_header    Connection "upgrade";
+        proxy_set_header    Host $host;
+        proxy_set_header    X-Real-IP $remote_addr;
+        proxy_set_header    X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header    X-Forwarded-Proto $scheme;
+        proxy_read_timeout  3600s;
+        proxy_send_timeout  3600s;
+    }
+
+    # ── Workspace React app (Vite) ────────────────────────────────────────────
+    location / {
+        proxy_pass         http://127.0.0.1:5173;
+        proxy_http_version 1.1;
+        proxy_set_header   Upgrade $http_upgrade;
+        proxy_set_header   Connection "upgrade";
+        proxy_set_header   Host $host;
+        proxy_set_header   X-Real-IP $remote_addr;
+        proxy_set_header   X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header   X-Forwarded-Proto $scheme;
+        proxy_cache_bypass $http_upgrade;
+    }
+}

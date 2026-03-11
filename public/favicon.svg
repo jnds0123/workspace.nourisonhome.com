@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Background rounded square -->
+  <rect width="64" height="64" rx="13" fill="#6366f1"/>
+
+  <!-- Broadcast tower — main mast -->
+  <line x1="32" y1="50" x2="32" y2="18" stroke="white" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- Tower tip dot (signal) -->
+  <circle cx="32" cy="13" r="3.5" fill="#fbbf24"/>
+
+  <!-- Broadcast arcs — right -->
+  <path d="M37 27 Q44.5 32 37 37" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M40.5 23 Q51.5 32 40.5 41" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round"/>
+
+  <!-- Broadcast arcs — left -->
+  <path d="M27 27 Q19.5 32 27 37" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M23.5 23 Q12.5 32 23.5 41" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round"/>
+
+  <!-- Tower base platform -->
+  <line x1="22" y1="50" x2="42" y2="50" stroke="white" stroke-width="2.8" stroke-linecap="round"/>
+
+  <!-- Support legs -->
+  <line x1="32" y1="43" x2="20" y2="50" stroke="white" stroke-width="2" stroke-linecap="round"/>
+  <line x1="32" y1="43" x2="44" y2="50" stroke="white" stroke-width="2" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Telephony Services Management — Workspace Documentation</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+<style>
+  :root { --accent: #0d6efd; --green: #198754; --red: #dc3545; --orange: #fd7e14; --gray: #6c757d; --bg: #ffffff; --bg2: #f8f9fa; --bg3: #e9ecef; --text: #212529; --text2: #495057; --border: #dee2e6; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: var(--text); background: var(--bg); line-height: 1.7; padding: 0 20px 60px; max-width: 960px; margin: 0 auto; }
+  h1 { text-align: center; color: var(--accent); font-size: 28px; margin: 40px 0 8px; }
+  .subtitle { text-align: center; color: var(--gray); font-size: 15px; margin-bottom: 6px; }
+  .subtitle2 { text-align: center; color: var(--gray); font-size: 13px; font-style: italic; margin-bottom: 36px; }
+  h2 { color: var(--accent); font-size: 22px; margin: 36px 0 12px; border-bottom: 2px solid var(--accent); padding-bottom: 6px; }
+  h3 { color: var(--text); font-size: 18px; margin: 24px 0 8px; }
+  h4 { color: var(--text2); font-size: 15px; margin: 16px 0 6px; }
+  p { margin-bottom: 12px; color: var(--text2); }
+  ul, ol { margin: 0 0 14px 24px; color: var(--text2); }
+  li { margin-bottom: 6px; }
+  code { background: var(--bg2); border: 1px solid var(--border); border-radius: 4px; padding: 1px 6px; font-size: 13px; font-family: 'Courier New', monospace; }
+  pre { background: var(--bg2); border: 1px solid var(--border); border-radius: 6px; padding: 14px 18px; font-size: 13px; font-family: 'Courier New', monospace; overflow-x: auto; margin-bottom: 14px; line-height: 1.5; }
+  table { width: 100%; border-collapse: collapse; margin-bottom: 18px; font-size: 14px; }
+  th { background: var(--accent); color: #fff; text-align: left; padding: 10px 14px; font-weight: 600; }
+  td { padding: 9px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  tr:nth-child(even) td { background: var(--bg2); }
+  .badge { display: inline-block; padding: 2px 10px; border-radius: 10px; font-size: 11px; font-weight: 600; }
+  .badge-green { background: #d1e7dd; color: #0f5132; }
+  .badge-blue { background: #cfe2ff; color: #084298; }
+  .badge-orange { background: #fff3cd; color: #664d03; }
+  .badge-red { background: #f8d7da; color: #842029; }
+  .card { background: var(--bg2); border: 1px solid var(--border); border-radius: 8px; padding: 18px 22px; margin-bottom: 16px; }
+  .card-title { font-weight: 700; font-size: 15px; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+  .icon-accent { color: var(--accent); }
+  .icon-green { color: var(--green); }
+  .icon-red { color: var(--red); }
+  .icon-orange { color: var(--orange); }
+  .toc { background: var(--bg2); border: 1px solid var(--border); border-radius: 8px; padding: 20px 28px; margin-bottom: 30px; }
+  .toc h3 { margin-top: 0; }
+  .toc ol { margin-bottom: 0; }
+  .toc li { margin-bottom: 4px; }
+  .toc a { color: var(--accent); text-decoration: none; }
+  .toc a:hover { text-decoration: underline; }
+  .sync-arrow { display: inline-flex; align-items: center; gap: 6px; background: #e8f4e8; border: 1px solid #b7dfb7; border-radius: 6px; padding: 4px 12px; font-size: 13px; font-weight: 600; color: var(--green); margin: 4px 0; }
+  .note { background: #fff3cd; border-left: 4px solid var(--orange); padding: 12px 16px; border-radius: 0 6px 6px 0; margin-bottom: 14px; font-size: 14px; }
+  .note i { color: var(--orange); margin-right: 6px; }
+  .info { background: #cfe2ff; border-left: 4px solid var(--accent); padding: 12px 16px; border-radius: 0 6px 6px 0; margin-bottom: 14px; font-size: 14px; }
+  .info i { color: var(--accent); margin-right: 6px; }
+</style>
+</head>
+<body>
+
+<h1>Telephony Services Management</h1>
+<p class="subtitle">Version 1.0 | March 7, 2026</p>
+<p class="subtitle2">Workspace Management System</p>
+
+<!-- TOC -->
+<div class="toc">
+  <h3><i class="fa-solid fa-list icon-accent"></i> Table of Contents</h3>
+  <ol>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#architecture">Architecture — How Workspace Syncs with FusionPBX</a></li>
+    <li><a href="#sip-trunks">SIP Trunks Tab</a></li>
+    <li><a href="#ivr">Digital Receptionist (IVR) Tab</a></li>
+    <li><a href="#ring-groups">Ring Groups Tab</a></li>
+    <li><a href="#queues">Queues Tab</a></li>
+    <li><a href="#dids">Managed DID Tab</a></li>
+    <li><a href="#ip-whitelist">IP Whitelist (ACL) Tab</a></li>
+    <li><a href="#caller-details-fix">Callcentric Multi-DID Fix</a></li>
+    <li><a href="#fusionpbx-tables">FusionPBX Database Tables Reference</a></li>
+    <li><a href="#system-commands">System Commands Reference</a></li>
+    <li><a href="#changelog">Changelog</a></li>
+  </ol>
+</div>
+
+<!-- 1. Overview -->
+<h2 id="overview">1. Overview</h2>
+<p>The <strong>Telephony Services</strong> page in the Workspace app provides a unified management interface for the entire VoIP call-handling stack. Every change made through these tabs directly updates the underlying <strong>FusionPBX PostgreSQL database</strong>, clears the FreeSWITCH XML cache, and triggers a live reload — so changes take effect immediately without restarting services.</p>
+
+<p>The page is organized into two sections:</p>
+<ul>
+  <li><strong>Call Handling</strong> — four tabs that manage how inbound calls are routed: <em>IVR</em>, <em>Ring Groups</em>, <em>Queues</em>, and <em>Managed DID</em></li>
+  <li><strong>SIP Trunks</strong> — manages the provider gateways that connect to the PSTN, with sub-tabs for General settings, DID Numbers, Options, and IP Whitelist</li>
+</ul>
+
+<div class="info">
+  <i class="fa-solid fa-circle-info"></i>
+  <strong>Key principle:</strong> The Workspace app is not a separate telephony system — it is a management UI that reads and writes directly to the FusionPBX database. Every add, edit, or delete operation updates the same tables that FusionPBX's own admin panel uses.
+</div>
+
+<!-- 2. Architecture -->
+<h2 id="architecture">2. Architecture — How Workspace Syncs with FusionPBX</h2>
+
+<h3>2.1 Data Flow</h3>
+<pre>
+Workspace UI  ──POST──>  user_api.php  ──SQL──>  FusionPBX PostgreSQL DB
+                              │
+                              ├──>  rm -f /var/cache/fusionpbx/*.*   (clear cache)
+                              ├──>  fs_cli -x "reloadxml"            (reload dialplan)
+                              ├──>  fs_cli -x "reloadacl"            (reload ACL)
+                              └──>  fs_cli -x "sofia profile restart" (reload gateway)
+</pre>
+
+<h3>2.2 Sync Guarantee</h3>
+<p>Every write operation (save/delete) in the API follows this pattern:</p>
+<ol>
+  <li><strong>Database update</strong> — INSERT, UPDATE, or DELETE on FusionPBX tables</li>
+  <li><strong>Dialplan XML regeneration</strong> — The API rebuilds the <code>dialplan_xml</code> column in <code>v_dialplans</code> to match the new routing</li>
+  <li><strong>Cache clear</strong> — Removes all files from <code>/var/cache/fusionpbx/</code> so FreeSWITCH fetches fresh data</li>
+  <li><strong>Live reload</strong> — Runs <code>fs_cli</code> commands to reload XML, ACLs, or SIP profiles as needed</li>
+</ol>
+
+<div class="note">
+  <i class="fa-solid fa-triangle-exclamation"></i>
+  Changes made in Workspace are immediately visible in the FusionPBX admin panel, and vice versa — both share the same database.
+</div>
+
+<!-- 3. SIP Trunks -->
+<h2 id="sip-trunks">3. SIP Trunks Tab</h2>
+<p>Manages SIP provider gateways (e.g., Callcentric, Telnyx, Twilio) that connect the PBX to the public telephone network (PSTN).</p>
+
+<h3>3.1 Overview</h3>
+<p>The SIP Trunks section displays a table of all configured gateways with their registration status (queried live from FreeSWITCH). Each gateway can be added, edited, or deleted. The trunk add/edit modal has four sub-tabs:</p>
+
+<h3>3.2 Sub-Tab: General</h3>
+<div class="card">
+  <div class="card-title"><i class="fa-solid fa-gear icon-accent"></i> Gateway Configuration</div>
+  <p>Core SIP gateway settings: name, registrar/server address, SIP profile, authentication credentials, and registration toggle.</p>
+  <ul>
+    <li><strong>Gateway Name</strong> — Unique identifier for this trunk</li>
+    <li><strong>Registrar / Server</strong> — SIP provider hostname (e.g., <code>sip.callcentric.net</code>)</li>
+    <li><strong>SIP Profile</strong> — FreeSWITCH SIP profile to use (<code>internal</code> or <code>external</code>)</li>
+    <li><strong>Username / Password / Auth ID</strong> — SIP authentication credentials</li>
+    <li><strong>Register</strong> — Enable/disable SIP REGISTER with the provider</li>
+  </ul>
+</div>
+<div class="sync-arrow"><i class="fa-solid fa-arrows-rotate"></i> FusionPBX Sync: <code>v_gateways</code></div>
+
+<h3>3.3 Sub-Tab: DID Numbers</h3>
+<div class="card">
+  <div class="card-title"><i class="fa-solid fa-hashtag icon-accent"></i> DID Number Assignment</div>
+  <p>Enter one or more DID (Direct Inward Dial) numbers to associate with this trunk. Enter one number per line or comma-separated. When saved:</p>
+  <ul>
+    <li>Each DID creates an entry in <code>v_destinations</code> (inbound destination)</li>
+    <li>Each DID creates a <code>v_dialplans</code> entry with a public-context dialplan that matches the DID and transfers to the domain context</li>
+    <li>The description is tagged as <code>GW:{gateway_uuid} DID {number}</code> to link back to the trunk</li>
+    <li>Default routing: <code>transfer {DID} XML {domain}</code> — route to the DID number itself within the domain context</li>
+  </ul>
+</div>
+<div class="sync-arrow"><i class="fa-solid fa-arrows-rotate"></i> FusionPBX Sync: <code>v_destinations</code> + <code>v_dialplans</code></div>
+
+<h3>3.4 Sub-Tab: Options</h3>
+<div class="card">
+  <div class="card-title"><i class="fa-solid fa-sliders icon-accent"></i> Advanced Gateway Options</div>
+  <p>Advanced SIP settings for the gateway:</p>
+  <ul>
+    <li><strong>Caller ID Name / Number</strong> — Outbound caller ID</li>
+    <li><strong>From User / From Domain</strong> — Override SIP From header</li>
+    <li><strong>Expire Seconds</strong> — Registration expiry time</li>
+    <li><strong>Retry Seconds</strong> — Registration retry interval on failure</li>
+    <li><strong>Extension / Realm / Proxy</strong> — Advanced SIP routing</li>
+    <li><strong>Ping</strong> — SIP OPTIONS ping interval for keepalive</li>
+    <li><strong>Channels</strong> — Max concurrent calls on this trunk</li>
+    <li><strong>Context</strong> — Incoming call context (default: <code>public</code>)</li>
+    <li><strong>Codecs</strong> — Audio codec preferences (e.g., <code>PCMU,PCMA,G722</code>)</li>
+  </ul>
+</div>
+<div class="sync-arrow"><i class="fa-solid fa-arrows-rotate"></i> FusionPBX Sync: <code>v_gateways</code> (all columns)</div>
+
+<h3>3.5 Sub-Tab: IP Whitelist</h3>
+<p>See <a href="#ip-whitelist">Section 8: IP Whitelist (ACL)</a> for full details.</p>
+
+<h3>3.6 System Commands on Save/Delete</h3>
+<table>
+  <tr><th>Operation</th><th>Commands Executed</th></tr>
+  <tr><td>Gateway Save</td><td><code>rm -f /var/cache/fusionpbx/*.*</code><br/><code>fs_cli -x "sofia profile {profile} restart"</code><br/><code>fs_cli -x "reloadxml"</code></td></tr>
+  <tr><td>Gateway Delete</td><td><code>rm -f /var/cache/fusionpbx/*.*</code><br/><code>fs_cli -x "sofia profile {profile} restart"</code></td></tr>
+</table>
+
+<!-- 4. IVR -->
+<h2 id="ivr">4. Digital Receptionist (IVR) Tab</h2>
+<p>Manages Interactive Voice Response (IVR) menus — automated attendants that play a greeting and route callers based on keypress input.</p>
+
+<h3>4.1 List View</h3>
+<p>Displays all IVR menus with their name, extension number, and option count. Each can be edited or deleted (two-click delete with confirmation).</p>
+
+<h3>4.2 Add/Edit Modal</h3>
+<div class="card">
+  <div class="card-title"><i class="fa-solid fa-phone-volume icon-accent"></i> IVR Configuration Fields</div>
+  <ul>
+    <li><strong>Name</strong> — Display name (e.g., "Main Menu")</li>
+    <li><strong>Extension</strong> — The dial extension (e.g., <code>8000</code>). Must be unique across IVRs, ring groups, queues, and user extensions</li>
+    <li><strong>Greet Long / Short</strong> — Audio file paths for initial and repeat greetings</li>
+    <li><strong>Timeout / Exit / Invalid Sounds</strong> — Audio for timeout, exit, and invalid key presses</li>
+    <li><strong>Timeout (seconds)</strong> — How long to wait for input</li>
+    <li><strong>Max Failures / Timeouts</strong> — How many retries before exit action</li>
+    <li><strong>Direct Dial</strong> — Allow callers to dial extensions directly</li>
+    <li><strong>Ring Back Tone</strong> — What callers hear while connecting</li>
+    <li><strong>PIN Number</strong> — Optional PIN required before IVR plays</li>
+    <li><strong>Caller ID Prefix</strong> — Text prepended to caller ID</li>
+    <li><strong>Exit Action / Timeout Action</strong> — Where to route on exit/timeout</li>
+  </ul>
+</div>
+
+<h3>4.3 Menu Options</h3>
+<p>Each IVR has a list of keypress options (digits 0-9, *, #). Each option maps to an action:</p>
+<ul>
+  <li><code>menu-exec-app</code> — Execute a FreeSWITCH application (e.g., <code>transfer 1008 XML fusion.jedapps.com</code>)</li>
+  <li><code>menu-sub</code> — Jump to another IVR menu</li>
+  <li><code>menu-top</code> — Replay the current menu</li>
+</ul>
+
+<h3>4.4 FusionPBX Database Updates</h3>
+<table>
+  <tr><th>Table</th><th>Operation</th><th>Details</th></tr>
+  <tr><td><code>v_ivr_menus</code></td><td>INSERT / UPDATE / DELETE</td><td>IVR menu configuration (name, extension, timeouts, sounds)</td></tr>
+  <tr><td><code>v_ivr_menu_options</code></td><td>DELETE + re-INSERT</td><td>All keypress options are replaced on each save</td></tr>
+  <tr><td><code>v_dialplans</code></td><td>INSERT / UPDATE / DELETE</td><td>Dialplan XML that answers the call and invokes the IVR</td></tr>
+  <tr><td><code>v_dialplan_details</code></td><td>DELETE (on IVR delete)</td><td>Cleaned up when IVR is removed</td></tr>
+</table>
+<div class="sync-arrow"><i class="fa-solid fa-arrows-rotate"></i> Cache cleared + <code>fs_cli -x "reloadxml"</code> on every save/delete</div>
+
+<!-- 5. Ring Groups -->
+<h2 id="ring-groups">5. Ring Groups Tab</h2>
+<p>Manages ring groups — groups of extensions that ring simultaneously, sequentially, or in a custom strategy when the group's extension is dialed.</p>
+
+<h3>5.1 List View</h3>
+<p>Shows all ring groups with name, extension, strategy, and destination count.</p>
+
+<h3>5.2 Add/Edit Modal</h3>
+<div class="card">
+  <div class="card-title"><i class="fa-solid fa-users-rectangle icon-accent"></i> Ring Group Configuration</div>
+  <ul>
+    <li><strong>Name</strong> — Display name (e.g., "Sales Team")</li>
+    <li><strong>Extension</strong> — Dial extension. Must be unique across all call handling entities</li>
+    <li><strong>Strategy</strong> — <code>simultaneous</code> (ring all at once), <code>sequence</code> (one at a time), <code>enterprise</code>, <code>rollover</code>, or <code>random</code></li>
+    <li><strong>Call Timeout</strong> — Total ring time in seconds</li>
+    <li><strong>Caller ID Name/Number Prefix</strong> — Text prepended to caller ID</li>
+    <li><strong>Distinctive Ring</strong> — Custom ring tone for the group</li>
+    <li><strong>Missed Call</strong> — App/data for missed call notifications</li>
+    <li><strong>Forward All / Busy / No Answer / Not Registered</strong> — Forwarding destinations</li>
+    <li><strong>Follow Me</strong> — Enable follow-me functionality</li>
+    <li><strong>Context</strong> — Dialplan context (default: domain name)</li>
+  </ul>
+</div>
+
+<h3>5.3 Destinations</h3>
+<p>Each ring group has a list of destination members:</p>
+<ul>
+  <li><strong>Number</strong> — Extension or phone number to ring</li>
+  <li><strong>Delay</strong> — Seconds to wait before ringing this destination</li>
+  <li><strong>Timeout</strong> — Ring duration for this destination</li>
+  <li><strong>Prompt</strong> — Confirm call prompt (press 1 to accept)</li>
+</ul>
+
+<h3>5.4 FusionPBX Database Updates</h3>
+<table>
+  <tr><th>Table</th><th>Operation</th><th>Details</th></tr>
+  <tr><td><code>v_ring_groups</code></td><td>INSERT / UPDATE / DELETE</td><td>Ring group settings (name, extension, strategy, timeouts)</td></tr>
+  <tr><td><code>v_ring_group_destinations</code></td><td>DELETE + re-INSERT</td><td>All member destinations replaced on each save</td></tr>
+  <tr><td><code>v_ring_group_users</code></td><td>DELETE (on delete)</td><td>User associations cleaned up</td></tr>
+  <tr><td><code>v_dialplans</code></td><td>INSERT / UPDATE / DELETE</td><td>Dialplan XML that invokes <code>ring_group.lua</code></td></tr>
+  <tr><td><code>v_dialplan_details</code></td><td>DELETE (on delete)</td><td>Cleaned up when ring group is removed</td></tr>
+</table>
+<div class="sync-arrow"><i class="fa-solid fa-arrows-rotate"></i> Cache cleared + <code>fs_cli -x "reloadxml"</code> on every save/delete</div>
+
+<!-- 6. Queues -->
+<h2 id="queues">6. Queues Tab</h2>
+<p>Manages call center queues — advanced call distribution with agent tiers, strategies, and queue-specific settings. Uses FreeSWITCH's <code>mod_callcenter</code>.</p>
+
+<h3>6.1 List View</h3>
+<p>Shows all queues with name, extension, strategy, and agent count.</p>
+
+<h3>6.2 Add/Edit Modal</h3>
+<div class="card">
+  <div class="card-title"><i class="fa-solid fa-headset icon-accent"></i> Queue Configuration</div>
+  <ul>
+    <li><strong>Name</strong> — Queue name (stored as <code>name@context</code> internally for mod_callcenter)</li>
+    <li><strong>Extension</strong> — Dial extension. Must be unique across all call handling entities</li>
+    <li><strong>Strategy</strong> — <code>ring-all</code>, <code>longest-idle-agent</code>, <code>round-robin</code>, <code>top-down</code>, <code>agent-with-least-talk-time</code>, <code>agent-with-fewest-calls</code>, <code>sequentially-by-agent-order</code>, <code>random</code></li>
+    <li><strong>Music on Hold</strong> — Audio played while waiting</li>
+    <li><strong>Max Wait Time</strong> — Maximum queue wait time</li>
+    <li><strong>Max Wait Time with No Agent</strong> — Timeout when no agents available</li>
+    <li><strong>Tier Rules</strong> — Wait time, no-agent timeout, and tier overflow</li>
+    <li><strong>Announce Sound / Position / Frequency</strong> — Periodic announcements</li>
+    <li><strong>Time Base Score</strong> — How queue position score is calculated (<code>queue</code> or <code>system</code>)</li>
+    <li><strong>Discard Abandoned After</strong> — Seconds before abandoned calls are discarded</li>
+    <li><strong>Exit Key</strong> — DTMF key to exit the queue</li>
+    <li><strong>Timeout Action</strong> — Where to route when max wait time expires</li>
+  </ul>
+</div>
+
+<h3>6.3 Agent Tiers</h3>
+<p>Each queue has agent tiers that map call center agents to the queue:</p>
+<ul>
+  <li><strong>Agent</strong> — Select from available call center agents</li>
+  <li><strong>Tier Level</strong> — Priority level (lower = higher priority)</li>
+  <li><strong>Tier Position</strong> — Order within the same level</li>
+</ul>
+
+<h3>6.4 FusionPBX Database Updates</h3>
+<table>
+  <tr><th>Table</th><th>Operation</th><th>Details</th></tr>
+  <tr><td><code>v_call_center_queues</code></td><td>INSERT / UPDATE / DELETE</td><td>Queue settings (strategy, timeouts, announcements)</td></tr>
+  <tr><td><code>v_call_center_tiers</code></td><td>DELETE + re-INSERT</td><td>Agent-to-queue assignments replaced on each save</td></tr>
+  <tr><td><code>v_dialplans</code></td><td>INSERT / UPDATE / DELETE</td><td>Dialplan XML that invokes <code>callcenter</code> application</td></tr>
+  <tr><td><code>v_dialplan_details</code></td><td>DELETE (on delete)</td><td>Cleaned up when queue is removed</td></tr>
+</table>
+<div class="sync-arrow"><i class="fa-solid fa-arrows-rotate"></i> Cache cleared + <code>fs_cli -x "reloadxml"</code> + <code>fs_cli -x "callcenter_config queue reload all"</code> on every save/delete</div>
+
+<!-- 7. Managed DID -->
+<h2 id="dids">7. Managed DID Tab</h2>
+<p>Manages DID (Direct Inward Dial) routing assignments. This is the <strong>central hub</strong> for controlling where each inbound phone number routes to. Changes here directly update FusionPBX destinations and regenerate the FreeSWITCH dialplan XML.</p>
+
+<h3>7.1 How It Works</h3>
+<div class="card">
+  <div class="card-title"><i class="fa-solid fa-route icon-green"></i> DID Routing Flow</div>
+  <pre>
+Inbound Call  -->  FreeSWITCH (public context)
+                       |
+                       v
+              Lua XML Handler (dialplan.lua)
+              Queries v_destinations for DID match
+                       |
+                       v
+              Returns dialplan_xml from v_dialplans
+              (contains transfer action)
+                       |
+                       v
+              Transfer to assigned target:
+              IVR / Ring Group / Queue / Extension / Voicemail
+  </pre>
+</div>
+
+<h3>7.2 DID Table</h3>
+<p>Displays all DID numbers with:</p>
+<ul>
+  <li><strong>DID Number</strong> — The phone number with active/disabled badge</li>
+  <li><strong>Provider</strong> — Auto-resolved from the <code>GW:{uuid}</code> tag in the description (links back to the SIP Trunk)</li>
+  <li><strong>Assigned To</strong> — A dropdown showing the current routing assignment</li>
+  <li><strong>Delete</strong> — Remove the DID (two-click confirmation)</li>
+</ul>
+
+<h3>7.3 Assignment Dropdown</h3>
+<p>The "Assigned To" dropdown lets you route each DID to any of these targets:</p>
+<table>
+  <tr><th>Target Type</th><th>Example Value</th><th>What Happens</th></tr>
+  <tr><td><i class="fa-solid fa-phone-volume icon-accent"></i> IVR</td><td><code>transfer 8000 XML fusion.jedapps.com</code></td><td>Caller hears IVR greeting, presses keys to navigate</td></tr>
+  <tr><td><i class="fa-solid fa-users-rectangle icon-accent"></i> Ring Group</td><td><code>transfer 9001 XML fusion.jedapps.com</code></td><td>Rings multiple extensions per ring group strategy</td></tr>
+  <tr><td><i class="fa-solid fa-headset icon-accent"></i> Queue</td><td><code>transfer 9100 XML fusion.jedapps.com</code></td><td>Caller enters call center queue, waits for agent</td></tr>
+  <tr><td><i class="fa-solid fa-user icon-accent"></i> Extension</td><td><code>transfer 1008 XML fusion.jedapps.com</code></td><td>Rings directly on the user's phone/dialer</td></tr>
+  <tr><td><i class="fa-solid fa-voicemail icon-accent"></i> Voicemail</td><td><code>transfer *991008 XML fusion.jedapps.com</code></td><td>Goes straight to the extension's voicemail box</td></tr>
+</table>
+
+<h3>7.4 What Happens on Save</h3>
+<p>When you change the "Assigned To" dropdown, the <code>did_save</code> API performs these steps:</p>
+<ol>
+  <li><strong>Updates <code>v_destinations</code></strong> — Sets <code>destination_app</code> and <code>destination_data</code> to the new routing</li>
+  <li><strong>Rebuilds <code>v_dialplans</code> XML</strong> — Regenerates the dialplan XML with the new transfer action:
+    <pre>&lt;extension name="18453637500" continue="false"&gt;
+  &lt;condition field="destination_number" expression="^\+?18453637500$"&gt;
+    &lt;action application="export" data="call_direction=inbound"/&gt;
+    &lt;action application="set" data="domain_name=fusion.jedapps.com"/&gt;
+    &lt;action application="set" data="domain_uuid=..."/&gt;
+    &lt;action application="set" data="hangup_after_bridge=true"/&gt;
+    &lt;action application="set" data="continue_on_fail=true"/&gt;
+    &lt;action application="transfer" data="1008 XML fusion.jedapps.com"/&gt;
+  &lt;/condition&gt;
+&lt;/extension&gt;</pre>
+  </li>
+  <li><strong>Clears cache</strong> — <code>rm -f /var/cache/fusionpbx/*.*</code></li>
+  <li><strong>Reloads XML</strong> — <code>fs_cli -x "reloadxml"</code></li>
+</ol>
+
+<div class="info">
+  <i class="fa-solid fa-circle-info"></i>
+  <strong>Immediate effect:</strong> Changes take effect on the very next inbound call. No service restart required.
+</div>
+
+<h3>7.5 FusionPBX Database Updates</h3>
+<table>
+  <tr><th>Table</th><th>Operation</th><th>Details</th></tr>
+  <tr><td><code>v_destinations</code></td><td>UPDATE (save) / DELETE (delete)</td><td>Destination routing (app, data, enabled)</td></tr>
+  <tr><td><code>v_dialplans</code></td><td>UPDATE (save) / DELETE (delete)</td><td>Dialplan XML regenerated with new transfer target</td></tr>
+  <tr><td><code>v_dialplan_details</code></td><td>DELETE (on DID delete)</td><td>Cleaned up when DID is removed</td></tr>
+</table>
+<div class="sync-arrow"><i class="fa-solid fa-arrows-rotate"></i> Cache cleared + <code>fs_cli -x "reloadxml"</code> on every save/delete</div>
+
+<!-- 8. IP Whitelist -->
+<h2 id="ip-whitelist">8. IP Whitelist (ACL) Tab</h2>
+<p>Manages the FreeSWITCH <strong>providers ACL</strong> — a whitelist of IP addresses allowed to send inbound SIP calls without authentication. Required for providers like Callcentric that send calls from their servers without SIP digest auth.</p>
+
+<h3>8.1 Location</h3>
+<p>Found as the fourth sub-tab inside the SIP Trunk add/edit modal.</p>
+
+<h3>8.2 Add Form</h3>
+<ul>
+  <li><strong>IP/CIDR</strong> — IP address or CIDR block (e.g., <code>199.87.144.0/24</code>). Bare IPs auto-append <code>/32</code></li>
+  <li><strong>Description</strong> — Optional label (e.g., "Callcentric East")</li>
+  <li>Validates IP/CIDR format via regex</li>
+  <li>Rejects duplicates</li>
+</ul>
+
+<h3>8.3 ACL Table</h3>
+<p>Shows all whitelisted IPs with CIDR, type (always <code>allow</code>), and description. Delete with two-click confirmation.</p>
+
+<h3>8.4 FusionPBX Database Updates</h3>
+<table>
+  <tr><th>Table</th><th>Operation</th><th>Details</th></tr>
+  <tr><td><code>v_access_control_nodes</code></td><td>INSERT / DELETE</td><td>Nodes in the "providers" ACL (UUID: <code>0ead6df1-...</code>)</td></tr>
+</table>
+<div class="sync-arrow"><i class="fa-solid fa-arrows-rotate"></i> <code>fs_cli -x "reloadacl"</code> on every add/delete (no cache clear needed)</div>
+
+<!-- 9. Callcentric Fix -->
+<h2 id="caller-details-fix">9. Callcentric Multi-DID Fix</h2>
+<p>A fix applied on March 7, 2026 to resolve incorrect DID identification when using multiple DIDs from the same Callcentric account.</p>
+
+<h3>9.1 Problem</h3>
+<p>Callcentric sends the same <code>sip_to_user</code> (the main account DID) in the SIP <code>To</code> header for ALL inbound calls, regardless of which DID was actually dialed. The FusionPBX global <code>caller-details</code> dialplan extension was using <code>${sip_to_user}</code> to set <code>caller_destination</code>, causing every call to appear as if it was routed to the main DID (e.g., 18453637500).</p>
+
+<h3>9.2 Impact</h3>
+<ul>
+  <li>The <code>caller_destination</code> variable showed the wrong DID for secondary numbers</li>
+  <li><code>origination_callee_id_name</code> displayed the wrong called number</li>
+  <li>Downstream features relying on <code>caller_destination</code> operated on incorrect data</li>
+  <li>CDR records tagged with incorrect DID, making call reporting unreliable</li>
+</ul>
+
+<h3>9.3 Root Cause Analysis</h3>
+<div class="card">
+  <div class="card-title"><i class="fa-solid fa-magnifying-glass icon-accent"></i> SIP Header Investigation</div>
+  <p>When Callcentric routes a call to a secondary DID (e.g., 18453637501), the SIP INVITE contains:</p>
+  <pre>
+INVITE sip:18453637501@fusion.jedapps.com SIP/2.0     <-- Request-URI has correct DID
+To: &lt;sip:18453637500@fusion.jedapps.com&gt;              <-- To header has MAIN account DID
+From: &lt;sip:caller@sip.callcentric.net&gt;</pre>
+  <p>FreeSWITCH variables:</p>
+  <ul>
+    <li><code>${destination_number}</code> = <code>18453637501</code> (from Request-URI) &mdash; <strong>CORRECT</strong></li>
+    <li><code>${sip_to_user}</code> = <code>18453637500</code> (from To header) &mdash; <strong>WRONG for secondary DIDs</strong></li>
+  </ul>
+  <p>The FusionPBX <code>caller-details</code> global dialplan (UUID: <code>865f580d-fb8b-4122-be0b-86f775d49b96</code>) was setting:</p>
+  <pre>caller_destination=${sip_to_user}</pre>
+  <p>This meant <strong>every</strong> inbound call from Callcentric was tagged as the main DID, regardless of which number was actually dialed.</p>
+</div>
+
+<h3>9.4 Fix Applied &mdash; Step by Step</h3>
+<ol>
+  <li><strong>Identified the dialplan:</strong> Queried <code>v_dialplans</code> for the <code>caller-details</code> extension:
+    <pre>SELECT dialplan_uuid, dialplan_name, dialplan_xml FROM v_dialplans
+WHERE dialplan_name = 'caller-details' AND dialplan_context = 'public';</pre>
+    <p>Found UUID: <code>865f580d-fb8b-4122-be0b-86f775d49b96</code></p>
+  </li>
+  <li><strong>Updated the dialplan XML:</strong> Changed the <code>caller_destination</code> variable in the <code>dialplan_xml</code> column:
+    <table>
+      <tr><th>Before</th><th>After</th></tr>
+      <tr>
+        <td><code>caller_destination=${sip_to_user}</code></td>
+        <td><code>caller_destination=${destination_number}</code></td>
+      </tr>
+    </table>
+    <pre>UPDATE v_dialplans SET dialplan_xml = REPLACE(dialplan_xml,
+  'caller_destination=${sip_to_user}',
+  'caller_destination=${destination_number}')
+WHERE dialplan_uuid = '865f580d-fb8b-4122-be0b-86f775d49b96';</pre>
+  </li>
+  <li><strong>Cleared cache:</strong>
+    <pre>sudo rm -f /var/cache/fusionpbx/*.*</pre>
+  </li>
+  <li><strong>Reloaded FreeSWITCH XML:</strong>
+    <pre>fs_cli -x "reloadxml"</pre>
+  </li>
+  <li><strong>Verified:</strong> Called both DIDs and confirmed <code>caller_destination</code> now shows the correct DID for each call.</li>
+</ol>
+
+<h3>9.5 Why This Works</h3>
+<p><code>${destination_number}</code> comes from the SIP Request-URI, which Callcentric sets correctly per DID. This is the standard way FreeSWITCH identifies the called number. The <code>${sip_to_user}</code> variable is provider-dependent and unreliable for multi-DID setups.</p>
+
+<div class="info">
+  <i class="fa-solid fa-circle-info"></i>
+  <strong>Note:</strong> This fix only affects the <code>caller_destination</code> tracking variable. The actual DID routing (Managed DID tab) already uses <code>destination_number</code> in the dialplan condition and was working correctly.
+</div>
+
+<!-- 10. Tables Reference -->
+<h2 id="fusionpbx-tables">10. FusionPBX Database Tables Reference</h2>
+<p>Complete list of FusionPBX PostgreSQL tables read or written by the Workspace Telephony Services API:</p>
+
+<table>
+  <tr><th>Table</th><th>Used By</th><th>Purpose</th></tr>
+  <tr><td><code>v_gateways</code></td><td>SIP Trunks</td><td>SIP provider gateway configuration</td></tr>
+  <tr><td><code>v_destinations</code></td><td>DID, SIP Trunks</td><td>Inbound DID routing (number, app, data)</td></tr>
+  <tr><td><code>v_dialplans</code></td><td>All tabs</td><td>FreeSWITCH dialplan XML (auto-generated)</td></tr>
+  <tr><td><code>v_dialplan_details</code></td><td>All tabs (delete)</td><td>Dialplan condition/action details</td></tr>
+  <tr><td><code>v_ivr_menus</code></td><td>IVR</td><td>IVR menu configuration</td></tr>
+  <tr><td><code>v_ivr_menu_options</code></td><td>IVR</td><td>IVR keypress-to-action mappings</td></tr>
+  <tr><td><code>v_ring_groups</code></td><td>Ring Groups</td><td>Ring group settings</td></tr>
+  <tr><td><code>v_ring_group_destinations</code></td><td>Ring Groups</td><td>Ring group member extensions</td></tr>
+  <tr><td><code>v_ring_group_users</code></td><td>Ring Groups</td><td>Ring group user associations</td></tr>
+  <tr><td><code>v_call_center_queues</code></td><td>Queues</td><td>Call center queue settings</td></tr>
+  <tr><td><code>v_call_center_tiers</code></td><td>Queues</td><td>Agent-to-queue tier assignments</td></tr>
+  <tr><td><code>v_call_center_agents</code></td><td>Queues</td><td>Call center agent definitions</td></tr>
+  <tr><td><code>v_access_control_nodes</code></td><td>IP Whitelist</td><td>Provider IP ACL entries</td></tr>
+  <tr><td><code>v_extensions</code></td><td>SIP/Extensions</td><td>User extension configuration</td></tr>
+  <tr><td><code>v_sip_profiles</code></td><td>SIP Trunks</td><td>FreeSWITCH SIP profile list</td></tr>
+  <tr><td><code>v_devices</code></td><td>Devices</td><td>SIP phone device config</td></tr>
+  <tr><td><code>v_device_lines</code></td><td>Devices</td><td>Device line/account settings</td></tr>
+  <tr><td><code>ws_settings</code></td><td>SIP Init</td><td>WSS URL and SIP domain</td></tr>
+  <tr><td><code>ws_user_extensions</code></td><td>SIP Init/Assign</td><td>Email-to-extension mapping</td></tr>
+</table>
+
+<!-- 11. System Commands -->
+<h2 id="system-commands">11. System Commands Reference</h2>
+<table>
+  <tr><th>Command</th><th>When Executed</th><th>Purpose</th></tr>
+  <tr><td><code>rm -f /var/cache/fusionpbx/*.*</code></td><td>Every save/delete (except ACL)</td><td>Clears FusionPBX file cache so Lua XML handler fetches fresh data from database</td></tr>
+  <tr><td><code>fs_cli -x "reloadxml"</code></td><td>Every save/delete (except ACL)</td><td>Tells FreeSWITCH to reload all XML configuration including dialplans</td></tr>
+  <tr><td><code>fs_cli -x "sofia profile {name} restart"</code></td><td>Gateway save/delete</td><td>Restarts the SIP profile so gateway changes take effect</td></tr>
+  <tr><td><code>fs_cli -x "reloadacl"</code></td><td>ACL add/delete</td><td>Reloads FreeSWITCH access control lists (IP whitelist)</td></tr>
+  <tr><td><code>fs_cli -x "callcenter_config queue reload all"</code></td><td>Queue save/delete</td><td>Reloads mod_callcenter queue configuration</td></tr>
+  <tr><td><code>fs_cli -x "sofia status gateway {uuid}"</code></td><td>Gateway status check</td><td>Returns current registration state of a gateway</td></tr>
+  <tr><td><code>fs_cli -x "show registrations as json"</code></td><td>SIP registrations list</td><td>Returns all currently registered SIP endpoints</td></tr>
+</table>
+
+<!-- 12. Changelog -->
+<h2 id="changelog">12. Changelog</h2>
+<p><strong>v1.1 (March 7, 2026)</strong> — Updated Callcentric multi-DID fix with detailed root cause analysis, step-by-step SQL commands, SIP header investigation, and verification steps.</p>
+<p><strong>v1.0 (March 7, 2026)</strong> — Initial documentation release covering all Telephony Services tabs, FusionPBX database synchronization, and the Callcentric multi-DID fix.</p>
+
+</body>
+</html>

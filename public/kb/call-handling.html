@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Call Handling - Workspace Documentation</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+  :root { --bg: #ffffff; --text: #1e293b; --text2: #475569; --text3: #94a3b8; --border: #e2e8f0; --accent: #6366f1; --accent-dim: #eef2ff; --code-bg: #f8fafc; --card-bg: #f1f5f9; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: var(--text); line-height: 1.7; max-width: 900px; margin: 0 auto; padding: 40px 24px 80px; background: var(--bg); }
+  h1 { font-size: 28px; font-weight: 700; margin-bottom: 8px; display: flex; align-items: center; gap: 12px; }
+  h1 i { color: var(--accent); }
+  .subtitle { font-size: 14px; color: var(--text2); margin-bottom: 32px; }
+  .meta { display: flex; gap: 20px; font-size: 12px; color: var(--text3); margin-bottom: 32px; flex-wrap: wrap; }
+  .meta span { display: flex; align-items: center; gap: 6px; }
+  h2 { font-size: 20px; font-weight: 600; margin: 36px 0 16px; padding-bottom: 8px; border-bottom: 2px solid var(--accent-dim); display: flex; align-items: center; gap: 10px; }
+  h2 i { color: var(--accent); font-size: 16px; }
+  h3 { font-size: 16px; font-weight: 600; margin: 24px 0 12px; color: var(--text); }
+  p { margin-bottom: 14px; font-size: 14px; color: var(--text2); }
+  ul, ol { margin: 0 0 16px 24px; font-size: 14px; color: var(--text2); }
+  li { margin-bottom: 6px; }
+  code { background: var(--code-bg); border: 1px solid var(--border); border-radius: 4px; padding: 2px 6px; font-size: 13px; font-family: 'SF Mono', 'Fira Code', monospace; color: var(--accent); }
+  pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 8px; padding: 16px; margin: 12px 0 20px; overflow-x: auto; font-size: 13px; line-height: 1.6; }
+  pre code { background: none; border: none; padding: 0; color: var(--text); }
+  .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 10px; padding: 20px; margin: 16px 0; }
+  .card-title { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0 20px; font-size: 13px; }
+  th { text-align: left; padding: 10px 14px; background: var(--card-bg); border: 1px solid var(--border); font-weight: 600; color: var(--text); font-size: 12px; text-transform: uppercase; letter-spacing: 0.03em; }
+  td { padding: 10px 14px; border: 1px solid var(--border); color: var(--text2); vertical-align: top; }
+  .note { background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 14px 16px; margin: 16px 0; font-size: 13px; color: #92400e; display: flex; align-items: flex-start; gap: 10px; }
+  .note i { margin-top: 2px; color: #f59e0b; flex-shrink: 0; }
+  .tip { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 14px 16px; margin: 16px 0; font-size: 13px; color: #166534; display: flex; align-items: flex-start; gap: 10px; }
+  .tip i { margin-top: 2px; color: #22c55e; flex-shrink: 0; }
+  .danger { background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; padding: 14px 16px; margin: 16px 0; font-size: 13px; color: #991b1b; display: flex; align-items: flex-start; gap: 10px; }
+  .danger i { margin-top: 2px; color: #ef4444; flex-shrink: 0; }
+  .flow-step { display: flex; gap: 14px; margin: 12px 0; }
+  .flow-num { width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; flex-shrink: 0; }
+  .flow-content { flex: 1; }
+  .flow-content strong { color: var(--text); }
+  .tab-demo { display: flex; gap: 0; border-bottom: 2px solid var(--border); margin: 16px 0 4px; }
+  .tab-demo span { padding: 10px 18px; font-size: 13px; font-weight: 600; color: var(--text3); border-bottom: 2px solid transparent; margin-bottom: -2px; }
+  .tab-demo .active { color: var(--accent); border-bottom-color: var(--accent); }
+  hr { border: none; border-top: 1px solid var(--border); margin: 36px 0; }
+</style>
+</head>
+<body>
+
+<h1><i class="fa-solid fa-headset"></i> Call Handling</h1>
+<p class="subtitle">Manage Digital Receptionists (IVR), Ring Groups, and Call Center Queues &mdash; all backed by native FusionPBX database tables for full two-way compatibility.</p>
+
+<div class="meta">
+  <span><i class="fa-solid fa-calendar"></i> March 7, 2026</span>
+  <span><i class="fa-solid fa-user"></i> Claude Code</span>
+  <span><i class="fa-solid fa-tag"></i> Telecom / VoIP</span>
+  <span><i class="fa-solid fa-code-branch"></i> v1.4</span>
+</div>
+
+<h2><i class="fa-solid fa-bullseye"></i> Overview</h2>
+<p>
+  The Call Handling section is integrated into the <strong>User Management</strong> page of the Workspace application.
+  It provides a unified interface for managing core PBX call-routing features via a tabbed layout:
+</p>
+
+<div class="tab-demo">
+  <span class="active">Digital Receptionist</span>
+  <span>Ring Groups</span>
+  <span>Queues</span>
+  <span>Manage DID</span>
+</div>
+
+<p>
+  All operations write directly to the same FusionPBX PostgreSQL tables (<code>v_ivr_menus</code>, <code>v_ring_groups</code>,
+  <code>v_call_center_queues</code> and their child tables), ensuring full two-way compatibility. Records created in the
+  Workspace UI appear in FusionPBX and vice versa.
+</p>
+
+<h2><i class="fa-solid fa-layer-group"></i> Architecture</h2>
+
+<div class="card">
+  <div class="card-title"><i class="fa-solid fa-sitemap"></i> Data Flow</div>
+  <div class="flow-step">
+    <div class="flow-num">1</div>
+    <div class="flow-content"><strong>Workspace UI</strong> &mdash; React tabbed interface with modal forms for each feature type.</div>
+  </div>
+  <div class="flow-step">
+    <div class="flow-num">2</div>
+    <div class="flow-content"><strong>API Layer</strong> &mdash; POST to <code>/pbx/app/workspace/user_api.php</code> with dedicated actions for each feature.</div>
+  </div>
+  <div class="flow-step">
+    <div class="flow-num">3</div>
+    <div class="flow-content"><strong>PostgreSQL</strong> &mdash; Records saved to FusionPBX native tables with associated dialplan entries.</div>
+  </div>
+  <div class="flow-step">
+    <div class="flow-num">4</div>
+    <div class="flow-content"><strong>Cache Clear + XML Reload</strong> &mdash; FusionPBX cache cleared and <code>fs_cli -x "reloadxml"</code> executed to activate changes in FreeSWITCH.</div>
+  </div>
+</div>
+
+<div class="tip">
+  <i class="fa-solid fa-circle-info"></i>
+  <span><strong>No new tables created.</strong> All data is stored in existing FusionPBX tables. The Workspace app acts as an alternative UI for FusionPBX's native call handling features.</span>
+</div>
+
+<h2><i class="fa-solid fa-robot"></i> Digital Receptionist (IVR)</h2>
+
+<h3>Database Tables</h3>
+<div class="card">
+  <div class="card-title"><i class="fa-solid fa-database"></i> v_ivr_menus (36 columns)</div>
+  <table style="margin: 0;">
+    <thead><tr><th>Key Column</th><th>Type</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td><code>ivr_menu_uuid</code></td><td>UUID (PK)</td><td>Primary key</td></tr>
+      <tr><td><code>ivr_menu_name</code></td><td>text</td><td>Display name (required)</td></tr>
+      <tr><td><code>ivr_menu_extension</code></td><td>text</td><td>Extension to dial the IVR (required)</td></tr>
+      <tr><td><code>ivr_menu_greet_long</code></td><td>text</td><td>Long greeting audio path</td></tr>
+      <tr><td><code>ivr_menu_greet_short</code></td><td>text</td><td>Short greeting for repeat callers</td></tr>
+      <tr><td><code>ivr_menu_timeout</code></td><td>numeric</td><td>Timeout in ms (default: 3000)</td></tr>
+      <tr><td><code>ivr_menu_max_failures</code></td><td>numeric</td><td>Max invalid attempts (default: 1)</td></tr>
+      <tr><td><code>ivr_menu_direct_dial</code></td><td>boolean</td><td>Allow direct extension dialing</td></tr>
+      <tr><td><code>ivr_menu_enabled</code></td><td>boolean</td><td>Active/disabled</td></tr>
+      <tr><td><code>dialplan_uuid</code></td><td>UUID (FK)</td><td>Links to v_dialplans entry</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="card">
+  <div class="card-title"><i class="fa-solid fa-database"></i> v_ivr_menu_options (13 columns)</div>
+  <table style="margin: 0;">
+    <thead><tr><th>Key Column</th><th>Type</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td><code>ivr_menu_option_uuid</code></td><td>UUID (PK)</td><td>Primary key</td></tr>
+      <tr><td><code>ivr_menu_uuid</code></td><td>UUID (FK)</td><td>Parent IVR menu</td></tr>
+      <tr><td><code>ivr_menu_option_digits</code></td><td>text</td><td>DTMF key(s) to trigger (0-9, *, #)</td></tr>
+      <tr><td><code>ivr_menu_option_action</code></td><td>text</td><td>Action type (typically "menu-exec-app")</td></tr>
+      <tr><td><code>ivr_menu_option_param</code></td><td>text</td><td>Destination (e.g. "transfer 1001 XML domain")</td></tr>
+      <tr><td><code>ivr_menu_option_enabled</code></td><td>boolean</td><td>Active/disabled</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h3>Modal Tabs</h3>
+<ul>
+  <li><strong>General</strong> &mdash; Name, extension, greetings, enabled/direct-dial toggles, description</li>
+  <li><strong>Menu Options</strong> &mdash; DTMF key mappings with destination dropdowns (extensions, voicemail, ring groups, queues, hangup)</li>
+  <li><strong>Options</strong> &mdash; Timing (timeout, inter-digit, max failures), exit destination, advanced settings (ringback, CID prefix, PIN, language)</li>
+  <li><strong>Recordings</strong> &mdash; Upload, download, delete, and generate greeting audio files. Apply recordings to the IVR greeting fields.</li>
+</ul>
+
+<h3>API Endpoints</h3>
+<table>
+  <thead><tr><th>Action</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><code>ivr_list</code></td><td>List all IVR menus with option count</td></tr>
+    <tr><td><code>ivr_get</code></td><td>Get single IVR with all menu options</td></tr>
+    <tr><td><code>ivr_save</code></td><td>Create/update IVR menu + options + dialplan</td></tr>
+    <tr><td><code>ivr_delete</code></td><td>Delete IVR + options + dialplan entry</td></tr>
+  </tbody>
+</table>
+
+<h3>IVR Destination Routing</h3>
+<p>
+  The Menu Options destination dropdown provides five optgroups for flexible call routing:
+</p>
+<table>
+  <thead><tr><th>Optgroup</th><th>Transfer Format</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Extensions</strong></td><td><code>transfer {ext} XML {domain}</code></td><td>transfer 1002 XML fusion.jedapps.com</td></tr>
+    <tr><td><strong>Voicemail</strong></td><td><code>transfer *99{ext} XML {domain}</code></td><td>transfer *991002 XML fusion.jedapps.com</td></tr>
+    <tr><td><strong>Ring Groups</strong></td><td><code>transfer {rg_ext} XML {domain}</code></td><td>transfer 6000 XML fusion.jedapps.com</td></tr>
+    <tr><td><strong>Queues</strong></td><td><code>transfer {q_ext} XML {domain}</code></td><td>transfer 8003 XML fusion.jedapps.com</td></tr>
+    <tr><td><strong>Actions</strong></td><td><code>hangup</code></td><td>hangup</td></tr>
+  </tbody>
+</table>
+
+<div class="tip">
+  <i class="fa-solid fa-circle-info"></i>
+  <span><strong>Cross-feature routing.</strong> Ring Groups and Queues appear in the IVR destination dropdown, enabling complex call flows such as: IVR &rarr; Ring Group (sales team) &rarr; Queue (overflow to call center).</span>
+</div>
+
+<h2><i class="fa-solid fa-microphone"></i> Recordings Management</h2>
+<p>
+  The 4th tab in the IVR modal provides a complete recordings management interface for greeting audio files.
+  All recordings are stored in the FreeSWITCH recordings directory: <code>/var/lib/freeswitch/recordings/fusion.jedapps.com/</code>
+</p>
+
+<h3>Features</h3>
+<div class="card">
+  <div class="card-title"><i class="fa-solid fa-cloud-arrow-up"></i> Upload</div>
+  <p>Upload WAV, MP3, or OGG files. All uploads are automatically converted to <strong>8kHz 16-bit mono WAV</strong> using SoX for FreeSWITCH compatibility. MP3 files are converted to WAV format during upload.</p>
+</div>
+<div class="card">
+  <div class="card-title"><i class="fa-solid fa-wand-magic-sparkles"></i> Text-to-Speech Generation</div>
+  <p>Generate professional greeting audio from text using Google TTS (gTTS). Enter a filename and greeting text, and the system generates a FreeSWITCH-compatible WAV file. Useful for quickly creating standard greetings.</p>
+</div>
+<div class="card">
+  <div class="card-title"><i class="fa-solid fa-folder-open"></i> Recording Library</div>
+  <p>Browse all available recordings with filename, size, and modification date. Actions per recording:</p>
+  <ul style="margin-top: 8px;">
+    <li><strong>Apply</strong> &mdash; Sets the recording as both the long and short greeting for the current IVR</li>
+    <li><strong>Download</strong> &mdash; Download the recording file to your local machine</li>
+    <li><strong>Delete</strong> &mdash; Remove the recording from the server (with confirmation)</li>
+  </ul>
+</div>
+
+<h3>Recordings API</h3>
+<p>A dedicated API endpoint handles all recording operations: <code>/pbx/app/workspace/recordings_api.php</code></p>
+<table>
+  <thead><tr><th>Action</th><th>Method</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><code>list</code></td><td>GET</td><td>List all recording files on disk (WAV, MP3, OGG)</td></tr>
+    <tr><td><code>upload</code></td><td>POST (multipart)</td><td>Upload and auto-convert a recording file</td></tr>
+    <tr><td><code>download</code></td><td>GET</td><td>Download a recording file by filename</td></tr>
+    <tr><td><code>delete</code></td><td>POST</td><td>Delete a recording file by filename</td></tr>
+    <tr><td><code>generate_tts</code></td><td>POST</td><td>Generate a WAV greeting from text using Google TTS</td></tr>
+  </tbody>
+</table>
+
+<div class="note">
+  <i class="fa-solid fa-triangle-exclamation"></i>
+  <span><strong>Default Greeting.</strong> A standard welcome greeting (<code>greeting_8000.wav</code>) was auto-generated and attached to the Main Number IVR (ext 8000): "Thank you for calling. Please listen to the following options. Press 1 for Sales. Press 2 for Support. Press 3 for Billing. Press 0 to speak with an operator."</span>
+</div>
+
+<h2><i class="fa-solid fa-users"></i> Ring Groups</h2>
+
+<h3>Database Tables</h3>
+<div class="card">
+  <div class="card-title"><i class="fa-solid fa-database"></i> v_ring_groups (32 columns)</div>
+  <table style="margin: 0;">
+    <thead><tr><th>Key Column</th><th>Type</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td><code>ring_group_uuid</code></td><td>UUID (PK)</td><td>Primary key</td></tr>
+      <tr><td><code>ring_group_name</code></td><td>text</td><td>Display name (required)</td></tr>
+      <tr><td><code>ring_group_extension</code></td><td>text</td><td>Extension to dial the group (required)</td></tr>
+      <tr><td><code>ring_group_strategy</code></td><td>text</td><td>simultaneous, sequence, enterprise, rollover, random</td></tr>
+      <tr><td><code>ring_group_call_timeout</code></td><td>numeric</td><td>Ring timeout in seconds (default: 30)</td></tr>
+      <tr><td><code>ring_group_forward_enabled</code></td><td>boolean</td><td>Enable call forwarding on timeout</td></tr>
+      <tr><td><code>ring_group_forward_destination</code></td><td>text</td><td>Forward target number</td></tr>
+      <tr><td><code>ring_group_call_screen_enabled</code></td><td>boolean</td><td>Announce caller before connecting</td></tr>
+      <tr><td><code>ring_group_follow_me_enabled</code></td><td>boolean</td><td>Follow-me feature</td></tr>
+      <tr><td><code>ring_group_enabled</code></td><td>boolean</td><td>Active/disabled</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="card">
+  <div class="card-title"><i class="fa-solid fa-database"></i> v_ring_group_destinations (13 columns)</div>
+  <table style="margin: 0;">
+    <thead><tr><th>Key Column</th><th>Type</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td><code>ring_group_destination_uuid</code></td><td>UUID (PK)</td><td>Primary key</td></tr>
+      <tr><td><code>ring_group_uuid</code></td><td>UUID (FK)</td><td>Parent ring group</td></tr>
+      <tr><td><code>destination_number</code></td><td>text</td><td>Extension number (e.g. "1001")</td></tr>
+      <tr><td><code>destination_delay</code></td><td>numeric</td><td>Delay before ringing (seconds)</td></tr>
+      <tr><td><code>destination_timeout</code></td><td>numeric</td><td>Ring timeout per member (seconds)</td></tr>
+      <tr><td><code>destination_enabled</code></td><td>boolean</td><td>Active/disabled</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h3>Ring Strategies</h3>
+<table>
+  <thead><tr><th>Strategy</th><th>Behavior</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Simultaneous</strong></td><td>Ring all members at once</td></tr>
+    <tr><td><strong>Sequence</strong></td><td>Ring members one after another based on delay</td></tr>
+    <tr><td><strong>Enterprise</strong></td><td>Ring all members across multiple legs</td></tr>
+    <tr><td><strong>Rollover</strong></td><td>Try each member in sequence, skip busy</td></tr>
+    <tr><td><strong>Random</strong></td><td>Pick a random member</td></tr>
+  </tbody>
+</table>
+
+<h3>Modal Features</h3>
+<ul>
+  <li>Name, extension, strategy dropdown, call timeout</li>
+  <li>Toggle switches: Enabled, Call Forward, Call Screening, Follow Me</li>
+  <li>Timeout destination (app + data)</li>
+  <li>Dynamic member list with extension dropdown, delay, and timeout per member</li>
+  <li>Caller ID prefix settings</li>
+</ul>
+
+<h3>API Endpoints</h3>
+<table>
+  <thead><tr><th>Action</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><code>ring_group_list</code></td><td>List all ring groups with member count</td></tr>
+    <tr><td><code>ring_group_get</code></td><td>Get single ring group with destinations</td></tr>
+    <tr><td><code>ring_group_save</code></td><td>Create/update ring group + destinations + dialplan</td></tr>
+    <tr><td><code>ring_group_delete</code></td><td>Delete ring group + destinations + dialplan</td></tr>
+  </tbody>
+</table>
+
+<h2><i class="fa-solid fa-layer-group"></i> Call Center Queues</h2>
+
+<h3>Database Tables</h3>
+<div class="card">
+  <div class="card-title"><i class="fa-solid fa-database"></i> v_call_center_queues (41 columns)</div>
+  <table style="margin: 0;">
+    <thead><tr><th>Key Column</th><th>Type</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td><code>call_center_queue_uuid</code></td><td>UUID (PK)</td><td>Primary key</td></tr>
+      <tr><td><code>queue_name</code></td><td>text</td><td>Queue name (format: name@domain)</td></tr>
+      <tr><td><code>queue_extension</code></td><td>text</td><td>Extension to dial the queue (required)</td></tr>
+      <tr><td><code>queue_strategy</code></td><td>text</td><td>Distribution strategy</td></tr>
+      <tr><td><code>queue_moh_sound</code></td><td>text</td><td>Music on hold</td></tr>
+      <tr><td><code>queue_limit</code></td><td>text</td><td>Max concurrent calls in queue</td></tr>
+      <tr><td><code>queue_max_wait_time</code></td><td>numeric</td><td>Max wait in seconds</td></tr>
+      <tr><td><code>queue_tier_rules_apply</code></td><td>boolean</td><td>Apply agent tier escalation</td></tr>
+      <tr><td><code>queue_timeout_action</code></td><td>text</td><td>Action when caller times out</td></tr>
+      <tr><td><code>queue_abandoned_resume_allowed</code></td><td>boolean</td><td>Allow resuming abandoned calls</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="card">
+  <div class="card-title"><i class="fa-solid fa-database"></i> v_call_center_tiers (12 columns)</div>
+  <table style="margin: 0;">
+    <thead><tr><th>Key Column</th><th>Type</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td><code>call_center_tier_uuid</code></td><td>UUID (PK)</td><td>Primary key</td></tr>
+      <tr><td><code>call_center_queue_uuid</code></td><td>UUID (FK)</td><td>Parent queue</td></tr>
+      <tr><td><code>call_center_agent_uuid</code></td><td>UUID (FK)</td><td>Assigned agent</td></tr>
+      <tr><td><code>tier_level</code></td><td>numeric</td><td>Priority level (1 = highest)</td></tr>
+      <tr><td><code>tier_position</code></td><td>numeric</td><td>Position within level</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="card">
+  <div class="card-title"><i class="fa-solid fa-database"></i> v_call_center_agents (21 columns)</div>
+  <table style="margin: 0;">
+    <thead><tr><th>Key Column</th><th>Type</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td><code>call_center_agent_uuid</code></td><td>UUID (PK)</td><td>Primary key</td></tr>
+      <tr><td><code>agent_name</code></td><td>text</td><td>Agent display name</td></tr>
+      <tr><td><code>agent_contact</code></td><td>text</td><td>SIP contact URI</td></tr>
+      <tr><td><code>agent_status</code></td><td>text</td><td>Available, On Break, Logged Out, etc.</td></tr>
+      <tr><td><code>agent_max_no_answer</code></td><td>numeric</td><td>Max unanswered before auto-pause</td></tr>
+      <tr><td><code>agent_wrap_up_time</code></td><td>numeric</td><td>Post-call wrap-up time (seconds)</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h3>Queue Strategies</h3>
+<table>
+  <thead><tr><th>Strategy</th><th>Behavior</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Ring All</strong></td><td>Ring all available agents simultaneously</td></tr>
+    <tr><td><strong>Longest Idle Agent</strong></td><td>Route to the agent who has been idle longest</td></tr>
+    <tr><td><strong>Round Robin</strong></td><td>Rotate through agents in order</td></tr>
+    <tr><td><strong>Top Down</strong></td><td>Always try first agent first</td></tr>
+    <tr><td><strong>Least Talk Time</strong></td><td>Route to agent with least total talk time</td></tr>
+    <tr><td><strong>Fewest Calls</strong></td><td>Route to agent with fewest calls taken</td></tr>
+    <tr><td><strong>Sequential by Agent Order</strong></td><td>Follow position order within tiers</td></tr>
+    <tr><td><strong>Random</strong></td><td>Pick a random available agent</td></tr>
+  </tbody>
+</table>
+
+<h3>API Endpoints</h3>
+<table>
+  <thead><tr><th>Action</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><code>queue_list</code></td><td>List all queues with agent count</td></tr>
+    <tr><td><code>queue_get</code></td><td>Get single queue with tier/agent assignments</td></tr>
+    <tr><td><code>queue_save</code></td><td>Create/update queue + tiers + dialplan. Reloads mod_callcenter.</td></tr>
+    <tr><td><code>queue_delete</code></td><td>Delete queue + tiers + dialplan. Reloads mod_callcenter.</td></tr>
+  </tbody>
+</table>
+
+<h2><i class="fa-solid fa-hashtag"></i> Manage DID</h2>
+<p>
+  The 4th tab in Call Handling provides a centralized view of all DID (Direct Inward Dialing) numbers stored in the FusionPBX
+  <code>v_destinations</code> table, regardless of assignment status.
+</p>
+
+<h3>Database Table</h3>
+<div class="card">
+  <div class="card-title"><i class="fa-solid fa-database"></i> v_destinations (37 columns)</div>
+  <table style="margin: 0;">
+    <thead><tr><th>Key Column</th><th>Type</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td><code>destination_uuid</code></td><td>UUID (PK)</td><td>Primary key</td></tr>
+      <tr><td><code>destination_number</code></td><td>text</td><td>The DID number (e.g. +18001234567)</td></tr>
+      <tr><td><code>destination_app</code></td><td>text</td><td>FreeSWITCH application (typically "transfer")</td></tr>
+      <tr><td><code>destination_data</code></td><td>text</td><td>Transfer target (e.g. "8000 XML fusion.jedapps.com")</td></tr>
+      <tr><td><code>destination_description</code></td><td>text</td><td>Description; includes <code>GW:{gateway_uuid}</code> tag to link to SIP trunk</td></tr>
+      <tr><td><code>destination_enabled</code></td><td>boolean</td><td>Active/disabled</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h3>Tab Layout</h3>
+<table>
+  <thead><tr><th>Column</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><strong>DID Number</strong></td><td>The destination number from <code>v_destinations</code></td></tr>
+    <tr><td><strong>Provider</strong></td><td>Resolved from <code>GW:{uuid}</code> tag in description — shows the gateway name from <code>v_gateways</code></td></tr>
+    <tr><td><strong>Assigned To</strong></td><td>Inline dropdown showing current assignment. The API resolves the target extension against IVR, Ring Group, Queue, and Extension tables to display a human-readable label.</td></tr>
+    <tr><td><strong>Actions</strong></td><td>Delete button with confirmation modal</td></tr>
+  </tbody>
+</table>
+
+<h3>Assignment Dropdown</h3>
+<p>The "Assigned To" dropdown provides five optgroups for routing inbound DID calls:</p>
+<table>
+  <thead><tr><th>Optgroup</th><th>Transfer Format</th><th>Source Table</th></tr></thead>
+  <tbody>
+    <tr><td><strong>IVR</strong></td><td><code>transfer {ext} XML {domain}</code></td><td><code>v_ivr_menus</code></td></tr>
+    <tr><td><strong>Ring Groups</strong></td><td><code>transfer {ext} XML {domain}</code></td><td><code>v_ring_groups</code></td></tr>
+    <tr><td><strong>Queues</strong></td><td><code>transfer {ext} XML {domain}</code></td><td><code>v_call_center_queues</code></td></tr>
+    <tr><td><strong>Extensions (Users)</strong></td><td><code>transfer {ext} XML {domain}</code></td><td><code>v_extensions</code></td></tr>
+    <tr><td><strong>Voicemail</strong></td><td><code>transfer *99{ext} XML {domain}</code></td><td><code>v_extensions</code></td></tr>
+  </tbody>
+</table>
+<p>Changing the dropdown immediately saves the assignment via the <code>did_save</code> API action, which updates <code>destination_app</code> and <code>destination_data</code> in <code>v_destinations</code>, rebuilds the associated dialplan XML in <code>v_dialplans</code>, clears FusionPBX cache, and reloads FreeSWITCH XML.</p>
+
+<h3>API Endpoints</h3>
+<table>
+  <thead><tr><th>Action</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><code>did_list</code></td><td>List all DIDs with provider resolution (from v_gateways) and assignment resolution (checks IVR/RG/Queue/Extension tables)</td></tr>
+    <tr><td><code>did_save</code></td><td>Update DID assignment — sets destination_app/data, rebuilds dialplan XML, clears cache + reloadxml</td></tr>
+    <tr><td><code>did_delete</code></td><td>Delete DID destination + linked dialplan entry, clears cache + reloadxml</td></tr>
+  </tbody>
+</table>
+
+<div class="tip">
+  <i class="fa-solid fa-circle-info"></i>
+  <span><strong>DID-to-Gateway linking.</strong> DIDs are linked to SIP trunks via a <code>GW:{gateway_uuid}</code> tag in the <code>destination_description</code> field. When a trunk is saved with DID numbers, each DID is created as a <code>v_destinations</code> record with a matching <code>v_dialplans</code> entry for inbound routing.</span>
+</div>
+
+<h2><i class="fa-solid fa-wrench"></i> Helper Endpoints</h2>
+<table>
+  <thead><tr><th>Action</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><code>extensions_list</code></td><td>List all active extensions (for destination dropdowns)</td></tr>
+    <tr><td><code>recordings_list</code></td><td>List recordings (for greeting/prompt selection)</td></tr>
+    <tr><td><code>agents_list</code></td><td>List all call center agents (for queue tier assignments)</td></tr>
+    <tr><td><code>ivr_menus_brief</code></td><td>Brief list of enabled IVR menus (for destination dropdowns)</td></tr>
+    <tr><td><code>ring_groups_brief</code></td><td>Brief list of enabled ring groups (for destination dropdowns)</td></tr>
+  </tbody>
+</table>
+
+<h2><i class="fa-solid fa-gears"></i> Dialplan Integration</h2>
+<p>
+  When an IVR, Ring Group, or Queue is created or updated, the API also creates/updates a corresponding entry in the
+  <code>v_dialplans</code> table with the proper XML routing rules. This is the same mechanism FusionPBX uses internally.
+</p>
+
+<div class="card">
+  <div class="card-title"><i class="fa-solid fa-code"></i> Dialplan XML Examples</div>
+  <h3 style="margin-top: 0;">IVR Dialplan</h3>
+  <pre><code>&lt;extension name="Main Reception" uuid="ivr-uuid"&gt;
+  &lt;condition field="destination_number" expression="^8000$"&gt;
+    &lt;action application="ring_ready" data=""/&gt;
+    &lt;action application="answer" data=""/&gt;
+    &lt;action application="sleep" data="1000"/&gt;
+    &lt;action application="ivr" data="ivr-uuid"/&gt;
+  &lt;/condition&gt;
+&lt;/extension&gt;</code></pre>
+
+  <h3>Ring Group Dialplan</h3>
+  <pre><code>&lt;extension name="Sales Team" uuid="rg-uuid"&gt;
+  &lt;condition field="destination_number" expression="^6000$"&gt;
+    &lt;action application="ring_ready" data=""/&gt;
+    &lt;action application="set" data="ring_group_uuid=rg-uuid"/&gt;
+    &lt;action application="lua" data="app/ring_groups/resources/scripts/ring_group.lua"/&gt;
+  &lt;/condition&gt;
+&lt;/extension&gt;</code></pre>
+
+  <h3>Queue Dialplan</h3>
+  <pre><code>&lt;extension name="Support Queue" uuid="q-uuid"&gt;
+  &lt;condition field="destination_number" expression="^8003$"&gt;
+    &lt;action application="ring_ready" data=""/&gt;
+    &lt;action application="answer" data=""/&gt;
+    &lt;action application="set" data="hangup_after_bridge=true"/&gt;
+    &lt;action application="set" data="cc_queue=Support Queue@domain"/&gt;
+    &lt;action application="callcenter" data="Support Queue@domain"/&gt;
+  &lt;/condition&gt;
+&lt;/extension&gt;</code></pre>
+</div>
+
+<h2><i class="fa-solid fa-file-code"></i> Files Modified</h2>
+<table>
+  <thead><tr><th>File</th><th>Changes</th></tr></thead>
+  <tbody>
+    <tr><td><code>/var/www/fusionpbx/app/workspace/user_api.php</code></td><td>Added 17 new API actions: ivr_list, ivr_get, ivr_save, ivr_delete, ring_group_list, ring_group_get, ring_group_save, ring_group_delete, queue_list, queue_get, queue_save, queue_delete, extensions_list, recordings_list, agents_list, ivr_menus_brief, ring_groups_brief. Each save/delete clears FusionPBX cache and reloads XML.</td></tr>
+    <tr><td><code>/var/www/fusionpbx/app/workspace/recordings_api.php</code></td><td>New dedicated API for recording file management: list, upload (with auto-convert to 8kHz WAV), download, delete, and TTS greeting generation via Google TTS + SoX.</td></tr>
+    <tr><td><code>src/pages/UserManagement.jsx</code></td><td>Added Call Handling section with tabbed interface (Digital Receptionist, Ring Groups, Queues). IVR modal has 4 sub-tabs (General, Menu Options, Options, Recordings). Ring Group modal includes dynamic member management. Queue modal includes tier/agent assignment. IVR destination dropdown includes Ring Groups and Queues optgroups.</td></tr>
+    <tr><td><code>src/pages/UserManagement.css</code></td><td>Widened page to 1440px max-width, modal to 860px. Added um-btn-sm styles for recording action buttons. Textarea styling for TTS input.</td></tr>
+  </tbody>
+</table>
+
+<h2><i class="fa-solid fa-shield-halved"></i> Security</h2>
+<ul>
+  <li>All API calls require the <code>ws-fusion-2026-token</code> bearer token.</li>
+  <li>PDO prepared statements with parameterized queries prevent SQL injection.</li>
+  <li>Boolean fields use <code>'true'</code>/<code>'false'</code> strings for PostgreSQL compatibility.</li>
+  <li>On save/delete: FusionPBX cache is cleared and FreeSWITCH XML is reloaded.</li>
+  <li>Queue operations also reload <code>mod_callcenter</code> via <code>callcenter_config queue reload all</code>.</li>
+</ul>
+
+<h2><i class="fa-solid fa-circle-check"></i> FusionPBX Compatibility</h2>
+<p>
+  All operations use the same tables and dialplan patterns that FusionPBX uses natively. No additional tables were created.
+  Records created in the Workspace UI will appear in FusionPBX under:
+</p>
+<ul>
+  <li><strong>Dialplan &rarr; IVR Menus</strong> &mdash; Digital Receptionists</li>
+  <li><strong>Applications &rarr; Ring Groups</strong> &mdash; Ring Groups</li>
+  <li><strong>Applications &rarr; Call Centers</strong> &mdash; Queues, Agents, and Tiers</li>
+</ul>
+
+<div class="note">
+  <i class="fa-solid fa-triangle-exclamation"></i>
+  <span>Both interfaces write to the same database and trigger the same reload mechanisms. Edits in either FusionPBX or Workspace are reflected in both.</span>
+</div>
+
+<h2><i class="fa-solid fa-clock-rotate-left"></i> Changelog</h2>
+<table>
+  <thead><tr><th>Version</th><th>Date</th><th>Changes</th></tr></thead>
+  <tbody>
+    <tr><td><strong>v1.4</strong></td><td>March 7, 2026</td><td>Fixed inbound DID routing: added missing <code>$domain</code> variable (caused empty <code>domain_name</code> in dialplan XML), fixed double-escaped regex in PHP single-quoted strings (<code>^\\+?</code> instead of <code>^\+?</code>) that prevented FreeSWITCH from matching incoming DID numbers, corrected existing dialplan records in database. See <a href="inbound-did-routing-fix.html">Inbound DID Routing Fix</a> for full details.</td></tr>
+    <tr><td><strong>v1.3</strong></td><td>March 7, 2026</td><td>Added Manage DID tab (4th tab in Call Handling). Lists all DIDs from v_destinations with provider resolution and inline assignment dropdown (IVR/Ring Groups/Queues/Extensions/Voicemail). DID save/delete with dialplan rebuild. Added did_list, did_save, did_delete API actions.</td></tr>
+    <tr><td><strong>v1.2</strong></td><td>March 7, 2026</td><td>Added Recordings tab (4th tab) to IVR modal with upload, download, delete, and TTS greeting generation. Created dedicated recordings_api.php. Generated default welcome greeting for ext 8000. Auto-converts uploads to 8kHz 16-bit mono WAV for FreeSWITCH.</td></tr>
+    <tr><td><strong>v1.1</strong></td><td>March 7, 2026</td><td>Added Ring Groups and Queues as destination optgroups in the IVR Menu Options dropdown, enabling cross-feature call routing (IVR &rarr; Ring Group, IVR &rarr; Queue). Added IVR Destination Routing reference table.</td></tr>
+    <tr><td><strong>v1.0</strong></td><td>March 7, 2026</td><td>Initial release. Digital Receptionist (IVR), Ring Groups, and Call Center Queues with full CRUD, dialplan integration, and duplicate extension protection.</td></tr>
+  </tbody>
+</table>
+
+<hr>
+<p style="text-align: center; font-size: 12px; color: var(--text3);">
+  <i class="fa-solid fa-headset"></i> Call Handling v1.4 &mdash; Workspace Documentation &mdash; March 7, 2026
+</p>
+
+</body>
+</html>

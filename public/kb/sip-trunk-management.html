@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SIP Trunk Management - Workspace Documentation</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+  :root { --bg: #ffffff; --text: #1e293b; --text2: #475569; --text3: #94a3b8; --border: #e2e8f0; --accent: #6366f1; --accent-dim: #eef2ff; --code-bg: #f8fafc; --card-bg: #f1f5f9; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: var(--text); line-height: 1.7; max-width: 900px; margin: 0 auto; padding: 40px 24px 80px; background: var(--bg); }
+  h1 { font-size: 28px; font-weight: 700; margin-bottom: 8px; display: flex; align-items: center; gap: 12px; }
+  h1 i { color: var(--accent); }
+  .subtitle { font-size: 14px; color: var(--text2); margin-bottom: 32px; }
+  .meta { display: flex; gap: 20px; font-size: 12px; color: var(--text3); margin-bottom: 32px; flex-wrap: wrap; }
+  .meta span { display: flex; align-items: center; gap: 6px; }
+  h2 { font-size: 20px; font-weight: 600; margin: 36px 0 16px; padding-bottom: 8px; border-bottom: 2px solid var(--accent-dim); display: flex; align-items: center; gap: 10px; }
+  h2 i { color: var(--accent); font-size: 16px; }
+  h3 { font-size: 16px; font-weight: 600; margin: 24px 0 12px; color: var(--text); }
+  p { margin-bottom: 14px; font-size: 14px; color: var(--text2); }
+  ul, ol { margin: 0 0 16px 24px; font-size: 14px; color: var(--text2); }
+  li { margin-bottom: 6px; }
+  code { background: var(--code-bg); border: 1px solid var(--border); border-radius: 4px; padding: 2px 6px; font-size: 13px; font-family: 'SF Mono', 'Fira Code', monospace; color: var(--accent); }
+  pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 8px; padding: 16px; margin: 12px 0 20px; overflow-x: auto; font-size: 13px; line-height: 1.6; }
+  pre code { background: none; border: none; padding: 0; color: var(--text); }
+  .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 10px; padding: 20px; margin: 16px 0; }
+  .card-title { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0 20px; font-size: 13px; }
+  th { text-align: left; padding: 10px 14px; background: var(--card-bg); border: 1px solid var(--border); font-weight: 600; color: var(--text); font-size: 12px; text-transform: uppercase; letter-spacing: 0.03em; }
+  td { padding: 10px 14px; border: 1px solid var(--border); color: var(--text2); vertical-align: top; }
+  .badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 20px; }
+  .badge-req { background: #fef2f2; color: #ef4444; border: 1px solid #fecaca; }
+  .badge-opt { background: var(--accent-dim); color: var(--accent); border: 1px solid #c7d2fe; }
+  .badge-fix { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+  .note { background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 14px 16px; margin: 16px 0; font-size: 13px; color: #92400e; display: flex; align-items: flex-start; gap: 10px; }
+  .note i { margin-top: 2px; color: #f59e0b; flex-shrink: 0; }
+  .tip { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 14px 16px; margin: 16px 0; font-size: 13px; color: #166534; display: flex; align-items: flex-start; gap: 10px; }
+  .tip i { margin-top: 2px; color: #22c55e; flex-shrink: 0; }
+  .danger { background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; padding: 14px 16px; margin: 16px 0; font-size: 13px; color: #991b1b; display: flex; align-items: flex-start; gap: 10px; }
+  .danger i { margin-top: 2px; color: #ef4444; flex-shrink: 0; }
+  .flow-step { display: flex; gap: 14px; margin: 12px 0; }
+  .flow-num { width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; flex-shrink: 0; }
+  .flow-content { flex: 1; }
+  .flow-content strong { color: var(--text); }
+  .tab-demo { display: flex; gap: 0; border-bottom: 2px solid var(--border); margin: 16px 0 4px; }
+  .tab-demo span { padding: 10px 18px; font-size: 13px; font-weight: 600; color: var(--text3); border-bottom: 2px solid transparent; margin-bottom: -2px; }
+  .tab-demo .active { color: var(--accent); border-bottom-color: var(--accent); }
+  .fix-item { display: flex; gap: 12px; margin: 10px 0; padding: 14px; background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; }
+  .fix-icon { width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 11px; }
+  .fix-icon-bug { background: #fef2f2; color: #ef4444; }
+  .fix-icon-fix { background: #f0fdf4; color: #22c55e; }
+  .fix-icon-new { background: var(--accent-dim); color: var(--accent); }
+  .fix-body { flex: 1; }
+  .fix-body strong { color: var(--text); font-size: 13px; }
+  .fix-body p { margin: 4px 0 0; font-size: 13px; }
+  hr { border: none; border-top: 1px solid var(--border); margin: 36px 0; }
+</style>
+</head>
+<body>
+
+<h1><i class="fa-solid fa-tower-cell"></i> SIP Trunk Management</h1>
+<p class="subtitle">Create, edit, and manage SIP trunk gateways for external PSTN connectivity &mdash; modeled after the 3CX trunk interface with tabbed configuration.</p>
+
+<div class="meta">
+  <span><i class="fa-solid fa-calendar"></i> March 7, 2026</span>
+  <span><i class="fa-solid fa-user"></i> Claude Code</span>
+  <span><i class="fa-solid fa-tag"></i> Telecom / VoIP</span>
+  <span><i class="fa-solid fa-code-branch"></i> v3.1</span>
+</div>
+
+<h2><i class="fa-solid fa-bullseye"></i> Overview</h2>
+<p>
+  SIP Trunk management is integrated directly into the <strong>User Management</strong> page of the Workspace application.
+  The interface follows the 3CX "Add Trunk" design pattern with three tabs: <strong>General</strong>,
+  <strong>DID Numbers</strong>, and <strong>Options</strong>. All operations write to the same <code>v_gateways</code>
+  table used by FusionPBX, ensuring full two-way compatibility.
+</p>
+
+<h2><i class="fa-solid fa-layer-group"></i> Architecture</h2>
+
+<div class="card">
+  <div class="card-title"><i class="fa-solid fa-sitemap"></i> Data Flow</div>
+  <div class="flow-step">
+    <div class="flow-num">1</div>
+    <div class="flow-content"><strong>Workspace UI</strong> &mdash; React tabbed modal on User Management page collects trunk configuration.</div>
+  </div>
+  <div class="flow-step">
+    <div class="flow-num">2</div>
+    <div class="flow-content"><strong>API Layer</strong> &mdash; POST to <code>/pbx/app/workspace/user_api.php</code> with actions: <code>gateway_list</code>, <code>gateway_save</code>, <code>gateway_delete</code>, <code>gateway_status</code>, <code>sip_profiles</code>.</div>
+  </div>
+  <div class="flow-step">
+    <div class="flow-num">3</div>
+    <div class="flow-content"><strong>PostgreSQL</strong> &mdash; Records inserted/updated/deleted in <code>v_gateways</code> table.</div>
+  </div>
+  <div class="flow-step">
+    <div class="flow-num">4</div>
+    <div class="flow-content"><strong>FusionPBX Lua XML Handler</strong> &mdash; FusionPBX dynamically generates gateway XML from the <code>v_gateways</code> table via its Lua XML handler. No static XML files are written.</div>
+  </div>
+  <div class="flow-step">
+    <div class="flow-num">5</div>
+    <div class="flow-content"><strong>Cache Clear + Profile Restart</strong> &mdash; FusionPBX cache is cleared (<code>rm -f /var/cache/fusionpbx/*</code>) and the Sofia profile is restarted (<code>sofia profile &lt;profile&gt; restart</code>) so FreeSWITCH re-reads gateways from the database.</div>
+  </div>
+</div>
+
+<div class="danger">
+  <i class="fa-solid fa-circle-exclamation"></i>
+  <span><strong>Critical:</strong> FusionPBX uses a Lua XML handler to serve gateway configuration to FreeSWITCH from the database. Static XML files written to <code>/etc/freeswitch/sip_profiles/external/</code> are <strong>ignored</strong>. The API must save to the database, clear the FusionPBX cache, and restart the Sofia profile &mdash; not write XML files.</span>
+</div>
+
+<h2><i class="fa-solid fa-desktop"></i> Modal Interface (3CX-Style)</h2>
+
+<p>The trunk modal uses a three-tab layout inspired by the 3CX "Add Trunk" page:</p>
+
+<div class="tab-demo">
+  <span class="active">General</span>
+  <span>DID Numbers</span>
+  <span>Options</span>
+</div>
+
+<h3>General Tab</h3>
+<p>Primary trunk configuration &mdash; this is where the trunk name, credentials, and server details are entered.</p>
+
+<div class="card">
+  <div class="card-title"><i class="fa-solid fa-tower-cell"></i> General Tab Fields</div>
+  <table style="margin: 0;">
+    <thead><tr><th>Section</th><th>Field</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td rowspan="4"><strong>Identity</strong></td><td>Name *</td><td>Unique name for the trunk (e.g. "CallCentric")</td></tr>
+      <tr><td>SIP Profile</td><td>FreeSWITCH profile (external, internal, etc.)</td></tr>
+      <tr><td>Register with provider</td><td>Toggle &mdash; whether to send REGISTER to the proxy</td></tr>
+      <tr><td>Trunk Enabled</td><td>Toggle &mdash; enable/disable the gateway</td></tr>
+      <tr><td rowspan="3"><strong>Account Details</strong></td><td>Main Trunk Number</td><td>Primary phone number for the trunk (used as gateway extension for inbound routing)</td></tr>
+      <tr><td>Authentication ID (SIP User ID) *</td><td>Username for SIP authentication &mdash; this is the identity used in REGISTER</td></tr>
+      <tr><td>Authentication Password *</td><td>Password for SIP authentication (masked input)</td></tr>
+      <tr><td rowspan="6"><strong>Server Details</strong></td><td>Registrar/Server *</td><td>SIP proxy address (e.g. sip.callcentric.net)</td></tr>
+      <tr><td>Port</td><td>SIP port (0 = auto discovery)</td></tr>
+      <tr><td>Transport</td><td>UDP, TCP, or TLS</td></tr>
+      <tr><td>Outbound Proxy</td><td>Optional separate outbound proxy</td></tr>
+      <tr><td>Expire Seconds</td><td>Registration expiration interval (default: 800)</td></tr>
+      <tr><td>Retry Seconds</td><td>Retry interval on registration failure (default: 30)</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h3>DID Numbers Tab</h3>
+<p>
+  Manage DID/DDI numbers assigned to this trunk. Enter one number per line or comma-separated.
+  The first DID number is automatically used as the gateway's <code>extension</code> field in FreeSWITCH for inbound routing.
+</p>
+
+<h3>Options Tab</h3>
+<p>Advanced configuration organized into three sections:</p>
+
+<div class="card">
+  <div class="card-title"><i class="fa-solid fa-sliders"></i> Options Tab Sections</div>
+  <table style="margin: 0;">
+    <thead><tr><th>Section</th><th>Field</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td rowspan="4"><strong>Configuration</strong></td><td>Context</td><td>Dialplan context (public/default)</td></tr>
+      <tr><td>Number of Simultaneous Calls</td><td>Max concurrent channels on this trunk</td></tr>
+      <tr><td>Allow inbound calls</td><td>Toggle &mdash; permit inbound traffic on trunk</td></tr>
+      <tr><td>Allow outbound calls</td><td>Toggle &mdash; permit outbound traffic on trunk</td></tr>
+      <tr><td rowspan="4"><strong>Caller ID Control</strong></td><td>Default Outbound Caller ID</td><td>Number sent as caller ID on outbound calls (set via dialplan, not gateway from-user)</td></tr>
+      <tr><td>From: Display Name</td><td>CID header type (default, P-Asserted-Identity, Remote-Party-ID)</td></tr>
+      <tr><td>From Domain</td><td>Override domain in SIP From header</td></tr>
+      <tr><td>Caller ID in From header</td><td>Toggle &mdash; put CID in SIP From header</td></tr>
+      <tr><td rowspan="9"><strong>Advanced</strong></td><td>Auth Username</td><td>Alternative auth username (if different from Auth ID)</td></tr>
+      <tr><td>Realm</td><td>SIP authentication realm</td></tr>
+      <tr><td>Register Proxy</td><td>Separate proxy for REGISTER requests</td></tr>
+      <tr><td>Codec Preferences</td><td>e.g. PCMU,PCMA,G722</td></tr>
+      <tr><td>Ping Interval (ms)</td><td>SIP OPTIONS ping to keep trunk alive</td></tr>
+      <tr><td>Hostname</td><td>Hostname override for multi-server setups</td></tr>
+      <tr><td>Contact Params / Ping Min / Max</td><td>Additional SIP contact parameters and ping thresholds</td></tr>
+      <tr><td>Distinct To / Contact in Ping</td><td>SIP header behavior toggles</td></tr>
+      <tr><td>Suppress Comfort Noise (CNG)</td><td>Toggle &mdash; suppress comfort noise generation</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2><i class="fa-solid fa-signal"></i> Live Registration Status</h2>
+<p>
+  The trunk table displays a live <strong>Status</strong> column that polls FreeSWITCH every 10 seconds via the
+  <code>gateway_status</code> API action. This queries <code>fs_cli -x "sofia status gateway &lt;uuid&gt;"</code>
+  and parses the <code>State</code> field to show the real-time provider registration state.
+</p>
+
+<div class="card">
+  <div class="card-title"><i class="fa-solid fa-signal"></i> Status States</div>
+  <table style="margin: 0;">
+    <thead><tr><th>State</th><th>Badge</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><code>REGED</code></td><td><span class="badge" style="color:#22c55e;background:rgba(34,197,94,0.10);border:1px solid rgba(34,197,94,0.25)">Registered</span></td><td>Gateway is registered with the provider &mdash; calls can be made and received</td></tr>
+      <tr><td><code>FAIL_WAIT</code> / <code>FAILED</code></td><td><span class="badge" style="color:#ef4444;background:rgba(239,68,68,0.10);border:1px solid rgba(239,68,68,0.25)">Failed</span></td><td>Registration failed (bad credentials, network, or provider rejected)</td></tr>
+      <tr><td><code>TRYING</code></td><td><span class="badge" style="color:#f59e0b;background:rgba(245,158,11,0.10);border:1px solid rgba(245,158,11,0.30)">Trying</span></td><td>Registration attempt in progress</td></tr>
+      <tr><td><code>UNREGED</code></td><td><span class="badge" style="color:var(--text3);background:var(--card-bg);border:1px solid var(--border)">Unregistered</span></td><td>Gateway was previously registered but has since unregistered</td></tr>
+      <tr><td><code>NOREG</code></td><td><span class="badge" style="color:var(--text3);background:var(--card-bg);border:1px solid var(--border)">No Registration</span></td><td>Gateway configured with register=false (IP auth or trunk mode)</td></tr>
+      <tr><td><em>(not enabled)</em></td><td><span class="badge" style="color:var(--text3);background:var(--card-bg);border:1px solid var(--border)">Disabled</span></td><td>Gateway is disabled in the database</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2><i class="fa-solid fa-globe"></i> Example: CallCentric Setup</h2>
+<p>Based on the <strong>3CX + CallCentric</strong> configuration guide, here is how to set up a CallCentric SIP trunk:</p>
+
+<div class="card">
+  <div class="card-title"><i class="fa-solid fa-phone-volume"></i> CallCentric Configuration</div>
+  <table style="margin: 0;">
+    <thead><tr><th>Field</th><th>Value</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Name</strong></td><td>Your CallCentric account number (e.g. 17778990133102)</td></tr>
+      <tr><td><strong>Registrar/Server</strong></td><td>sip.callcentric.net</td></tr>
+      <tr><td><strong>Port</strong></td><td>0 (auto discovery)</td></tr>
+      <tr><td><strong>Authentication ID</strong></td><td>Your CallCentric account number (e.g. 17778990133102)</td></tr>
+      <tr><td><strong>Authentication Password</strong></td><td>Your CallCentric SIP password</td></tr>
+      <tr><td><strong>Main Trunk Number</strong></td><td>Same as Authentication ID</td></tr>
+      <tr><td><strong>Register</strong></td><td>Enabled (required for CallCentric)</td></tr>
+      <tr><td><strong>Transport</strong></td><td>UDP</td></tr>
+      <tr><td><strong>Profile</strong></td><td>external</td></tr>
+      <tr><td><strong>Simultaneous Calls</strong></td><td>10 (default)</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="tip">
+  <i class="fa-solid fa-circle-info"></i>
+  <span>CallCentric requires your server's public IP (<code>52.188.199.139</code>) to be whitelisted in your CallCentric account dashboard under "Firewall/Whitelist" settings.</span>
+</div>
+
+<div class="note">
+  <i class="fa-solid fa-triangle-exclamation"></i>
+  <span><strong>Outbound Caller ID:</strong> The "Default Outbound Caller ID" field (Options tab) is for call-time identification only. It must <strong>never</strong> be mapped to the gateway <code>from-user</code> parameter, as this would override the From header in REGISTER requests and cause the provider to reject registration. Outbound caller ID should be set via dialplan variables (<code>effective_caller_id_number</code>) on the bridge command.</span>
+</div>
+
+<h2><i class="fa-solid fa-code"></i> API Endpoints</h2>
+<p>All endpoints use POST to <code>/pbx/app/workspace/user_api.php</code> with JSON body.</p>
+
+<h3>gateway_list</h3>
+<p>Returns all gateways with all 38 columns from <code>v_gateways</code>.</p>
+<pre><code>{ "token": "ws-fusion-2026-token", "action": "gateway_list" }
+
+// Response: { "ok": true, "gateways": [ { ... } ] }</code></pre>
+
+<h3>gateway_save</h3>
+<p>Creates or updates a gateway. Clears FusionPBX cache and restarts Sofia profile.</p>
+<pre><code>{
+  "token": "ws-fusion-2026-token",
+  "action": "gateway_save",
+  "gateway": "17778990133102",
+  "proxy": "sip.callcentric.net",
+  "username": "17778990133102",
+  "password": "secret",
+  "register": true,
+  "enabled": true,
+  "profile": "external",
+  "context": "public",
+  "channels": 10,
+  "extension": "17778990133102"
+}</code></pre>
+
+<h3>gateway_delete</h3>
+<p>Deletes a gateway, clears cache, and restarts Sofia profile.</p>
+<pre><code>{ "token": "ws-fusion-2026-token", "action": "gateway_delete", "gateway_uuid": "..." }</code></pre>
+
+<h3>gateway_status</h3>
+<p>Queries FreeSWITCH for live registration state of all gateways via <code>fs_cli</code>.</p>
+<pre><code>{ "token": "ws-fusion-2026-token", "action": "gateway_status" }
+
+// Response: { "ok": true, "statuses": { "uuid-here": "REGED" } }</code></pre>
+
+<h3>sip_profiles</h3>
+<pre><code>{ "token": "ws-fusion-2026-token", "action": "sip_profiles" }
+
+// Response: { "ok": true, "profiles": ["external", "internal", ...] }</code></pre>
+
+<h2><i class="fa-solid fa-database"></i> Database</h2>
+<div class="card">
+  <div class="card-title"><i class="fa-solid fa-database"></i> Key Details</div>
+  <ul style="margin-bottom: 0;">
+    <li><strong>Table:</strong> <code>v_gateways</code> (same as FusionPBX Accounts &rarr; Gateways)</li>
+    <li><strong>Columns covered:</strong> All 38 columns (100% coverage)</li>
+    <li><strong>Primary Key:</strong> <code>gateway_uuid</code> (UUID)</li>
+    <li><strong>Domain:</strong> <code>b49098b9-507e-4c9e-a10e-03db70076c03</code></li>
+    <li><strong>On save:</strong> Clear <code>/var/cache/fusionpbx/*</code> + <code>sofia profile &lt;profile&gt; restart</code></li>
+    <li><strong>On delete:</strong> Clear cache + <code>sofia profile &lt;profile&gt; restart</code></li>
+    <li><strong>XML generation:</strong> Handled by FusionPBX Lua XML handler (not static files)</li>
+  </ul>
+</div>
+
+<h2><i class="fa-solid fa-wrench"></i> Bugs Fixed &amp; Changes Log</h2>
+
+<div class="fix-item">
+  <div class="fix-icon fix-icon-bug"><i class="fa-solid fa-bug"></i></div>
+  <div class="fix-body">
+    <strong>Static XML Files Ignored by FreeSWITCH</strong>
+    <p>The initial implementation wrote gateway XML files to <code>/etc/freeswitch/sip_profiles/external/v_&lt;uuid&gt;.xml</code>. FusionPBX uses a Lua XML handler that serves gateway configuration dynamically from the <code>v_gateways</code> database table &mdash; static XML files are completely ignored. Gateways appeared saved but never registered.</p>
+    <p><strong>Fix:</strong> Removed all static XML generation. API now saves to database, clears FusionPBX cache (<code>rm -f /var/cache/fusionpbx/*</code>), and runs <code>sofia profile &lt;profile&gt; restart</code> (not rescan) to force FreeSWITCH to reload gateways from the Lua handler.</p>
+  </div>
+</div>
+
+<div class="fix-item">
+  <div class="fix-icon fix-icon-bug"><i class="fa-solid fa-bug"></i></div>
+  <div class="fix-body">
+    <strong>Outbound Caller ID Mapped to from-user Broke Registration</strong>
+    <p>When the user set an outbound caller ID (e.g. <code>18453637500</code>) and enabled "Caller ID in From header", the save logic mapped it into the gateway <code>from_user</code> field. FreeSWITCH's <code>from-user</code> parameter overrides the From header in <strong>REGISTER</strong> requests, causing CallCentric to reject registration because the From user didn't match the account credentials.</p>
+    <p><strong>Fix:</strong> Removed the <code>|| trunkForm.outbound_caller_id</code> fallback from the <code>from_user</code> mapping. The <code>from_user</code> field is now only set when explicitly entered in Options &rarr; Advanced &rarr; "From User". Outbound caller ID is a UI-only field for reference; actual CID is set via dialplan variables at call time.</p>
+  </div>
+</div>
+
+<div class="fix-item">
+  <div class="fix-icon fix-icon-bug"><i class="fa-solid fa-bug"></i></div>
+  <div class="fix-body">
+    <strong>PDO Boolean Binding for PostgreSQL</strong>
+    <p>PHP's PDO binds boolean <code>false</code> as empty string <code>''</code>, which PostgreSQL rejects for boolean columns (<code>register</code>, <code>enabled</code>, <code>caller_id_in_from</code>, <code>distinct_to</code>, <code>supress_cng</code>, <code>contact_in_ping</code>).</p>
+    <p><strong>Fix:</strong> All boolean fields now use explicit <code>'t'</code>/<code>'f'</code> string values instead of PHP booleans for PDO parameter binding.</p>
+  </div>
+</div>
+
+<div class="fix-item">
+  <div class="fix-icon fix-icon-new"><i class="fa-solid fa-plus"></i></div>
+  <div class="fix-body">
+    <strong>Live Registration Status Polling</strong>
+    <p>Added <code>gateway_status</code> API endpoint that queries <code>fs_cli -x "sofia status gateway &lt;uuid&gt;"</code> for each gateway and returns the actual <code>State</code> (REGED, FAIL_WAIT, TRYING, UNREGED, etc.). The trunk table polls this every 10 seconds and displays color-coded status badges.</p>
+  </div>
+</div>
+
+<div class="fix-item">
+  <div class="fix-icon fix-icon-new"><i class="fa-solid fa-plus"></i></div>
+  <div class="fix-body">
+    <strong>Merged Register + Status into Single Column</strong>
+    <p>Removed the separate "Register" yes/no column (which only showed the config boolean) and merged it into a single "Status" column that reflects the real state: Registered (green), Failed (red), Trying (yellow), Disabled, or No Registration.</p>
+  </div>
+</div>
+
+<div class="fix-item">
+  <div class="fix-icon fix-icon-new"><i class="fa-solid fa-plus"></i></div>
+  <div class="fix-body">
+    <strong>100% v_gateways Column Coverage</strong>
+    <p>Added the 6 missing columns to the API and modal: <code>distinct_to</code>, <code>contact_params</code>, <code>ping_min</code>, <code>ping_max</code>, <code>contact_in_ping</code>, <code>supress_cng</code>. All 38 columns in the <code>v_gateways</code> table are now read, written, and displayed.</p>
+  </div>
+</div>
+
+<h2><i class="fa-solid fa-file-code"></i> Files Modified</h2>
+<table>
+  <thead><tr><th>File</th><th>Changes</th></tr></thead>
+  <tbody>
+    <tr><td><code>/var/www/fusionpbx/app/workspace/user_api.php</code></td><td>Added 5 API actions: <code>gateway_list</code>, <code>gateway_save</code>, <code>gateway_delete</code>, <code>gateway_status</code>, <code>sip_profiles</code>. Save/delete use cache clear + profile restart (no static XML). All 38 v_gateways columns covered. Boolean fields use 't'/'f' for PostgreSQL PDO.</td></tr>
+    <tr><td><code>src/pages/UserManagement.jsx</code></td><td>3CX-style tabbed trunk modal (General/DID Numbers/Options), trunk table with live status polling, CRUD operations, gateway_status polling every 10s. <code>from_user</code> never auto-populated from outbound caller ID.</td></tr>
+    <tr><td><code>src/pages/UserManagement.css</code></td><td>Trunk section, tab bar, and textarea styles.</td></tr>
+    <tr><td><code>src/data/kbArticles.js</code></td><td>Registered KB article entry.</td></tr>
+  </tbody>
+</table>
+
+<h2><i class="fa-solid fa-shield-halved"></i> Security</h2>
+<ul>
+  <li>All API calls require the <code>ws-fusion-2026-token</code> bearer token.</li>
+  <li>PDO prepared statements prevent SQL injection.</li>
+  <li>SIP passwords stored in plain text in <code>v_gateways</code> (FreeSWITCH SIP auth requirement).</li>
+  <li>Password field uses masked input with show/hide toggle.</li>
+</ul>
+
+<h2><i class="fa-solid fa-circle-check"></i> FusionPBX Compatibility</h2>
+<p>
+  All operations target the same <code>v_gateways</code> table. FusionPBX's Lua XML handler dynamically
+  generates gateway configuration from this table, so trunks created in the Workspace UI appear in FusionPBX
+  under <strong>Accounts &rarr; Gateways</strong> and vice versa. There is no data duplication.
+</p>
+
+<div class="note">
+  <i class="fa-solid fa-triangle-exclamation"></i>
+  <span>After saving a gateway in FusionPBX, it will also clear its cache and reload the profile. Both interfaces write to the same database and trigger the same reload mechanism, so there is no conflict.</span>
+</div>
+
+<h2><i class="fa-solid fa-link"></i> Related Documentation</h2>
+<ul>
+  <li><a href="user-management.html"><strong>User Management</strong></a> &mdash; User accounts, SIP extension assignment, live registration polling (2-second interval)</li>
+  <li><a href="call-handling.html"><strong>Call Handling</strong></a> &mdash; Digital Receptionist (IVR), Ring Groups, Call Center Queues, Recordings management</li>
+</ul>
+
+<h2><i class="fa-solid fa-clock-rotate-left"></i> Changelog</h2>
+<table>
+  <thead><tr><th>Version</th><th>Date</th><th>Changes</th></tr></thead>
+  <tbody>
+    <tr><td><strong>v3.1</strong></td><td>March 7, 2026</td><td>Added cross-references to User Management and Call Handling docs. Added changelog section.</td></tr>
+    <tr><td><strong>v3.0</strong></td><td>March 7, 2026</td><td>Initial release. Full SIP trunk CRUD, 3CX-style tabbed modal, live gateway status polling (10s), CallCentric example, from_user fix, 100% v_gateways column coverage.</td></tr>
+  </tbody>
+</table>
+
+<hr>
+<p style="text-align: center; font-size: 12px; color: var(--text3);">
+  <i class="fa-solid fa-tower-cell"></i> SIP Trunk Management v3.1 &mdash; Workspace Documentation &mdash; March 7, 2026
+</p>
+
+</body>
+</html>

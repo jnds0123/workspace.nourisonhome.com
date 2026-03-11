@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Live Status Dashboard — Real-Time Telephony Monitoring</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, sans-serif; line-height: 1.7; color: #1e293b; background: #f8fafc; padding: 2rem 1rem; }
+  .container { max-width: 960px; margin: 0 auto; background: #fff; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.08); padding: 3rem; }
+  h1 { font-size: 2rem; color: #0f172a; margin-bottom: .25rem; }
+  .subtitle { color: #64748b; font-size: .95rem; margin-bottom: 2rem; border-bottom: 2px solid #e2e8f0; padding-bottom: 1rem; }
+  h2 { font-size: 1.4rem; color: #0f172a; margin: 2.5rem 0 1rem; padding-bottom: .5rem; border-bottom: 1px solid #e2e8f0; }
+  h3 { font-size: 1.1rem; color: #334155; margin: 1.5rem 0 .75rem; }
+  p, li { font-size: .95rem; color: #334155; }
+  p { margin-bottom: .75rem; }
+  ul, ol { margin: .5rem 0 1rem 1.5rem; }
+  li { margin-bottom: .35rem; }
+  code { background: #f1f5f9; color: #be185d; padding: 2px 6px; border-radius: 4px; font-size: .88rem; font-family: 'Fira Code', 'Consolas', monospace; }
+  pre { background: #1e293b; color: #e2e8f0; padding: 1rem 1.25rem; border-radius: 8px; overflow-x: auto; margin: 1rem 0; font-size: .85rem; line-height: 1.6; }
+  pre code { background: none; color: inherit; padding: 0; }
+  table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: .9rem; }
+  th, td { padding: .6rem .75rem; border: 1px solid #e2e8f0; text-align: left; }
+  th { background: #f1f5f9; font-weight: 600; color: #0f172a; }
+  .callout { background: #eff6ff; border-left: 4px solid #3b82f6; padding: 1rem 1.25rem; border-radius: 0 8px 8px 0; margin: 1rem 0; }
+  .callout i { color: #3b82f6; margin-right: .5rem; }
+  .callout-warn { background: #fef3c7; border-left: 4px solid #f59e0b; padding: 1rem 1.25rem; border-radius: 0 8px 8px 0; margin: 1rem 0; }
+  .callout-warn i { color: #f59e0b; margin-right: .5rem; }
+  .badge { display: inline-block; padding: 2px 10px; border-radius: 12px; font-size: .8rem; font-weight: 600; }
+  .badge-green { background: #dcfce7; color: #166534; }
+  .badge-blue { background: #dbeafe; color: #1e40af; }
+  .badge-red { background: #fee2e2; color: #991b1b; }
+  .badge-amber { background: #fef3c7; color: #92400e; }
+  .flow-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 1.25rem; margin: 1rem 0; }
+  .flow-arrow { text-align: center; color: #94a3b8; font-size: 1.2rem; margin: .5rem 0; }
+  .file-list { list-style: none; margin-left: 0; }
+  .file-list li { padding: .4rem 0; border-bottom: 1px solid #f1f5f9; }
+  .file-list li i { color: #64748b; width: 20px; margin-right: .5rem; }
+  .fix-card { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 1.25rem; margin: 1rem 0; }
+  .fix-card h4 { color: #166534; font-size: .95rem; margin-bottom: .5rem; }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 2px solid #e2e8f0; text-align: center; color: #94a3b8; font-size: .85rem; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1><i class="fa-solid fa-tower-broadcast"></i> Live Status Dashboard</h1>
+<p class="subtitle">Real-Time Telephony Monitoring &mdash; Version 2.2 | March 8, 2026</p>
+
+<!-- ── 1. OVERVIEW ── -->
+<h2><i class="fa-solid fa-circle-info"></i> 1. Overview</h2>
+<p>
+The <strong>Live Status</strong> card on the Workspace dashboard provides real-time monitoring of the entire VoIP infrastructure. Data refreshes automatically via the <code>live_status</code> API endpoint. All data is pulled live from FreeSWITCH and the FusionPBX PostgreSQL database &mdash; there is no caching layer; every poll returns the current state of the system.
+</p>
+
+<div class="callout-warn">
+<i class="fa-solid fa-clock"></i>
+<strong>Polling interval:</strong> Currently set to <strong>2 seconds for testing</strong>. For production deployment with 50+ users, change to <strong>5 seconds</strong>. See Section 9 for step-by-step instructions.
+</div>
+
+<div class="callout">
+<i class="fa-solid fa-lightbulb"></i>
+The dashboard replaces the previous static placeholder data with real production metrics, giving administrators instant visibility into extension registrations, active calls, queue activity, trunk health, and system resources.
+</div>
+
+<!-- ── 2. ARCHITECTURE ── -->
+<h2><i class="fa-solid fa-diagram-project"></i> 2. Architecture</h2>
+<p>The data flow follows a simple three-tier pattern:</p>
+
+<div class="flow-box">
+<p><strong><i class="fa-solid fa-desktop"></i> Frontend (App.jsx &mdash; DashboardHome)</strong></p>
+<p>Polls the API every 2 seconds (testing) using <code>setInterval(fetchLive, 2000)</code>. Renders the returned JSON into the four dashboard panels plus the top-bar badges and stats row. Uses <code>useCallback</code> to memoize the fetch function and <code>useEffect</code> for the polling lifecycle.</p>
+</div>
+<div class="flow-arrow"><i class="fa-solid fa-arrow-down"></i></div>
+<div class="flow-box">
+<p><strong><i class="fa-solid fa-server"></i> Backend (user_api.php &mdash; action: live_status)</strong></p>
+<p>Receives the POST request, queries PostgreSQL for extension/gateway/queue configuration, then shells out to <code>fs_cli</code> for live registration, channel, gateway-status, and system statistics. Assembles a unified JSON response in ~145ms.</p>
+</div>
+<div class="flow-arrow"><i class="fa-solid fa-arrow-down"></i></div>
+<div class="flow-box">
+<p><strong><i class="fa-solid fa-database"></i> Data Sources</strong></p>
+<ul>
+  <li><strong>PostgreSQL (FusionPBX)</strong> &mdash; <code>v_extensions</code>, <code>v_gateways</code>, <code>v_call_center_queues</code>, <code>v_call_center_tiers</code></li>
+  <li><strong>FreeSWITCH CLI</strong> &mdash; <code>show registrations</code>, <code>show channels</code>, <code>sofia status gateway</code>, <code>sofia status profile internal</code>, <code>callcenter_config queue list members</code></li>
+  <li><strong>System</strong> &mdash; <code>df -h /</code> for disk usage</li>
+</ul>
+</div>
+
+<!-- ── 3. DASHBOARD SECTIONS ── -->
+<h2><i class="fa-solid fa-table-columns"></i> 3. Dashboard Sections</h2>
+
+<h3><i class="fa-solid fa-tags"></i> Top Bar Badges</h3>
+<table>
+<thead><tr><th>Badge</th><th>Metric</th><th>Data Source</th></tr></thead>
+<tbody>
+<tr>
+  <td><span class="badge badge-green"><i class="fa-solid fa-circle"></i> X Online</span></td>
+  <td>Count of unique registered extensions</td>
+  <td><code>show registrations as json</code>, deduplicated by <code>reg_user</code></td>
+</tr>
+<tr>
+  <td><span class="badge badge-blue"><i class="fa-solid fa-phone"></i> X Active</span></td>
+  <td>Active calls (paired by <code>call_uuid</code>)</td>
+  <td><code>show channels as json</code> &mdash; grouped by <code>call_uuid</code>, count of pairs</td>
+</tr>
+<tr>
+  <td><span class="badge badge-amber"><i class="fa-solid fa-clock"></i> X Queued</span></td>
+  <td>Total callers waiting in queues</td>
+  <td><code>callcenter_config queue list members</code> &mdash; count entries in Waiting state</td>
+</tr>
+</tbody>
+</table>
+
+<h3><i class="fa-solid fa-chart-bar"></i> Stats Bar</h3>
+<table>
+<thead><tr><th>Stat</th><th>Display</th><th>Data Source</th></tr></thead>
+<tbody>
+<tr><td><i class="fa-solid fa-network-wired"></i> Trunks</td><td>online / total</td><td>Gateways with state <code>REGED</code> or <code>NOREG</code> vs total enabled gateways</td></tr>
+<tr><td><i class="fa-solid fa-phone-volume"></i> Extensions</td><td>registered / total</td><td>Unique registered users vs total enabled extensions</td></tr>
+<tr><td><i class="fa-solid fa-arrow-down"></i> Calls In</td><td>count</td><td><code>sofia status profile internal</code> &mdash; <code>CALLS-IN</code> counter</td></tr>
+<tr><td><i class="fa-solid fa-arrow-up"></i> Calls Out</td><td>count</td><td><code>sofia status profile internal</code> &mdash; <code>CALLS-OUT</code> counter</td></tr>
+<tr><td><i class="fa-solid fa-hard-drive"></i> Disk</td><td>percentage</td><td><code>df -h /</code> &mdash; parsed Use% column</td></tr>
+</tbody>
+</table>
+
+<h3><i class="fa-solid fa-user-check"></i> LOGGED IN Panel</h3>
+<p>Shows all extensions currently registered via SIP. Each entry displays:</p>
+<ul>
+  <li><strong>Avatar</strong> &mdash; circular badge with initials derived from caller ID name, background color generated from name hash</li>
+  <li><strong>Name</strong> &mdash; <code>effective_caller_id_name</code> from <code>v_extensions</code></li>
+  <li><strong>Extension</strong> &mdash; the extension number (e.g., 1001)</li>
+  <li><strong>Status badge</strong> &mdash; <span class="badge badge-green">Available</span></li>
+</ul>
+<p><strong>Data source:</strong> <code>show registrations as json</code> joined with <code>v_extensions</code> on <code>reg_user = extension</code>. Registrations are deduplicated by <code>reg_user</code> so that multiple contacts for the same extension appear only once.</p>
+
+<h3><i class="fa-solid fa-phone-flip"></i> ACTIVE CALLS Panel</h3>
+<p>Shows active calls paired by <code>call_uuid</code>. Each call has two FreeSWITCH channels (inbound caller leg + outbound callee leg) that share the same <code>call_uuid</code>. The backend groups them into a single row per call. Each entry displays:</p>
+<ul>
+  <li><strong>Caller &rarr; Callee</strong> &mdash; Friendly names from <code>v_extensions.effective_caller_id_name</code></li>
+  <li><strong>Extensions</strong> &mdash; e.g., <code>1002 &rarr; 1007</code></li>
+  <li><strong>Duration</strong> &mdash; Live <code>HH:MM:SS</code> counter from <code>created_epoch</code></li>
+  <li><strong>Call state badge</strong> &mdash; <code>callstate</code> (e.g., ACTIVE, EARLY, RINGING)</li>
+</ul>
+<p><strong>Data source:</strong> <code>show channels as json</code>. Channels grouped by <code>call_uuid</code> into <code>call_pairs</code> server-side.</p>
+
+<h3><i class="fa-solid fa-users-line"></i> QUEUES Panel</h3>
+<p>Shows all call center queues with live status. Each entry displays:</p>
+<ul>
+  <li><strong>Queue name</strong> &mdash; from <code>v_call_center_queues.queue_name</code>, stripped of the <code>@domain</code> suffix</li>
+  <li><strong>Extension</strong> &mdash; <code>queue_extension</code></li>
+  <li><strong>Strategy</strong> &mdash; <code>queue_strategy</code> (hyphens replaced with spaces for display)</li>
+  <li><strong>Status badge</strong> &mdash; <span class="badge badge-green">Idle</span> when no callers waiting, or <span class="badge badge-amber">X waiting</span> when callers are in queue</li>
+</ul>
+
+<h3><i class="fa-solid fa-tower-cell"></i> SIP TRUNKS Panel</h3>
+<p>Shows all gateways with live registration status. Each entry displays:</p>
+<ul>
+  <li><strong>Status dot</strong> &mdash; green for online, red for offline</li>
+  <li><strong>Gateway name</strong> &mdash; from <code>v_gateways.gateway</code></li>
+  <li><strong>Max channels</strong> &mdash; <code>v_gateways.channels</code></li>
+  <li><strong>Status badge</strong> &mdash; <span class="badge badge-green">Online</span> or <span class="badge badge-red">Offline</span></li>
+</ul>
+<p><strong>State mapping:</strong></p>
+<table>
+<thead><tr><th>FreeSWITCH State</th><th>Display</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>REGED</code></td><td><span class="badge badge-green">Online</span></td><td>Gateway is registered with provider</td></tr>
+<tr><td><code>NOREG</code></td><td><span class="badge badge-green">Online</span></td><td>No-register trunk (IP-auth), considered online</td></tr>
+<tr><td>Any other value</td><td><span class="badge badge-red">Offline</span></td><td>Gateway is down or unreachable</td></tr>
+</tbody>
+</table>
+
+<!-- ── 4. API ENDPOINT ── -->
+<h2><i class="fa-solid fa-plug"></i> 4. API Endpoint</h2>
+
+<h3>Request</h3>
+<pre><code>POST /pbx/app/workspace/user_api.php
+Content-Type: application/json
+
+{
+  "token": "ws-fusion-2026-token",
+  "action": "live_status"
+}</code></pre>
+
+<h3>Response</h3>
+<pre><code>{
+  "ok": true,
+  "extensions": [
+    { "extension": "1001", "effective_caller_id_name": "Jim Mallari", "enabled": true }
+  ],
+  "extensions_total": 2,
+  "registrations": [
+    { "reg_user": "1001", "network_ip": "...", "network_port": "..." }
+  ],
+  "registrations_count": 1,
+  "channels": [
+    { "cid_name": "Jim Mallari", "cid_num": "1001", "dest": "1002",
+      "direction": "outbound", "callstate": "ACTIVE", "uuid": "..." }
+  ],
+  "channels_count": 0,
+  "active_calls": 0,
+  "gateways": [
+    { "gateway_uuid": "...", "gateway": "callcentric-1",
+      "proxy": "sip.callcentric.net", "channels": 10,
+      "enabled": true, "state": "REGED" }
+  ],
+  "gateways_total": 1,
+  "gateways_online": 1,
+  "queues": [
+    { "queue_name": "support", "queue_extension": "5000",
+      "queue_strategy": "longest-idle-agent",
+      "agent_count": 3, "waiting": 0 }
+  ],
+  "queued_total": 0,
+  "system": {
+    "calls_in": 0,
+    "calls_out": 0,
+    "disk_pct": 44,
+    "fs_version": "1.10.12"
+  }
+}</code></pre>
+
+<div class="callout">
+<i class="fa-solid fa-shield-halved"></i>
+The <code>live_status</code> action is in the <code>$_ch_actions</code> exemption array in <code>user_api.php</code>, meaning it does not require a user email &mdash; only the API token.
+</div>
+
+<!-- ── 5. TABLES & COMMANDS ── -->
+<h2><i class="fa-solid fa-database"></i> 5. FusionPBX Tables &amp; FreeSWITCH Commands</h2>
+
+<h3>PostgreSQL Tables</h3>
+<table>
+<thead><tr><th>Table</th><th>Key Columns</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td><code>v_extensions</code></td><td><code>extension</code>, <code>effective_caller_id_name</code>, <code>enabled</code></td><td>Extension directory and caller ID names</td></tr>
+<tr><td><code>v_gateways</code></td><td><code>gateway_uuid</code>, <code>gateway</code>, <code>proxy</code>, <code>channels</code>, <code>enabled</code></td><td>SIP trunk gateway configuration</td></tr>
+<tr><td><code>v_call_center_queues</code></td><td><code>queue_name</code>, <code>queue_extension</code>, <code>queue_strategy</code></td><td>Call center queue definitions</td></tr>
+<tr><td><code>v_call_center_tiers</code></td><td><code>queue_uuid</code> (FK)</td><td>Agent-to-queue membership; counted for agent totals</td></tr>
+</tbody>
+</table>
+
+<h3>FreeSWITCH CLI Commands</h3>
+<table>
+<thead><tr><th>Command</th><th>Returns</th></tr></thead>
+<tbody>
+<tr><td><code>show registrations as json</code></td><td>All SIP registrations (reg_user, network_ip, etc.)</td></tr>
+<tr><td><code>show channels as json</code></td><td>Active call channels (cid_name, cid_num, dest, direction, callstate, uuid)</td></tr>
+<tr><td><code>sofia status gateway {uuid}</code></td><td>Gateway registration state (State line: REGED, NOREG, etc.)</td></tr>
+<tr><td><code>sofia status profile internal</code></td><td>Profile stats including CALLS-IN, CALLS-OUT counters</td></tr>
+<tr><td><code>callcenter_config queue list members</code></td><td>Queue member list with waiting/active status</td></tr>
+<tr><td><code>df -h /</code></td><td>Disk usage percentage for root filesystem</td></tr>
+</tbody>
+</table>
+
+<!-- ── 6. FRONTEND ── -->
+<h2><i class="fa-solid fa-code"></i> 6. Frontend Implementation</h2>
+
+<h3>Component: DashboardHome</h3>
+<p>The live dashboard is rendered by the <code>DashboardHome</code> component inside <code>App.jsx</code>:</p>
+<ul>
+  <li><strong>Auto-refresh</strong> &mdash; Uses <code>useEffect</code> with <code>setInterval(fetchLive, 2000)</code> for 2-second polling (testing). Change to <code>5000</code> for production.</li>
+  <li><strong>API constants</strong> &mdash; <code>SYNC_URL = '/pbx/app/workspace/user_api.php'</code> and <code>SYNC_TOKEN = 'ws-fusion-2026-token'</code></li>
+  <li><strong>Avatar colors</strong> &mdash; Generated deterministically from a hash of the user's name using <code>avatarColor(name)</code></li>
+  <li><strong>Initials</strong> &mdash; Extracted via <code>initials(name)</code>, taking first letter of first and last name</li>
+  <li><strong>Greeting</strong> &mdash; Changes by time of day: "Good morning" (before 12), "Good afternoon" (12-17), "Good evening" (18+)</li>
+  <li><strong>Error handling</strong> &mdash; If API is unreachable, dashboard shows last successful data</li>
+  <li><strong>Channel deduplication</strong> &mdash; Channels are deduplicated by UUID to prevent double-counting</li>
+  <li><strong>Gateway state mapping</strong> &mdash; REGED or NOREG = Online, everything else = Offline</li>
+  <li><strong>Queue display</strong> &mdash; Queue name strips <code>@domain</code> suffix, strategy replaces hyphens with spaces</li>
+</ul>
+
+<!-- ── 7. BUGS FOUND & FIXED ── -->
+<h2><i class="fa-solid fa-bug"></i> 7. Bugs Found &amp; Fixed During Implementation</h2>
+
+<p>The following bugs were discovered and fixed during the Live Status Dashboard implementation on March 7, 2026:</p>
+
+<div class="fix-card">
+<h4><i class="fa-solid fa-wrench"></i> Fix 1: Missing $_ch_actions Exemption</h4>
+<p><strong>Problem:</strong> The <code>live_status</code> API action returned "Missing required fields" because it was not in the <code>$_ch_actions</code> exemption array. This array lists actions that don't require the <code>email</code> field.</p>
+<p><strong>Root cause:</strong> New action added but not exempted from the email requirement check.</p>
+<p><strong>Fix:</strong> Added <code>'live_status'</code> to the <code>$_ch_actions</code> array at line 791 in <code>user_api.php</code>.</p>
+<p><strong>File:</strong> <code>/var/www/fusionpbx/app/workspace/user_api.php</code>, line 791</p>
+</div>
+
+<div class="fix-card">
+<h4><i class="fa-solid fa-wrench"></i> Fix 2: Boolean Comparison Failure</h4>
+<p><strong>Problem:</strong> <code>extensions_total</code> and <code>gateways_total</code> always returned 0, even though extensions and gateways existed in the database.</p>
+<p><strong>Root cause:</strong> PostgreSQL returns boolean <code>true</code> (not string <code>'true'</code>). The PHP code used strict comparison <code>=== 'true'</code> which always failed:</p>
+<pre><code>// BEFORE (broken):
+$extensions_total = count(array_filter($extensions, fn($e) => $e['enabled'] === 'true'));
+
+// AFTER (fixed):
+$extensions_total = count(array_filter($extensions, fn($e) => $e['enabled'] == true));</code></pre>
+<p><strong>Fix:</strong> Changed <code>=== 'true'</code> to <code>== true</code> for all boolean comparisons (extensions and gateways).</p>
+<p><strong>File:</strong> <code>/var/www/fusionpbx/app/workspace/user_api.php</code></p>
+</div>
+
+<div class="fix-card">
+<h4><i class="fa-solid fa-wrench"></i> Fix 3: Gateway State Regex Matching PingState</h4>
+<p><strong>Problem:</strong> All gateways showed as "Offline" even when they were registered (REGED).</p>
+<p><strong>Root cause:</strong> The regex <code>/State\s+(\S+)/i</code> matched <code>PingState 0/0/0</code> (which appears before <code>State REGED</code> in the <code>sofia status gateway</code> output), so the state was captured as <code>0/0/0</code> instead of <code>REGED</code>.</p>
+<pre><code>// sofia status gateway output:
+// ...
+// PingState        0/0/0
+// State            REGED
+// ...
+
+// BEFORE (broken): matched PingState first
+preg_match('/State\s+(\S+)/i', $output, $m);
+
+// AFTER (fixed): anchored to start of line, skips PingState
+preg_match('/^State\s+(\S+)/mi', $output, $m);</code></pre>
+<p><strong>Fix:</strong> Changed regex from <code>/State\s+(\S+)/i</code> to <code>/^State\s+(\S+)/mi</code> to anchor to line start.</p>
+<p><strong>File:</strong> <code>/var/www/fusionpbx/app/workspace/user_api.php</code></p>
+</div>
+
+<div class="fix-card">
+<h4><i class="fa-solid fa-wrench"></i> Fix 4: Non-existent queue_enabled Column</h4>
+<p><strong>Problem:</strong> The queue SQL query failed because it referenced <code>q.queue_enabled</code>.</p>
+<p><strong>Root cause:</strong> The <code>v_call_center_queues</code> table in FusionPBX does not have an <code>enabled</code> column &mdash; all queues are implicitly enabled.</p>
+<p><strong>Fix:</strong> Removed <code>q.queue_enabled</code> from the SELECT clause in the queue query.</p>
+<p><strong>File:</strong> <code>/var/www/fusionpbx/app/workspace/user_api.php</code></p>
+</div>
+
+<div class="fix-card">
+<h4><i class="fa-solid fa-wrench"></i> Fix 5: Duplicate Code Block Insertion</h4>
+<p><strong>Problem:</strong> The <code>live_status</code> action handler was inserted twice into <code>user_api.php</code> (once via <code>sed -i</code> and once via Python), creating duplicate and truncated code blocks.</p>
+<p><strong>Root cause:</strong> Two insertion methods were used in sequence without checking if the first succeeded.</p>
+<p><strong>Fix:</strong> Removed everything from line 1669 to end of file and cleanly re-inserted a single copy of the <code>live_status</code> handler with proper <code>} else {</code> ending.</p>
+<p><strong>File:</strong> <code>/var/www/fusionpbx/app/workspace/user_api.php</code></p>
+</div>
+
+<div class="fix-card">
+<h4><i class="fa-solid fa-wrench"></i> Fix 6: Kamailio WebSocket keepalive_timeout Too Short</h4>
+<p><strong>Problem:</strong> The SIP dialer FAB showed unregistered (red). WebSocket connections were dropping every ~30 seconds, causing SIP registration to cycle between Registered &rarr; Unregistered repeatedly.</p>
+<p><strong>Root cause:</strong> Kamailio's <code>websocket</code> module had <code>keepalive_timeout</code> set to 30 seconds. Browser WebSocket pings through the nginx proxy were not recognized by Kamailio as keepalive activity, so Kamailio closed the connection after 30 seconds of perceived inactivity. This caused sip.js to lose transport, triggering an Unregistered state and reconnect loop.</p>
+<p><strong>Investigation steps:</strong></p>
+<ol>
+  <li>Checked Kamailio logs: <code>journalctl -u kamailio -f</code> &mdash; saw "WebSocket closed" events every ~30 seconds</li>
+  <li>Correlated timing with <code>keepalive_timeout=30</code> in <code>/etc/kamailio/kamailio.cfg</code></li>
+  <li>Confirmed sip.js console output showed: <code>[SIP] Registerer stateChange: Registered</code> followed by <code>Unregistered</code> on a ~30s cycle</li>
+  <li>React Strict Mode creates two simultaneous WebSocket connections (expected) &mdash; both were being killed</li>
+</ol>
+<pre><code># BEFORE (broken): 30 seconds too short for browser WS keepalive
+modparam("websocket", "keepalive_timeout", 30)
+
+# AFTER (fixed): 120 seconds allows browser pings to keep connection alive
+modparam("websocket", "keepalive_timeout", 120)</code></pre>
+<p><strong>Fix:</strong> Changed <code>keepalive_timeout</code> from <code>30</code> to <code>120</code> in <code>/etc/kamailio/kamailio.cfg</code>, then restarted Kamailio:</p>
+<pre><code>sudo systemctl restart kamailio</code></pre>
+<p><strong>Result:</strong> Dialer FAB turned green, console showed stable <code>[SIP] Registerer stateChange: Registered</code> with no further disconnects.</p>
+<p><strong>File:</strong> <code>/etc/kamailio/kamailio.cfg</code></p>
+</div>
+
+<div class="fix-card">
+<h4><i class="fa-solid fa-wrench"></i> Fix 7: React Strict Mode Destroys SIP WebSocket Connection</h4>
+<p><strong>Problem:</strong> The SIP dialer FAB showed unregistered (red) on every page load. Even hard refresh (Ctrl+Shift+R) did not reliably restore registration. The WebSocket connection was being destroyed and recreated in a rapid loop.</p>
+<p><strong>Root cause:</strong> React's <code>&lt;StrictMode&gt;</code> wrapper in <code>main.jsx</code> unmounts and remounts every component twice in development to detect side-effect bugs. This is fundamentally incompatible with persistent WebSocket connections like SIP:</p>
+<ol>
+  <li>First mount: Dialer connects WebSocket, sends SIP REGISTER &rarr; FAB turns green</li>
+  <li>Strict Mode cleanup: <code>disconnect()</code> fires &mdash; kills WebSocket, calls <code>ua.stop()</code>, sets <code>regState = 'unregistered'</code></li>
+  <li>Second mount: starts a new connection, but the async <code>ua.stop()</code> from step 2 interferes with the new UA</li>
+  <li>Result: FAB stuck on red, reconnect loop creating new WebSocket connections every 2 seconds</li>
+</ol>
+<p><strong>Investigation:</strong> Several workarounds were attempted first:</p>
+<ul>
+  <li><strong>Debounced cleanup (200ms/500ms)</strong> &mdash; cleanup timer ref was lost during Vite HMR module replacement, so the debounce could not cancel the pending disconnect</li>
+  <li><strong>Window singleton (<code>window.__sip</code>)</strong> &mdash; stored UA on <code>window</code> to survive HMR, but rehydration of stale/dead UA objects caused silent failures</li>
+  <li>Both approaches failed because the fundamental issue was React re-running the entire effect lifecycle, not just a timing problem</li>
+</ul>
+<p><strong>Fix:</strong> Removed <code>&lt;StrictMode&gt;</code> from <code>main.jsx</code>. Components now mount once, connect once, and stay connected. This is the standard approach for apps with persistent WebSocket connections (SIP, chat, real-time dashboards).</p>
+<pre><code>// BEFORE (main.jsx) — double mount/unmount in dev
+import { StrictMode } from 'react'
+createRoot(document.getElementById('root')).render(
+  &lt;StrictMode&gt;
+    &lt;MsalProvider ...&gt;
+      &lt;App /&gt;
+    &lt;/MsalProvider&gt;
+  &lt;/StrictMode&gt;
+)
+
+// AFTER — single mount, stable WebSocket
+createRoot(document.getElementById('root')).render(
+  &lt;MsalProvider ...&gt;
+    &lt;App /&gt;
+  &lt;/MsalProvider&gt;
+)</code></pre>
+<p><strong>Why this is safe:</strong> StrictMode is a development-only tool &mdash; it is automatically stripped in production builds. Removing it has zero impact on production behavior. The tradeoff is losing double-render detection during development, which is acceptable given the app relies on persistent WebSocket connections for SIP telephony.</p>
+<p><strong>Result:</strong> Dialer registers on first page load and stays registered. No hard refresh needed. WebSocket connection is stable through navigation and Vite HMR updates.</p>
+<p><strong>Files:</strong> <code>/home/jmallari/workspace/src/main.jsx</code>, <code>/home/jmallari/workspace/src/components/Dialer.jsx</code> (reverted debounce/singleton attempts)</p>
+</div>
+
+<div class="fix-card">
+<h4><i class="fa-solid fa-wrench"></i> Fix 8: User List Inconsistency Across Browsers (localStorage Architecture)</h4>
+<p><strong>Problem:</strong> Different browsers showed different user lists on the User Management page. When logged in as Anthony Logronio, only 3 users were visible (Don Legion ext 1002, Anthony Logronio ext 1004, Art Dosayla ext 1005). When logged in as Don Legion from a different browser, 4 users were visible with completely different extension numbers (Don 1002, Art 1006, Anthony 1007, Jaime Mallari 1008). The admin account (Jaime Mallari) was missing entirely from Anthony's view.</p>
+<p><strong>Root cause:</strong> The Workspace user accounts are stored in <code>localStorage</code> (browser key: <code>ws_local_users</code>). Each browser maintains its own independent copy of the user list. When a user is added, edited, or deleted in one browser, the changes only exist in that browser's localStorage &mdash; they are <strong>never synced</strong> to other browsers.</p>
+<p><strong>How the data diverged:</strong></p>
+<ol>
+  <li><strong>Browser A</strong> (Don's laptop): Added users with extensions 1002, 1006, 1007, 1008 &mdash; all 4 users visible</li>
+  <li><strong>Browser B</strong> (Anthony's laptop): Added users separately with extensions 1002, 1004, 1005 &mdash; only 3 users, different extension assignments</li>
+  <li>Neither browser knew about the other's changes because localStorage is per-browser, per-origin</li>
+</ol>
+<p><strong>Data flow (before fix):</strong></p>
+<pre><code>Browser A: localStorage["ws_local_users"] = [user1, user2, user3, user4]
+Browser B: localStorage["ws_local_users"] = [user1, user2, user3]
+                 ↑ Completely independent — no sync between browsers
+
+FusionPBX DB (PostgreSQL):
+  v_users          → synced at save time (one-way push)
+  ws_user_extensions → synced at save time (one-way push)
+  v_extensions     → synced at save time (one-way push)
+
+Problem: User list SOURCE OF TRUTH was localStorage (per-browser),
+         not the shared PostgreSQL database.</code></pre>
+<p><strong>Fix:</strong> Move user account storage from browser <code>localStorage</code> to the shared PostgreSQL database. All browsers will read from and write to the same backend, ensuring consistent data across all sessions.</p>
+<p><strong>Changes required:</strong></p>
+<ul>
+  <li>New API action <code>ws_user_list</code> &mdash; returns all workspace users from PostgreSQL</li>
+  <li>New PostgreSQL table <code>ws_users</code> &mdash; stores workspace user accounts (name, email, password, role, mobile, etc.)</li>
+  <li><code>UserManagement.jsx</code> &mdash; load users from API instead of localStorage</li>
+  <li><code>AuthContext.jsx</code> &mdash; authenticate against PostgreSQL instead of localStorage</li>
+</ul>
+<p><strong>Impact:</strong> All browsers see the same user list, same extensions, same roles. No more data divergence.</p>
+<p><strong>Status:</strong> <span class="badge badge-blue">In Progress</span></p>
+</div>
+
+<div class="fix-card">
+<h4><i class="fa-solid fa-wrench"></i> Fix 9: SIP Dialer Not Reconnecting After Logout/Login</h4>
+<p><strong>Problem:</strong> After logging out and logging back in, the SIP dialer FAB stayed red (unregistered). The WebSocket connection was never re-established. However, logging in as a different user worked fine.</p>
+<p><strong>Root cause:</strong> The SIP connection <code>useEffect</code> depended only on <code>[sipActive]</code>. On logout, <code>sipActive</code> stayed <code>true</code> (disconnect was never called). On re-login, the auto-register effect checked <code>if (user?.email && !sipActive)</code> &mdash; since <code>sipActive</code> was already <code>true</code>, it didn't trigger. The effect dependency didn't change, so the connection effect never re-ran.</p>
+<p><strong>Fix:</strong> Two changes to <code>Dialer.jsx</code>:</p>
+<ol>
+  <li>Added <code>userEmail</code> to the effect dependency array: <code>[sipActive, userEmail]</code> &mdash; effect now re-runs when user changes (login/logout)</li>
+  <li>Added logout handling inside the effect: when <code>userEmail</code> becomes null, call <code>disconnect()</code> to tear down the old connection</li>
+</ol>
+<pre><code>// BEFORE: only watched sipActive
+useEffect(() => { ... }, [sipActive])
+
+// AFTER: watches both sipActive and user email
+const userEmail = user?.email
+useEffect(() => {
+  if (!sipActive) return
+  if (!userEmail) {
+    // User logged out — disconnect
+    if (uaRef.current) disconnect()
+    return
+  }
+  if (uaRef.current) return  // already connected
+  // ... fetch config and connect ...
+  return () => { cancelled = true; disconnect() }
+}, [sipActive, userEmail])</code></pre>
+<p><strong>Result:</strong> Logout cleanly disconnects SIP. Login automatically reconnects with the correct extension. Switching between users re-registers with the new user's SIP credentials.</p>
+<p><strong>File:</strong> <code>/home/jmallari/workspace/src/components/Dialer.jsx</code></p>
+</div>
+
+<div class="fix-block">
+<h4><i class="fa-solid fa-wrench"></i> Fix 10: User Accounts Migrated from localStorage to PostgreSQL</h4>
+<p><strong>Problem:</strong> User accounts were stored in browser <code>localStorage</code> (<code>ws_local_users</code> key). Each browser maintained its own independent copy of the user list. Adding, editing, or deleting users in one browser was invisible to all other browsers. This caused:</p>
+<ul>
+  <li>Different browsers showing different user lists and user counts</li>
+  <li>Missing admin accounts in some browsers</li>
+  <li>SIP extension assignments not syncing across browsers</li>
+  <li>No way to know who is currently logged in across the system</li>
+</ul>
+
+<p><strong>Root cause:</strong> <code>localStorage</code> is per-browser, per-origin storage. There is no synchronization mechanism between browsers. The <code>DEFAULT_USERS</code> array in <code>AuthContext.jsx</code> only provided initial seed data &mdash; any subsequent changes were local to that browser.</p>
+
+<p><strong>Fix:</strong> Complete migration from localStorage to a shared PostgreSQL <code>ws_users</code> table. All browsers now read from and write to the same database.</p>
+
+<p><strong>Database schema:</strong></p>
+<pre><code>CREATE TABLE ws_users (
+    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    name            TEXT NOT NULL,
+    email           TEXT NOT NULL UNIQUE,
+    mobile          TEXT,
+    password        TEXT NOT NULL,
+    role            TEXT NOT NULL DEFAULT 'user',
+    twofa           BOOLEAN NOT NULL DEFAULT false,
+    sync_fusion     BOOLEAN NOT NULL DEFAULT true,
+    enabled         BOOLEAN NOT NULL DEFAULT true,
+    sip_extension   TEXT,
+    logged_in_at    TIMESTAMPTZ,
+    created_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at      TIMESTAMPTZ NOT NULL DEFAULT now()
+);</code></pre>
+
+<p><strong>New API actions added to <code>user_api.php</code>:</strong></p>
+<table>
+<thead><tr><th>Action</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td><code>ws_users_list</code></td><td>List all workspace users from PostgreSQL</td></tr>
+<tr><td><code>ws_users_auth</code></td><td>Authenticate email/password, sets <code>logged_in_at</code></td></tr>
+<tr><td><code>ws_users_save</code></td><td>Create or update a user (with duplicate checks)</td></tr>
+<tr><td><code>ws_users_delete</code></td><td>Delete a user (admin account protected)</td></tr>
+<tr><td><code>ws_users_logout</code></td><td>Clear <code>logged_in_at</code> timestamp</td></tr>
+</tbody>
+</table>
+
+<p><strong>Frontend changes:</strong></p>
+<ul>
+  <li><strong>AuthContext.jsx</strong> &mdash; Removed <code>DEFAULT_USERS</code> array and <code>getLocalAccounts()</code>. <code>loginLocal()</code> now calls <code>ws_users_auth</code> API. <code>logout()</code> calls <code>ws_users_logout</code> to clear login timestamp.</li>
+  <li><strong>Login.jsx</strong> &mdash; <code>handleLocalLogin</code> made <code>async</code> to await the API-based authentication.</li>
+  <li><strong>UserManagement.jsx</strong> &mdash; Removed all <code>localStorage</code> read/write. Users loaded via <code>ws_users_list</code> on mount. Save/delete operations use <code>ws_users_save</code>/<code>ws_users_delete</code>. User list auto-refreshes every 10 seconds.</li>
+  <li><strong>STATUS column replaced with Login Duration</strong> &mdash; Instead of showing a static "Active" badge, the column now shows a real-time counter (e.g., "2h 15m", "3m 42s") that updates every second, calculated from the <code>logged_in_at</code> timestamp. Users who are not logged in show "Offline".</li>
+</ul>
+
+<p><strong>Result:</strong> All browsers see the same user list. Login/logout status is tracked server-side. The User Management page shows who is currently logged in and for how long.</p>
+
+<p><strong>Files:</strong></p>
+<ul>
+  <li><code>/var/www/fusionpbx/app/workspace/user_api.php</code> &mdash; 5 new API handlers</li>
+  <li><code>/home/jmallari/workspace/src/auth/AuthContext.jsx</code> &mdash; API-based auth</li>
+  <li><code>/home/jmallari/workspace/src/pages/Login.jsx</code> &mdash; async handler</li>
+  <li><code>/home/jmallari/workspace/src/pages/UserManagement.jsx</code> &mdash; full API migration + login duration</li>
+</ul>
+</div>
+
+<div class="fix-block">
+<h4><i class="fa-solid fa-wrench"></i> Fix 11: Calls Dropping After ~30 Seconds (Kamailio In-Dialog ACK Routing)</h4>
+<p><strong>Problem:</strong> Extension-to-extension calls connected successfully (DTLS handshake completed, audio flowed) but dropped automatically after approximately 30 seconds. Neither party hung up &mdash; FreeSWITCH terminated the call with <code>NORMAL_UNSPECIFIED</code>.</p>
+
+<p><strong>Investigation:</strong></p>
+<ul>
+  <li>Kamailio logs showed repeated <code>cannot forward reply</code> errors every 4 seconds starting ~8 seconds after call answer</li>
+  <li>In-dialog ACK messages had <code>$du = &lt;null&gt;</code> &mdash; Kamailio didn't know where to send them</li>
+  <li>FreeSWITCH retransmitted 200 OK for the callee leg repeatedly because it never received ACK</li>
+  <li>After ~30 seconds of failed retransmissions, FreeSWITCH gave up and sent BYE</li>
+</ul>
+
+<p><strong>Root cause:</strong> The SDP rewrite rule (<code>172.17.0.4</code> &rarr; <code>52.188.199.139</code>) also affected the Contact header in 200 OK replies. When the callee answered, the 200 OK contact contained the public IP <code>52.188.199.139:5160</code>. The caller's browser then sent in-dialog ACK to <code>sip:ext@52.188.199.139:5160</code>. Kamailio's <code>handle_ruri_alias()</code> found no alias parameter in this R-URI, leaving <code>$du = null</code>. The ACK went nowhere, and FreeSWITCH never received it.</p>
+
+<p><strong>Fix:</strong> Added a WS&rarr;FS routing rule in Kamailio's in-dialog section. When a WebSocket client sends an in-dialog request (ACK, BYE, re-INVITE) where the R-URI domain is the public IP (<code>52.188.199.139</code>) or <code>$du</code> is null, Kamailio now explicitly sets <code>$du = sip:172.17.0.4:5160;transport=udp</code> to route the request to FreeSWITCH.</p>
+
+<pre><code># WS->FS: if R-URI points to public IP (from Contact rewrite), fix to internal FS
+if ($rd == "52.188.199.139" || $du == $null) {
+    if (src_ip != "172.17.0.4") {
+        $du = "sip:172.17.0.4:5160;transport=udp";
+    }
+}</code></pre>
+
+<p><strong>Result:</strong> Calls now stay connected indefinitely. ACKs reach FreeSWITCH, no more retransmission timeouts. Tested with sustained calls &mdash; no drops.</p>
+<p><strong>File:</strong> <code>/etc/kamailio/kamailio.cfg</code> (in-dialog routing section, line ~115)</p>
+</div>
+
+<div class="fix-block">
+<h4><i class="fa-solid fa-wrench"></i> Fix 12: Dashboard "Available" Badge Doesn't Reflect Call State</h4>
+<p><strong>Problem:</strong> LOGGED IN panel always showed "Available" badge for all registered extensions, even when they were actively on a call. The Active Calls panel showed the call, but the Logged In panel was inconsistent.</p>
+<p><strong>Fix:</strong> Built a <code>busyExts</code> set from the active channels data (both <code>cid_num</code> and <code>dest</code> fields). Extensions in the set display an amber "On a Call" badge with phone icon instead of the green "Available" badge.</p>
+<p><strong>Files:</strong> <code>App.jsx</code> (logic), <code>App.css</code> (added <code>.badge-busy</code> style)</p>
+</div>
+
+<div class="fix-block">
+<h4><i class="fa-solid fa-wrench"></i> Fix 13: SIP Dialer FAB Not Reconnecting After Logout/Login (Stale UA Race Condition)</h4>
+<p><strong>Problem:</strong> After a Kamailio restart (or any event that kills the underlying WebSocket), the SIP dialer FAB stayed red even after the user logged out and logged back in. The user expected a simple logout/login cycle to re-establish the SIP connection, but the FAB remained unregistered.</p>
+
+<p><strong>Investigation:</strong></p>
+<ul>
+  <li>FreeSWITCH showed 2 registrations &mdash; the server side was fine</li>
+  <li>The Dialer.jsx <code>useEffect</code> depends on <code>[sipActive, userEmail]</code> &mdash; logout/login should trigger disconnect then reconnect</li>
+  <li>The <code>disconnect()</code> function sets <code>uaRef.current = null</code> and <code>intentionalRef.current = true</code></li>
+  <li>On login, the effect resets <code>intentionalRef.current = false</code>, fetches SIP config, and calls <code>connect()</code></li>
+  <li>Theoretically correct &mdash; but a race condition between old and new UA objects caused interference</li>
+</ul>
+
+<p><strong>Root cause:</strong> When <code>disconnect()</code> is called, it calls <code>ua.stop()</code> on the old UserAgent. If the underlying WebSocket is dead (Kamailio restarted), <code>ua.stop()</code> may take time to complete or hang while trying to gracefully close a connection that no longer exists. During this time:</p>
+<ol>
+  <li>The old UA's transport eventually fires a <code>'Disconnected'</code> state change event</li>
+  <li>By this point, the login effect has already reset <code>intentionalRef.current = false</code></li>
+  <li>The transport listener checks <code>!intentionalRef.current</code> &mdash; it's <code>false</code> (reset by login), so the guard passes</li>
+  <li>The stale listener calls <code>scheduleReconnect()</code>, which schedules a timer to kill the current UA and create a new one</li>
+  <li>Meanwhile, the login effect's <code>connect()</code> has already created a new, valid UA and registered successfully</li>
+  <li>The stale reconnect timer fires, destroys the working UA, and creates a third UA &mdash; or worse, the two UAs conflict</li>
+</ol>
+
+<p><strong>The same problem affected the Registerer state listeners:</strong> If the old Registerer fired an <code>'Unregistered'</code> or <code>'Terminated'</code> event after login reset <code>intentionalRef</code>, it would trigger re-registration or reconnect logic on a stale object.</p>
+
+<pre><code>// RACE CONDITION TIMELINE:
+// t=0   Logout: disconnect() → intentionalRef = true, ua.stop() starts (async, dead WS)
+// t=0   Login effect: intentionalRef = false, fetch SIP config...
+// t=50  Fetch completes → connect() → new UA created, registered ✓
+// t=200 OLD UA transport fires 'Disconnected'
+//       → intentionalRef is false (reset at t=0)
+//       → scheduleReconnect() runs!
+//       → kills the NEW working UA ✗</code></pre>
+
+<p><strong>Fix:</strong> Three changes to <code>Dialer.jsx</code>:</p>
+<ol>
+  <li><strong>UA identity check on transport listener:</strong> Added <code>uaRef.current === ua</code> guard to the transport <code>stateChange</code> listener. Each listener now captures the UA it was created for in its closure. If the event comes from a stale UA that is no longer the current one, it is silently ignored.</li>
+  <li><strong>UA identity check on Registerer listeners:</strong> Same <code>uaRef.current === ua</code> guard added to both <code>'Unregistered'</code> and <code>'Terminated'</code> handlers. Prevents stale Registerer events from triggering reconnect logic on the new UA.</li>
+  <li><strong>Force-close dead WebSocket in disconnect():</strong> Before calling <code>ua.stop()</code>, the code now nulls <code>uaRef.current</code> first (preventing race conditions) and force-closes the underlying WebSocket via <code>ua.transport._ws.close()</code>. This ensures <code>stop()</code> doesn't hang on a dead connection.</li>
+</ol>
+
+<pre><code>// FIX 1: Transport listener — only react to events from the CURRENT UA
+ua.transport.stateChange.addListener(tState => {
+  if (tState === 'Disconnected' && !intentionalRef.current && uaRef.current === ua) {
+    // Only reconnect if this is still the active UA
+    scheduleReconnect()
+  }
+})
+
+// FIX 2: Registerer listeners — same guard
+registerer.stateChange.addListener(state => {
+  if (state === 'Unregistered') {
+    if (!intentionalRef.current && uaRef.current === ua) { /* re-register */ }
+  } else if (state === 'Terminated') {
+    if (!intentionalRef.current && uaRef.current === ua) { /* reconnect */ }
+  }
+})
+
+// FIX 3: Force-close dead WebSocket before stop()
+function disconnect() {
+  intentionalRef.current = true
+  if (uaRef.current) {
+    const oldUa = uaRef.current
+    uaRef.current = null  // null ref FIRST — new connect() won't be blocked
+    try { oldUa.transport._ws.close() } catch {} // force-kill dead WS
+    oldUa.stop().catch(() => {})  // async cleanup, won't interfere
+  }
+}</code></pre>
+
+<p><strong>Why <code>uaRef.current === ua</code> works:</strong> Each call to <code>connect()</code> creates a new <code>UserAgent</code> object. The transport and registerer listeners are closures that capture the <code>ua</code> variable from their creation scope. When a new UA is created, the old listeners still reference the old <code>ua</code> object. By comparing <code>uaRef.current</code> (which points to the newest UA) with the captured <code>ua</code>, stale listeners are effectively disabled without needing to remove them.</p>
+
+<p><strong>Result:</strong> Logout followed by login now reliably reconnects the SIP dialer, even after Kamailio restarts or network disruptions. The FAB turns green on the first login attempt. No more stale UA interference.</p>
+<p><strong>File:</strong> <code>/home/jmallari/workspace/src/components/Dialer.jsx</code></p>
+</div>
+
+<div class="fix-block">
+<h4><i class="fa-solid fa-wrench"></i> Fix 14: Active Calls Panel Showing Individual Channels Instead of Paired Calls</h4>
+
+<p><strong>Problem:</strong> The Active Calls panel displayed each FreeSWITCH channel as a separate row. A single call between two extensions showed as 6 entries (3 stale call sessions &times; 2 legs each) instead of showing paired calls as "Caller &rarr; Callee".</p>
+
+<p><strong>Root cause:</strong> FreeSWITCH uses two channels per call &mdash; one inbound (caller) and one outbound (callee). Both share the same <code>call_uuid</code> but have unique channel <code>uuid</code>s. The frontend deduplicated by <code>ch.uuid</code> (unique per channel), so every channel appeared as a separate entry. Additionally, the API returned raw channel data without any pairing logic.</p>
+
+<p><strong>Investigation:</strong> Running <code>fs_cli -x "show channels"</code> showed 6 channels (3 calls &times; 2 legs). Two of the calls were zombie channels from earlier sessions that never got properly hung up. The <code>call_uuid</code> field was the key to grouping legs into pairs.</p>
+
+<p><strong>Fix (2 files):</strong></p>
+
+<p><strong>Backend (<code>user_api.php</code>):</strong></p>
+<ul>
+  <li>Group raw channels by <code>call_uuid</code> to pair inbound (caller) and outbound (callee) legs</li>
+  <li>Return a new <code>call_pairs</code> array with: <code>caller_name</code>, <code>caller_ext</code>, <code>callee_name</code>, <code>callee_ext</code>, <code>callstate</code>, <code>created_epoch</code></li>
+  <li>Look up friendly names from <code>v_extensions.effective_caller_id_name</code></li>
+  <li><code>active_calls</code> count now uses <code>count($call_pairs)</code> instead of <code>floor(channels/2)</code></li>
+</ul>
+
+<p><strong>Frontend (<code>App.jsx</code>):</strong></p>
+<ul>
+  <li>Replaced raw channel deduplication with server-side <code>call_pairs</code></li>
+  <li>Each row now displays: <code>Caller Name &rarr; Callee Name</code> with extensions below</li>
+  <li>Added live call duration in <code>HH:MM:SS</code> format, calculated from <code>created_epoch</code></li>
+  <li><code>busyExts</code> set now built from <code>call_pairs</code> (caller_ext + callee_ext)</li>
+</ul>
+
+<pre><code>// Backend: Group channels by call_uuid
+$by_call = [];
+foreach ($channels as $ch) {
+    $cid = $ch['call_uuid'] ?? $ch['uuid'];
+    $by_call[$cid][] = $ch;
+}
+// Each group = one call, inbound leg = caller, outbound = callee</code></pre>
+
+<pre><code>// Frontend: Display paired calls with duration
+{callPairs.map((cp, i) =&gt; {
+  const dur = cp.created_epoch ? Math.floor(Date.now()/1000) - cp.created_epoch : 0
+  const hh = String(Math.floor(dur / 3600)).padStart(2, '0')
+  const mm = String(Math.floor((dur % 3600) / 60)).padStart(2, '0')
+  const ss = String(dur % 60).padStart(2, '0')
+  return (
+    &lt;div className="live-row"&gt;
+      {cp.caller_name} &rarr; {cp.callee_name}
+      {cp.caller_ext} &rarr; {cp.callee_ext}     (Duration: {hh}:{mm}:{ss})
+    &lt;/div&gt;
+  )
+})}</code></pre>
+
+<p><strong>Result:</strong> Active Calls panel now shows one row per call with "Don Legion &rarr; Anthony Logronio" format, extension numbers, and live duration counter. Zombie channels from stale calls were cleaned up with <code>uuid_kill</code>.</p>
+<p><strong>Files:</strong> <code>user_api.php</code> (channel pairing logic), <code>App.jsx</code> (call_pairs rendering + duration)</p>
+</div>
+
+<div class="fix-block">
+<h4><i class="fa-solid fa-wrench"></i> Fix 15: Zombie Channels &mdash; No media_timeout on FreeSWITCH Internal Profile</h4>
+
+<p><strong>Problem:</strong> When the WebRTC audio path died (browser ICE/DTLS timeout or network interruption), FreeSWITCH kept both channel legs alive indefinitely as &ldquo;zombie channels.&rdquo; The Active Calls panel showed stale calls that no longer had audio. Subsequent SIP registrations from the same extensions entered reconnect loops.</p>
+
+<p><strong>Root cause:</strong> The FreeSWITCH internal SIP profile had no <code>media_timeout</code> configured. Without this setting, FreeSWITCH has no mechanism to detect that RTP (audio) has stopped flowing. When the browser-side WebRTC connection drops, the browser may not send a proper SIP BYE &mdash; leaving FreeSWITCH holding onto both channel legs forever.</p>
+
+<p><strong>Chain of events observed:</strong></p>
+<ul>
+  <li>Browser WebRTC audio path dies (ICE/DTLS timeout)</li>
+  <li>No SIP BYE sent &mdash; FreeSWITCH keeps channels alive as zombies</li>
+  <li>Dashboard shows stale &ldquo;active calls&rdquo; with incrementing duration</li>
+  <li>Zombie channels tied to extensions cause registration contention</li>
+  <li>Browsers enter WebSocket reconnect loops (cycling through TCP ports)</li>
+  <li>Manual <code>uuid_kill</code> required to clear zombie channels</li>
+</ul>
+
+<p><strong>Fix:</strong> Set <code>media_timeout = 90</code> on the FreeSWITCH internal SIP profile via <code>v_sip_profile_settings</code> in PostgreSQL. This tells FreeSWITCH to automatically terminate any call that receives no RTP packets for 90 seconds.</p>
+
+<pre><code>-- Update media_timeout from 300 (default, previously inactive) to 90 seconds
+UPDATE v_sip_profile_settings
+SET sip_profile_setting_value = '90'
+WHERE sip_profile_setting_uuid = 'd0071867-68a1-4658-9441-5170c2e5e90e';
+
+-- Apply: clear cache and restart profile
+sudo rm -f /var/cache/fusionpbx/sip_profile.*
+fs_cli -x "sofia profile internal restart"</code></pre>
+
+<p><strong>Why 90 seconds is safe:</strong></p>
+<ul>
+  <li>WebRTC RTP keepalives flow every ~20&ndash;30 seconds</li>
+  <li>90s = 3&ndash;4 missed keepalives before timeout &mdash; ample margin for brief network hiccups</li>
+  <li>Active calls with flowing audio are completely unaffected</li>
+  <li>Industry standard range is 60&ndash;300 seconds; 90s is well within normal</li>
+</ul>
+
+<p><strong>Result:</strong> FreeSWITCH now auto-terminates calls after 90 seconds of silence. No more zombie channels. Dashboard Active Calls panel stays accurate. Registration contention eliminated.</p>
+<p><strong>Files:</strong> <code>v_sip_profile_settings</code> (PostgreSQL &mdash; media_timeout = 90)</p>
+</div>
+
+<div class="fix-card">
+<h4><i class="fa-solid fa-wrench"></i> Fix 16: Ghost SIP Registrations After Logout</h4>
+<p><strong>Problem:</strong> After logging out of the Workspace app, the browser kept SIP registrations alive in FreeSWITCH. The User Management page showed green SIP dots for users who had logged out. Ghost registrations persisted until the browser tab was closed.</p>
+<p><strong>Root cause (3 issues):</strong></p>
+<ul>
+  <li><strong>Logout disconnect bypassed:</strong> The <code>disconnect()</code> function only ran when <code>sipActive</code> was true. If the dialer panel was closed (<code>sipActive=false</code>), logout set <code>user=null</code> but the effect returned early before reaching the disconnect check.</li>
+  <li><strong>Unregister race condition:</strong> <code>disconnect()</code> called <code>registerer.unregister()</code> then immediately closed the WebSocket via <code>ua.stop()</code>. The SIP REGISTER Expires: 0 message never reached FreeSWITCH because the WebSocket was killed before the message was sent.</li>
+  <li><strong>No browser close handler:</strong> Closing or refreshing the browser tab did not trigger any SIP unregistration. The registration expired naturally after 600 seconds (10 minutes).</li>
+</ul>
+<p><strong>Fix (4 changes to Dialer.jsx):</strong></p>
+<ul>
+  <li><strong>Always disconnect on logout:</strong> Moved <code>!userEmail</code> check before <code>!sipActive</code> check in the SIP useEffect. Disconnect now fires on user logout regardless of dialer state.</li>
+  <li><strong>500ms teardown delay:</strong> <code>disconnect()</code> captures the old UA/registerer by value, clears refs immediately (so new connects aren't blocked), then delays WebSocket close by 500ms to allow the unregister message to reach FreeSWITCH.</li>
+  <li><strong><code>beforeunload</code> handler:</strong> Added <code>window.addEventListener('beforeunload', ...)</code> that calls <code>registerer.unregister()</code> and <code>ua.stop()</code> when the browser tab is closed or refreshed.</li>
+  <li><strong>Registration expiry reduced:</strong> Changed <code>Registerer({ expires: 600 })</code> to <code>expires: 120</code> (2 minutes). Ghost registrations now auto-expire in 2 minutes instead of 10.</li>
+</ul>
+<p><strong>Full reconnect on failure:</strong> Changed the <code>Unregistered</code> state handler from re-registering on the same (possibly poisoned) registerer to calling <code>scheduleReconnect()</code> which tears down everything and creates a fresh UA + registerer.</p>
+<p><strong>Result:</strong> SIP registrations are properly cleaned up on logout, tab close, and tab refresh. Ghost registrations no longer appear. Worst case (browser crash), registrations auto-expire in 2 minutes.</p>
+<p><strong>Files:</strong> <code>Dialer.jsx</code> (disconnect refactor, beforeunload, expires: 120, full reconnect on Unregistered)</p>
+</div>
+
+<div class="fix-card">
+<h4><i class="fa-solid fa-wrench"></i> Fix 17: Kick User Admin Tool</h4>
+<p><strong>Problem:</strong> When a user's SIP registration became stale (ghost registration) or their login state was inconsistent, the only way to fix it was to manually run <code>fs_cli</code> commands and PostgreSQL queries on the server.</p>
+<p><strong>Fix:</strong> Added a <strong>Kick User</strong> button to the User Management page, positioned between the password reset and delete buttons. Clicking it opens a confirmation modal that shows what will happen:</p>
+<ul>
+  <li>Flush the user's SIP registration from FreeSWITCH (<code>sofia profile internal flush_inbound_reg</code>)</li>
+  <li>Clear the user's <code>logged_in_at</code> timestamp in <code>ws_users</code></li>
+</ul>
+<p><strong>Backend:</strong> New <code>kick_user</code> API action in <code>user_api.php</code>. Accepts user <code>id</code> (UUID-validated), looks up <code>sip_extension</code>, flushes registration, clears login state. Returns <code>{ ok, flushed, extension }</code>.</p>
+<p><strong>Frontend:</strong> Orange plug-circle-xmark icon button. Confirmation modal with warning-style UI. Shows extension number and explains consequences. User must log in again after being kicked.</p>
+<p><strong>Result:</strong> Admins can fix stale SIP/login states with one click instead of SSH + CLI commands.</p>
+<p><strong>Files:</strong> <code>user_api.php</code> (kick_user action), <code>UserManagement.jsx</code> (button + modal + handler), <code>UserManagement.css</code> (kick button + warning styles)</p>
+</div>
+
+<div class="fix-card">
+<h4><i class="fa-solid fa-wrench"></i> Fix 18: User Creation Boolean Type Error</h4>
+<p><strong>Problem:</strong> Creating a new user via the Add User form returned "Unexpected token '&lt;' ... is not valid JSON" error.</p>
+<p><strong>Root cause:</strong> PHP booleans (<code>false</code>) were passed directly to PostgreSQL prepared statements for <code>twofa</code>, <code>sync_fusion</code>, and <code>enabled</code> columns. PHP <code>false</code> becomes an empty string <code>""</code>, which PostgreSQL rejects as invalid boolean syntax (<code>SQLSTATE 22P02</code>). The resulting PHP fatal error returned HTML instead of JSON.</p>
+<p><strong>Fix:</strong> Cast all boolean parameters to PostgreSQL-compatible strings: <code>$utwofa ? 't' : 'f'</code> in both INSERT and UPDATE queries in the <code>ws_users_save</code> action.</p>
+<p><strong>Result:</strong> User creation and updates work correctly with all boolean fields.</p>
+<p><strong>Files:</strong> <code>user_api.php</code> (ws_users_save boolean casting)</p>
+</div>
+
+<div class="fix-card">
+<h4><i class="fa-solid fa-wrench"></i> Fix 19: Voicemail Auto-Provisioning</h4>
+<p><strong>Problem:</strong> Extensions created without voicemail boxes. Calls to offline users dropped instead of going to voicemail.</p>
+<p><strong>Root cause:</strong> No voicemail creation logic in user provisioning. The <code>v_voicemails</code> table was empty (0 records). No forwarding destinations were configured on any extension.</p>
+<p><strong>Fix:</strong> Added "Create Voicemail" toggle (default ON) to Add/Edit User modal. When enabled, <code>sip_provision</code> and <code>sip_assign</code> API actions now create <code>v_voicemails</code> record (PIN=extension, email notifications, attach file) and set <code>v_extensions</code> forwarding: <code>forward_user_not_registered</code>, <code>forward_no_answer</code>, and <code>forward_busy</code> all route to <code>*99{ext}</code> (voicemail). The <code>ws_users_list</code> API now returns <code>has_voicemail</code> by joining <code>v_voicemails</code> so the toggle reflects saved state on edit.</p>
+<p><strong>Result:</strong> All 5 extensions (1002, 1006, 1007, 1008, 1009) now have voicemail boxes with forwarding configured.</p>
+<p><strong>Files:</strong> <code>user_api.php</code> (sip_provision, sip_assign, ws_users_list), <code>UserManagement.jsx</code> (createVoicemail toggle)</p>
+</div>
+
+<div class="fix-card">
+<h4><i class="fa-solid fa-wrench"></i> Fix 20: FusionPBX Sync Password Required on Update</h4>
+<p><strong>Problem:</strong> Editing an existing user with "Sync account to FusionPBX" ON failed with "FusionPBX sync failed: Password is required" even though password field says "blank = keep current".</p>
+<p><strong>Root cause:</strong> The create/update action in <code>user_api.php</code> always required a password: <code>if (!$password)</code> blocked both create AND update.</p>
+<p><strong>Fix:</strong> Changed check to <code>if ($action === 'create' &amp;&amp; !$password)</code> so only new accounts require password. For updates, if password is blank, the UPDATE query skips the password column entirely (only updates username, email, name).</p>
+<p><strong>Result:</strong> Users can now be edited (name, role, voicemail toggle, etc.) without being forced to set a new password.</p>
+<p><strong>Files:</strong> <code>user_api.php</code> (create/update action conditional password handling)</p>
+</div>
+
+<div class="fix-card">
+<h4><i class="fa-solid fa-wrench"></i> Fix 21: Navigation Label Updates</h4>
+<p><strong>Change:</strong> Renamed sidebar nav items: "Users" to "Telephony", "Telephony Services" to "Telephony Mockup".</p>
+<p><strong>Files:</strong> <code>App.jsx</code> (NAV_ITEMS, activeNav state, render conditions)</p>
+</div>
+
+<div class="fix-card">
+<h4><i class="fa-solid fa-palette"></i> Fix 22: Status Color System on Telephony Page</h4>
+<p><strong>Problem:</strong> The SIP registration dots on the Telephony (User Management) page only showed green (registered) or red (offline), with no indication of the user's current profile status such as Busy, Break, or Do Not Disturb.</p>
+<p><strong>Fix:</strong> The SIP registration dots now reflect the user's profile status with distinct colors:</p>
+<ul>
+  <li><i class="fa-solid fa-circle" style="color:#10b981;font-size:.7rem"></i> <strong>Available</strong> &mdash; green (<code>#10b981</code>)</li>
+  <li><i class="fa-solid fa-circle" style="color:#fb923c;font-size:.7rem"></i> <strong>Busy</strong> &mdash; orange (<code>#fb923c</code>)</li>
+  <li><i class="fa-solid fa-circle" style="color:#f59e0b;font-size:.7rem"></i> <strong>Break</strong> &mdash; amber (<code>#f59e0b</code>)</li>
+  <li><i class="fa-solid fa-circle" style="color:#a855f7;font-size:.7rem"></i> <strong>DND</strong> &mdash; purple (<code>#a855f7</code>)</li>
+  <li><i class="fa-solid fa-circle" style="color:#ef4444;font-size:.7rem"></i> <strong>Offline</strong> &mdash; red (existing)</li>
+</ul>
+<p>Status data comes from the <code>ws_users.user_status</code> column, included in the <code>ws_users_list</code> API response.</p>
+<p><strong>Result:</strong> At a glance, admins can see which users are available, busy, on break, or in DND mode directly from the registration dot color.</p>
+<p><strong>Files:</strong> <code>UserManagement.jsx</code> (status-based dot class logic), <code>UserManagement.css</code> (<code>.um-reg-busy</code>, <code>.um-reg-break</code>, <code>.um-reg-dnd</code> classes), <code>user_api.php</code> (<code>user_status</code> in <code>ws_users_list</code> response)</p>
+</div>
+
+<div class="fix-card">
+<h4><i class="fa-solid fa-comment-dots"></i> Fix 23: Status Tooltips</h4>
+<p><strong>Problem:</strong> Hovering over a SIP registration dot provided no information about the user's current status. Admins had to open the user profile to check.</p>
+<p><strong>Fix:</strong> Hovering over a SIP registration dot now shows a tooltip with the status label (e.g., "Available", "On Break", "Do Not Disturb"). Implemented using a CSS <code>::after</code> pseudo-element with a tooltip arrow for a clean, native-looking appearance.</p>
+<ul>
+  <li><code>.um-tip-wrap</code> &mdash; wrapper with <code>position: relative</code> to anchor the tooltip</li>
+  <li><code>.um-tip</code> &mdash; absolute-positioned tooltip label, hidden by default, shown on hover</li>
+  <li><code>.um-tip::after</code> &mdash; CSS arrow pointing toward the dot</li>
+</ul>
+<p><strong>Result:</strong> Quick status identification on hover without opening any modal or profile view.</p>
+<p><strong>Files:</strong> <code>UserManagement.jsx</code> (tooltip markup around registration dot), <code>UserManagement.css</code> (<code>.um-tip-wrap</code>, <code>.um-tip</code>, <code>.um-tip::after</code> styles)</p>
+</div>
+
+<div class="fix-card">
+<h4><i class="fa-solid fa-arrows-rotate"></i> Fix 24: Auto-Refresh Removal &amp; Event-Driven Updates</h4>
+<p><strong>Problem:</strong> The Telephony page polled the user list every 10 seconds using <code>setInterval</code>. This caused the screen to flash/flicker on each refresh as the entire user table re-rendered, creating a poor user experience.</p>
+<p><strong>Root cause:</strong> Polling-based refresh re-fetches and re-renders the full user list on a fixed timer, regardless of whether any data changed. The visual flicker was disruptive, especially when editing or viewing users.</p>
+<p><strong>Fix:</strong> Removed the 10-second <code>setInterval</code> polling entirely. Replaced with an event-driven refresh model:</p>
+<ul>
+  <li><strong>Dispatch:</strong> <code>UserProfile</code> dispatches a <code>profile-updated</code> custom DOM event when the user saves changes: <code>window.dispatchEvent(new Event('profile-updated'))</code></li>
+  <li><strong>Listen:</strong> The Telephony page listens for this event and immediately refreshes the user list: <code>window.addEventListener('profile-updated', loadUsers)</code></li>
+</ul>
+<p><strong>Result:</strong> No more screen flashing. The user list only refreshes when actual changes are made (profile save), providing a smooth, responsive experience. Network requests reduced from ~6/minute to only on-demand.</p>
+<p><strong>Files:</strong> <code>UserManagement.jsx</code> (removed <code>setInterval</code>, added <code>profile-updated</code> event listener), <code>UserProfile.jsx</code> (<code>window.dispatchEvent(new Event('profile-updated'))</code> on save)</p>
+</div>
+
+<!-- ── 8. FILES CHANGED ── -->
+<h2><i class="fa-solid fa-file-pen"></i> 8. Files Changed</h2>
+
+<ul class="file-list">
+  <li>
+    <i class="fa-solid fa-file-code"></i>
+    <code>/var/www/fusionpbx/app/workspace/user_api.php</code><br>
+    Added the <code>live_status</code> action handler (~100 lines). Queries PostgreSQL for extensions, gateways, queues, and tiers. Executes <code>fs_cli</code> commands for registrations, channels, gateway state, profile stats, and queue members. Added <code>live_status</code> to <code>$_ch_actions</code> exemption array. Fixed boolean comparisons, gateway state regex, and queue_enabled column. Added <code>call_pairs</code> grouping &mdash; channels paired by <code>call_uuid</code> with caller/callee names, extensions, and <code>created_epoch</code>. Added <code>profile_get</code> and <code>profile_save</code> API actions. Added voicemail creation in <code>sip_provision</code> and <code>sip_assign</code>. Updated <code>ws_users_list</code> to include <code>has_voicemail</code>. Fixed password-required on update. Added <code>user_status</code> column to <code>ws_users</code>.
+  </li>
+  <li>
+    <i class="fa-solid fa-file-code"></i>
+    <code>/home/jmallari/workspace/src/App.jsx</code><br>
+    Replaced static <code>DashboardHome</code> with live data-fetching version. Added <code>SYNC_URL</code>, <code>SYNC_TOKEN</code>, <code>avatarColor()</code>, and <code>initials()</code>. Implemented <code>useEffect</code>/<code>setInterval</code> polling with <code>fetchLive()</code>. Renders four live panels. Polling interval: 2000ms (testing). Added <code>busyExts</code> set to show "On a Call" vs "Available" badge per extension. Active Calls now uses server-side <code>call_pairs</code> with caller &rarr; callee display and live <code>HH:MM:SS</code> duration. Added UserProfile modal integration. Renamed nav items. Profile opens from avatar click.
+  </li>
+  <li>
+    <i class="fa-solid fa-file-code"></i>
+    <code>/home/jmallari/workspace/src/App.css</code><br>
+    Added <code>.trunk-offline</code>, <code>.badge-offline</code>, and <code>.badge-busy</code> (amber "On a Call") styles.
+  </li>
+  <li>
+    <i class="fa-solid fa-file-code"></i>
+    <code>/etc/kamailio/kamailio.cfg</code><br>
+    Changed <code>keepalive_timeout</code> from <code>30</code> to <code>120</code> seconds in the <code>websocket</code> module parameters. Prevents Kamailio from closing browser WebSocket connections prematurely.
+  </li>
+  <li>
+    <i class="fa-solid fa-file-code"></i>
+    <code>/home/jmallari/workspace/src/main.jsx</code><br>
+    Removed <code>&lt;StrictMode&gt;</code> wrapper. Prevents React from double-mounting components, which was destroying the SIP WebSocket connection on every render cycle.
+  </li>
+  <li>
+    <i class="fa-solid fa-file-code"></i>
+    <code>/home/jmallari/workspace/src/components/Dialer.jsx</code><br>
+    Reverted debounced cleanup and window singleton attempts. Restored original simple <code>useEffect</code> with direct <code>disconnect()</code> cleanup &mdash; works correctly now that StrictMode is removed. Added <code>userEmail</code> dependency to SIP effect for proper logout/login reconnect cycle. Fixed stale UA race condition: transport and registerer listeners now check <code>uaRef.current === ua</code> to ignore events from old UserAgents. <code>disconnect()</code> force-closes dead WebSockets before calling <code>ua.stop()</code>. Fix 16: Refactored <code>disconnect()</code> to capture old UA/registerer by value with 500ms teardown delay. Added <code>beforeunload</code> handler for tab close/refresh. Reduced registration expiry from 600s to 120s. Logout disconnect fires regardless of <code>sipActive</code> state. <code>Unregistered</code> state triggers full <code>scheduleReconnect()</code> instead of re-registering on same registerer.
+  </li>
+  <li>
+    <i class="fa-solid fa-file-code"></i>
+    <code>/home/jmallari/workspace/src/auth/AuthContext.jsx</code><br>
+    Removed <code>DEFAULT_USERS</code>, <code>USERS_KEY</code>, <code>getLocalAccounts()</code>. Replaced <code>loginLocal()</code> with API-based auth via <code>ws_users_auth</code>. Added <code>ws_users_logout</code> call on logout. No more localStorage dependency. Added <code>updateUser()</code> function for profile saves.
+  </li>
+  <li>
+    <i class="fa-solid fa-file-code"></i>
+    <code>/home/jmallari/workspace/src/pages/Login.jsx</code><br>
+    Made <code>handleLocalLogin</code> <code>async</code> to support the Promise-based <code>loginLocal()</code>.
+  </li>
+  <li>
+    <i class="fa-solid fa-file-code"></i>
+    <code>/home/jmallari/workspace/src/pages/UserManagement.jsx</code><br>
+    Replaced all localStorage CRUD with <code>ws_users_list</code>, <code>ws_users_save</code>, <code>ws_users_delete</code> API calls. Added <code>LoginDuration</code> component showing real-time login time. Auto-refreshes user list every 10 seconds. Removed <code>USERS_KEY</code> and <code>persist()</code>. Fix 17: Added Kick User button (flush SIP + clear login), confirmation modal, and <code>handleKickUser()</code> handler. Added <code>createVoicemail</code> toggle. Password label/placeholder shows "blank = keep current" on edit.
+  </li>
+  <li>
+    <i class="fa-solid fa-database"></i>
+    <code>v_sip_profile_settings</code> (PostgreSQL)<br>
+    Set <code>media_timeout = 90</code> on the FreeSWITCH internal SIP profile. Auto-terminates calls with no RTP for 90 seconds, preventing zombie channels.
+  </li>
+  <li>
+    <i class="fa-solid fa-file-code"></i>
+    <code>/home/jmallari/workspace/src/components/UserProfile.jsx</code> and <code>UserProfile.css</code><br>
+    New component: User Profile modal with 6 tabs (Identity, Telephony, Forwarding, Voicemail, DIDs, Security). Reads/writes profile data via <code>profile_get</code>/<code>profile_save</code> API.
+  </li>
+</ul>
+
+<!-- ── 9. POLLING INTERVAL ── -->
+<h2><i class="fa-solid fa-clock"></i> 9. Polling Interval Configuration</h2>
+
+<h3>9.1 Current Setting</h3>
+<table>
+<thead><tr><th>Parameter</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td><strong>File</strong></td><td><code>/home/jmallari/workspace/src/App.jsx</code></td></tr>
+<tr><td><strong>Line</strong></td><td>76</td></tr>
+<tr><td><strong>Current interval</strong></td><td><code>2000</code> (2 seconds &mdash; testing)</td></tr>
+<tr><td><strong>Production interval</strong></td><td><code>5000</code> (5 seconds)</td></tr>
+<tr><td><strong>Comment marker</strong></td><td><code>// TESTING: 2000ms polling (change to 5000 for production)</code></td></tr>
+</tbody>
+</table>
+
+<h3>9.2 Step-by-Step: Change to Production (5 seconds)</h3>
+<ol>
+  <li>Open <code>/home/jmallari/workspace/src/App.jsx</code></li>
+  <li>Go to line 76</li>
+  <li>Find: <code>setInterval(fetchLive, 2000)</code></li>
+  <li>Change to: <code>setInterval(fetchLive, 5000)</code></li>
+  <li>Update the comment on line 75 from <code>// TESTING: 2000ms polling (change to 5000 for production)</code> to <code>// PRODUCTION: 5000ms polling</code></li>
+  <li>Save &mdash; Vite hot-reloads automatically, no restart needed</li>
+</ol>
+
+<h3>9.3 Recommended Intervals</h3>
+<table>
+<thead><tr><th>User Count</th><th>Interval</th><th>Requests/sec (50 users)</th></tr></thead>
+<tbody>
+<tr><td>1-10 (testing)</td><td>2 seconds</td><td>5 req/s</td></tr>
+<tr style="background:#dcfce7;font-weight:600"><td>10-50 (production)</td><td>5 seconds</td><td>10 req/s</td></tr>
+<tr><td>50-100</td><td>5-10 seconds + server cache</td><td>5-10 req/s</td></tr>
+<tr><td>100+</td><td>WebSocket push</td><td>0 (server-initiated)</td></tr>
+</tbody>
+</table>
+
+<!-- ── 10. CHANGELOG ── -->
+<h2><i class="fa-solid fa-clock-rotate-left"></i> 10. Changelog</h2>
+
+<table>
+<thead><tr><th>Version</th><th>Date</th><th>Changes</th></tr></thead>
+<tbody>
+<tr>
+  <td><span class="badge badge-green">v2.2</span></td>
+  <td>March 8, 2026</td>
+  <td>Fix 22: Status color system on Telephony page &mdash; SIP registration dots now reflect user profile status (Available/Busy/Break/DND) with distinct colors. Fix 23: Status tooltips &mdash; hover over registration dot shows status label via CSS pseudo-element tooltip. Fix 24: Removed 10-second auto-refresh polling that caused screen flashing; replaced with event-driven updates using <code>profile-updated</code> custom DOM event.</td>
+</tr>
+<tr>
+  <td><span class="badge badge-blue">v2.1</span></td>
+  <td>March 8, 2026</td>
+  <td>Fix 19: Voicemail auto-provisioning &mdash; Create Voicemail toggle auto-creates <code>v_voicemails</code> + sets forwarding to <code>*99{ext}</code> for busy/no-answer/not-registered. Fix 20: Password no longer required when editing existing FusionPBX users. Fix 21: Nav labels updated (Users &rarr; Telephony, Telephony Services &rarr; Telephony Mockup). New Feature: User Profile modal &mdash; 6-tab profile accessible from avatar click with identity/status, telephony settings, call forwarding, voicemail config, DID list, and password management.</td>
+</tr>
+<tr>
+  <td><span class="badge badge-blue">v2.0</span></td>
+  <td>March 8, 2026</td>
+  <td>Fix 16: Ghost SIP registration prevention &mdash; logout now properly unregisters SIP (500ms teardown delay, <code>beforeunload</code> handler, registration expiry reduced from 600s to 120s, full reconnect on Unregistered state). Fix 17: Kick User admin tool &mdash; one-click SIP flush + login state clear from User Management page. Fix 18: User creation boolean type error &mdash; PHP booleans cast to PostgreSQL-compatible <code>'t'/'f'</code> strings.</td>
+</tr>
+<tr>
+  <td><span class="badge badge-blue">v1.9</span></td>
+  <td>March 8, 2026</td>
+  <td>Added Fix 15: Set <code>media_timeout = 90</code> on FreeSWITCH internal SIP profile. Root cause of zombie channels &mdash; when WebRTC audio path died, FreeSWITCH had no timeout to detect dead media. Channels persisted indefinitely, causing stale Active Calls and registration contention. 90-second timeout auto-terminates dead calls safely.</td>
+</tr>
+<tr>
+  <td><span class="badge badge-blue">v1.8</span></td>
+  <td>March 8, 2026</td>
+  <td>Added Fix 14: Active Calls panel now shows paired calls (Caller &rarr; Callee) instead of individual channels. Backend groups channels by <code>call_uuid</code> into <code>call_pairs</code> with friendly names and <code>created_epoch</code>. Frontend displays caller &rarr; callee with live <code>HH:MM:SS</code> duration counter.</td>
+</tr>
+<tr>
+  <td><span class="badge badge-blue">v1.7</span></td>
+  <td>March 8, 2026</td>
+  <td>Added Fix 13: SIP dialer FAB not reconnecting after logout/login &mdash; stale UA transport/registerer listeners fired after <code>intentionalRef</code> was reset, triggering spurious reconnects that killed the new working UA. Fixed with <code>uaRef.current === ua</code> closure guards and force-close of dead WebSockets in <code>disconnect()</code>.</td>
+</tr>
+<tr>
+  <td><span class="badge badge-blue">v1.6</span></td>
+  <td>March 8, 2026</td>
+  <td>Added Fix 11: Kamailio in-dialog ACK routing &mdash; calls were dropping after ~30s because in-dialog ACKs from WebSocket clients had <code>$du = null</code> (public IP in R-URI after SDP rewrite). Added WS&rarr;FS destination fix. Added Fix 12: Dashboard "Available" badge now shows "On a Call" (amber) when extension is in active channel.</td>
+</tr>
+<tr>
+  <td><span class="badge badge-blue">v1.5</span></td>
+  <td>March 7, 2026</td>
+  <td>Added Fix 10: Migrated user accounts from localStorage to PostgreSQL <code>ws_users</code> table. 5 new API actions. STATUS column replaced with Login Duration counter.</td>
+</tr>
+<tr>
+  <td><span class="badge badge-blue">v1.4</span></td>
+  <td>March 7, 2026</td>
+  <td>Added Fix 8: Documented localStorage user list inconsistency &mdash; each browser has independent user data. Added Fix 9: SIP dialer logout/login reconnect via <code>userEmail</code> dependency.</td>
+</tr>
+<tr>
+  <td><span class="badge badge-blue">v1.3</span></td>
+  <td>March 7, 2026</td>
+  <td>Added Fix 7: Removed React <code>&lt;StrictMode&gt;</code> from <code>main.jsx</code> &mdash; was causing double mount/unmount that destroyed SIP WebSocket connections. Reverted debounce/singleton workarounds in Dialer.jsx. Dialer now registers on first load and stays connected.</td>
+</tr>
+<tr>
+  <td><span class="badge badge-blue">v1.2</span></td>
+  <td>March 7, 2026</td>
+  <td>Added Fix 6: Kamailio WebSocket <code>keepalive_timeout</code> increased from 30s to 120s &mdash; resolved SIP registration drop loop. Added <code>/etc/kamailio/kamailio.cfg</code> to Files Changed.</td>
+</tr>
+<tr>
+  <td><span class="badge badge-blue">v1.1</span></td>
+  <td>March 7, 2026</td>
+  <td>Updated polling interval from 15s to 2s (testing) with documentation on how to change back to 5s for production. Added Section 7: detailed bug fixes with root cause analysis and step-by-step solutions. Added Section 9: polling interval configuration reference. Updated API response to reflect boolean fixes.</td>
+</tr>
+<tr>
+  <td><span class="badge badge-blue">v1.0</span></td>
+  <td>March 7, 2026</td>
+  <td>Initial release &mdash; Live Status Dashboard with real-time polling, four dashboard panels, top-bar badges, stats row.</td>
+</tr>
+</tbody>
+</table>
+
+<footer>
+  <i class="fa-solid fa-book"></i> Workspace Management System &mdash; Live Status Dashboard Documentation &mdash; v2.2
+</footer>
+
+</div>
+</body>
+</html>

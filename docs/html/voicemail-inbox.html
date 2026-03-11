@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voicemail Inbox — Server-Side Voicemail Playback & Management</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, sans-serif; line-height: 1.7; color: #1e293b; background: #f8fafc; padding: 2rem 1rem; }
+        .container { max-width: 960px; margin: 0 auto; background: #fff; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.08); padding: 3rem; }
+        h1 { font-size: 2rem; color: #0f172a; margin-bottom: .25rem; }
+        .subtitle { color: #64748b; font-size: .95rem; margin-bottom: 2rem; border-bottom: 2px solid #e2e8f0; padding-bottom: 1rem; }
+        h2 { font-size: 1.4rem; color: #0f172a; margin: 2.5rem 0 1rem; padding-bottom: .5rem; border-bottom: 1px solid #e2e8f0; }
+        h3 { font-size: 1.1rem; color: #334155; margin: 1.5rem 0 .75rem; }
+        p, li { font-size: .95rem; color: #334155; }
+        p { margin-bottom: .75rem; }
+        ul, ol { margin: .5rem 0 1rem 1.5rem; }
+        li { margin-bottom: .35rem; }
+        code { background: #f1f5f9; color: #be185d; padding: 2px 6px; border-radius: 4px; font-size: .88rem; font-family: 'Fira Code', 'Consolas', monospace; }
+        pre { background: #1e293b; color: #e2e8f0; padding: 1rem 1.25rem; border-radius: 8px; overflow-x: auto; margin: 1rem 0; font-size: .85rem; line-height: 1.6; }
+        pre code { background: none; color: inherit; padding: 0; }
+        table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: .9rem; }
+        th, td { padding: .6rem .75rem; border: 1px solid #e2e8f0; text-align: left; }
+        th { background: #f1f5f9; font-weight: 600; color: #0f172a; }
+        .callout { background: #eff6ff; border-left: 4px solid #3b82f6; padding: 1rem 1.25rem; border-radius: 0 8px 8px 0; margin: 1rem 0; }
+        .callout i { color: #3b82f6; margin-right: .5rem; }
+        .callout-warn { background: #fef3c7; border-left: 4px solid #f59e0b; padding: 1rem 1.25rem; border-radius: 0 8px 8px 0; margin: 1rem 0; }
+        .callout-warn i { color: #f59e0b; margin-right: .5rem; }
+        .badge { display: inline-block; padding: 2px 10px; border-radius: 12px; font-size: .8rem; font-weight: 600; }
+        .badge-green { background: #dcfce7; color: #166534; }
+        .badge-blue { background: #dbeafe; color: #1e40af; }
+        .badge-red { background: #fee2e2; color: #991b1b; }
+        .badge-amber { background: #fef3c7; color: #92400e; }
+        .badge-purple { background: #f3e8ff; color: #6b21a8; }
+        .flow-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 1.25rem; margin: 1rem 0; }
+        .flow-arrow { text-align: center; color: #94a3b8; font-size: 1.2rem; margin: .5rem 0; }
+        .file-list { list-style: none; margin-left: 0; }
+        .file-list li { padding: .4rem 0; border-bottom: 1px solid #f1f5f9; }
+        .file-list li i { color: #64748b; width: 20px; margin-right: .5rem; }
+        .fix-card { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 1.25rem; margin: 1rem 0; }
+        .fix-card h4 { color: #166534; font-size: .95rem; margin-bottom: .5rem; }
+        footer { margin-top: 3rem; padding-top: 1rem; border-top: 2px solid #e2e8f0; text-align: center; color: #94a3b8; font-size: .85rem; }
+    </style>
+</head>
+<body>
+    <div class="container">
+
+        <h1><i class="fa-solid fa-voicemail" style="color: #3b82f6; margin-right: .5rem;"></i> Voicemail Inbox</h1>
+        <p class="subtitle">Server-Side Voicemail Playback & Management &mdash; Version 1.0 | March 8, 2026</p>
+
+        <!-- 1. Overview -->
+        <h2><i class="fa-solid fa-circle-info" style="color: #3b82f6; margin-right: .5rem;"></i> 1. Overview</h2>
+        <p>The VoicemailInbox modal provides users with server-side voicemail management directly within the Workspace app. It gives users full control over their voicemail messages without needing to dial <code>*97</code> or use a separate voicemail client.</p>
+        <ul>
+            <li>Accessible from the User Profile modal's Voicemail tab via the <strong>"Play Voicemail"</strong> button</li>
+            <li>Lists all voicemail messages stored on the FusionPBX/FreeSWITCH server</li>
+            <li>Features include: audio playback, mark read/unread, delete, and view transcriptions</li>
+            <li>Audio is streamed as base64-encoded data directly from the server</li>
+        </ul>
+        <div class="callout">
+            <i class="fa-solid fa-lightbulb"></i>
+            <strong>No phone required.</strong> Users can listen to, manage, and delete voicemail messages entirely from the browser interface.
+        </div>
+
+        <!-- 2. Architecture -->
+        <h2><i class="fa-solid fa-diagram-project" style="color: #3b82f6; margin-right: .5rem;"></i> 2. Architecture</h2>
+        <p>The voicemail inbox follows a straightforward request flow from the UI down to the database and file storage.</p>
+
+        <div class="flow-box">
+            <p style="text-align: center; font-weight: 600; color: #0f172a;">
+                <i class="fa-solid fa-user"></i> User Profile (Voicemail Tab)
+            </p>
+            <div class="flow-arrow"><i class="fa-solid fa-arrow-down"></i></div>
+            <p style="text-align: center; font-weight: 600; color: #0f172a;">
+                <i class="fa-solid fa-hand-pointer"></i> "Play Voicemail" Button
+            </p>
+            <div class="flow-arrow"><i class="fa-solid fa-arrow-down"></i></div>
+            <p style="text-align: center; font-weight: 600; color: #0f172a;">
+                <i class="fa-brands fa-react"></i> VoicemailInbox.jsx &rarr; <code>voicemail_list</code> API
+            </p>
+            <div class="flow-arrow"><i class="fa-solid fa-arrow-down"></i></div>
+            <p style="text-align: center; font-weight: 600; color: #0f172a;">
+                <i class="fa-solid fa-database"></i> PostgreSQL (<code>v_voicemail_messages</code>) &rarr; Message List
+            </p>
+            <div class="flow-arrow"><i class="fa-solid fa-arrow-down"></i></div>
+            <p style="text-align: center; font-weight: 600; color: #0f172a;">
+                <i class="fa-solid fa-music"></i> <code>voicemail_audio</code> API &rarr; Base64 Audio &rarr; HTML5 Audio Playback
+            </p>
+        </div>
+
+        <!-- 3. Features -->
+        <h2><i class="fa-solid fa-list-check" style="color: #3b82f6; margin-right: .5rem;"></i> 3. Features</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Feature</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><i class="fa-solid fa-play"></i> Play / Pause</td>
+                    <td>Click play button to stream voicemail audio. Audio is fetched as a base64 data URI. Click again to pause.</td>
+                </tr>
+                <tr>
+                    <td><i class="fa-solid fa-circle" style="color: #3b82f6; font-size: .6rem;"></i> Unread Indicator</td>
+                    <td>Unread messages have an accent-colored left border and a blue dot next to the caller name.</td>
+                </tr>
+                <tr>
+                    <td><i class="fa-solid fa-envelope-open"></i> Mark Read / Unread</td>
+                    <td>Toggle button to mark messages as read or unread (updates <code>message_status</code> in the database).</td>
+                </tr>
+                <tr>
+                    <td><i class="fa-solid fa-trash-can" style="color: #dc2626;"></i> Delete</td>
+                    <td>Permanently removes voicemail from the server (deletes DB record and audio file).</td>
+                </tr>
+                <tr>
+                    <td><i class="fa-solid fa-file-lines"></i> Transcription</td>
+                    <td>If available, shows voicemail transcription text below the message metadata.</td>
+                </tr>
+                <tr>
+                    <td><i class="fa-solid fa-address-card"></i> Caller Info</td>
+                    <td>Shows <code>caller_id_name</code> and <code>caller_id_number</code> for each message.</td>
+                </tr>
+                <tr>
+                    <td><i class="fa-solid fa-clock"></i> Timestamps</td>
+                    <td>Relative time display (Just now, 5m ago, 2h ago, Yesterday, or date) plus exact time on hover.</td>
+                </tr>
+                <tr>
+                    <td><i class="fa-solid fa-stopwatch"></i> Duration</td>
+                    <td>Shows message length in <code>m:ss</code> format.</td>
+                </tr>
+                <tr>
+                    <td><span class="badge badge-blue">3</span> Unread Count</td>
+                    <td>Badge in header showing the number of new/unread messages.</td>
+                </tr>
+                <tr>
+                    <td><i class="fa-solid fa-eye"></i> Auto-Mark Read</td>
+                    <td>Playing a message automatically marks it as read.</td>
+                </tr>
+                <tr>
+                    <td><i class="fa-solid fa-rotate"></i> Refresh</td>
+                    <td>Manual refresh button to reload the message list from the server.</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- 4. API Reference -->
+        <h2><i class="fa-solid fa-plug" style="color: #3b82f6; margin-right: .5rem;"></i> 4. API Reference</h2>
+        <p>All API calls are made via <code>POST</code> to <code>/pbx/app/workspace/user_api.php</code> with the shared token.</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Action</th>
+                    <th>Method</th>
+                    <th>Parameters</th>
+                    <th>Returns</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>voicemail_list</code></td>
+                    <td>POST</td>
+                    <td><code>token</code>, <code>extension</code></td>
+                    <td><code>{ ok, messages: [{ id, caller_name, caller_number, created, duration, read, status, transcription }] }</code></td>
+                </tr>
+                <tr>
+                    <td><code>voicemail_audio</code></td>
+                    <td>POST</td>
+                    <td><code>token</code>, <code>extension</code>, <code>message_id</code></td>
+                    <td><code>{ ok, audio_base64, format }</code></td>
+                </tr>
+                <tr>
+                    <td><code>voicemail_toggle_read</code></td>
+                    <td>POST</td>
+                    <td><code>token</code>, <code>extension</code>, <code>message_id</code></td>
+                    <td><code>{ ok, read, read_epoch }</code></td>
+                </tr>
+                <tr>
+                    <td><code>voicemail_delete</code></td>
+                    <td>POST</td>
+                    <td><code>token</code>, <code>extension</code>, <code>message_id</code></td>
+                    <td><code>{ ok }</code></td>
+                </tr>
+            </tbody>
+        </table>
+        <div class="callout-warn">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <strong>Authentication:</strong> All requests require the <code>token</code> parameter set to the shared API token. Requests without a valid token are rejected.
+        </div>
+
+        <!-- 5. Database Table -->
+        <h2><i class="fa-solid fa-database" style="color: #3b82f6; margin-right: .5rem;"></i> 5. Database Table</h2>
+        <p>Voicemail messages are stored in the FusionPBX native table <code>v_voicemail_messages</code>.</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Field</th>
+                    <th>Type</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>voicemail_message_uuid</code></td>
+                    <td>UUID</td>
+                    <td>Primary key for the message</td>
+                </tr>
+                <tr>
+                    <td><code>domain_uuid</code></td>
+                    <td>UUID</td>
+                    <td>Domain this message belongs to</td>
+                </tr>
+                <tr>
+                    <td><code>voicemail_uuid</code></td>
+                    <td>UUID</td>
+                    <td>Reference to the voicemail box (extension)</td>
+                </tr>
+                <tr>
+                    <td><code>created_epoch</code></td>
+                    <td>INTEGER</td>
+                    <td>Unix timestamp when the message was recorded</td>
+                </tr>
+                <tr>
+                    <td><code>caller_id_name</code></td>
+                    <td>TEXT</td>
+                    <td>Caller's display name</td>
+                </tr>
+                <tr>
+                    <td><code>caller_id_number</code></td>
+                    <td>TEXT</td>
+                    <td>Caller's phone number</td>
+                </tr>
+                <tr>
+                    <td><code>message_length</code></td>
+                    <td>INTEGER</td>
+                    <td>Duration of the message in seconds</td>
+                </tr>
+                <tr>
+                    <td><code>message_status</code></td>
+                    <td>TEXT</td>
+                    <td><span class="badge badge-blue">new</span> or <span class="badge badge-green">saved</span></td>
+                </tr>
+                <tr>
+                    <td><code>message_base64</code></td>
+                    <td>TEXT</td>
+                    <td>Base64-encoded audio data (if stored in DB)</td>
+                </tr>
+            </tbody>
+        </table>
+        <div class="callout">
+            <i class="fa-solid fa-folder-open"></i>
+            <strong>File storage alternative:</strong> Audio can also be stored as files on disk at <code>/var/lib/freeswitch/storage/voicemail/default/{domain}/{extension}/</code>. The API checks both locations.
+        </div>
+
+        <!-- 6. Audio Playback -->
+        <h2><i class="fa-solid fa-headphones" style="color: #3b82f6; margin-right: .5rem;"></i> 6. Audio Playback</h2>
+        <ul>
+            <li>Audio is fetched from the server via the <code>voicemail_audio</code> API action</li>
+            <li>Returns base64-encoded audio data with a format indicator (<code>mp3</code> or <code>wav</code>)</li>
+            <li>Played using the HTML5 Audio API:</li>
+        </ul>
+        <pre><code>const audio = new Audio('data:audio/mpeg;base64,...');
+audio.play();</code></pre>
+        <ul>
+            <li>Only one message can play at a time &mdash; starting a new one stops the current playback</li>
+            <li>Audio is stopped and released on component unmount to prevent memory leaks</li>
+        </ul>
+
+        <!-- 7. Message States -->
+        <h2><i class="fa-solid fa-toggle-on" style="color: #3b82f6; margin-right: .5rem;"></i> 7. Message States</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>State</th>
+                    <th>Status Value</th>
+                    <th>Appearance</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><span class="badge badge-blue">New (Unread)</span></td>
+                    <td><code>message_status = 'new'</code></td>
+                    <td>Highlighted with accent-colored left border, blue dot shown next to caller name</td>
+                </tr>
+                <tr>
+                    <td><span class="badge badge-green">Saved (Read)</span></td>
+                    <td><code>message_status = 'saved'</code></td>
+                    <td>Normal appearance, no visual indicators</td>
+                </tr>
+                <tr>
+                    <td><span class="badge badge-purple">Playing</span></td>
+                    <td>UI state only</td>
+                    <td>Subtle accent background with pulsing play button animation</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- 8. UI Components -->
+        <h2><i class="fa-solid fa-puzzle-piece" style="color: #3b82f6; margin-right: .5rem;"></i> 8. UI Components</h2>
+        <h3><i class="fa-solid fa-window-maximize" style="margin-right: .5rem;"></i> VoicemailInbox.jsx</h3>
+        <p>The main modal component responsible for rendering the voicemail list and handling all user interactions: play, toggle read, delete, and refresh.</p>
+
+        <h3><i class="fa-solid fa-palette" style="margin-right: .5rem;"></i> VoicemailInbox.css</h3>
+        <p>Dedicated stylesheet for the modal, covering overlay backdrop, message list layout, play button pulse animations, and responsive breakpoints.</p>
+
+        <h3><i class="fa-solid fa-link" style="margin-right: .5rem;"></i> UserProfile.jsx Integration</h3>
+        <p>The VoicemailInbox modal is opened via the <strong>"Play Voicemail"</strong> button on the Voicemail tab within the User Profile modal. The parent passes the user's extension to the inbox component.</p>
+
+        <!-- 9. Files -->
+        <h2><i class="fa-solid fa-folder-tree" style="color: #3b82f6; margin-right: .5rem;"></i> 9. Files</h2>
+        <ul class="file-list">
+            <li><i class="fa-brands fa-react"></i> <code>/home/jmallari/workspace/src/components/VoicemailInbox.jsx</code> &mdash; Modal component</li>
+            <li><i class="fa-solid fa-paintbrush"></i> <code>/home/jmallari/workspace/src/components/VoicemailInbox.css</code> &mdash; Styles</li>
+            <li><i class="fa-brands fa-react"></i> <code>/home/jmallari/workspace/src/components/UserProfile.jsx</code> &mdash; Parent integration</li>
+            <li><i class="fa-solid fa-server"></i> <code>/var/www/fusionpbx/app/workspace/user_api.php</code> &mdash; Backend API (4 voicemail actions)</li>
+        </ul>
+
+        <footer>
+            <i class="fa-solid fa-building"></i> Workspace Management System | Generated March 8, 2026
+        </footer>
+
+    </div>
+</body>
+</html>
