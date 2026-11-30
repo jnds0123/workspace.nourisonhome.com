@@ -30,3 +30,16 @@ dist-ssr/
 # Project specific
 uploads/
 src_backup_*/
+
+# --- secrets / local config (never commit) ---
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+**/.claude/settings.local.json
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+ssh-config*
+hosts
